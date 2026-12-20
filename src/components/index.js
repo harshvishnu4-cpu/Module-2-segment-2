@@ -6,5 +6,6 @@ import { speak, example } from './speak.js';
 import { vocabHub, vocabCard, vocabSay, vocabMatch } from './vocab.js';
 import { summary } from './summary.js';
 import { listenIntro, listen } from './listen.js';
+import { urgencyIntro, urgency, clues } from './urgency.js';
 
-export const COMPONENTS = { story, walk, replayRecord, speak, example, vocabHub, vocabCard, vocabSay, vocabMatch, summary, listenIntro, listen };
+export const COMPONENTS = { story, walk, replayRecord, speak, example, vocabHub, vocabCard, vocabSay, vocabMatch, summary, listenIntro, listen, urgencyIntro, urgency, clues };
