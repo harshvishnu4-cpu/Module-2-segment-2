@@ -52,7 +52,8 @@ async function open({ autoplay = true, fakeMic = true, viewport = [1440, 900], i
     st: () => page.evaluate(() => JSON.parse(JSON.stringify(window.__watchOut.store.state))),
     cur: () => page.evaluate(() => (document.body.classList.contains('in-stage') ? window.__watchOut.store.state.currentScreenId : 'home')),
     wait: (fn, timeout = 60000, ...a) => page.waitForFunction(fn, { timeout }, ...a),
-    nextVisible: (timeout = 90000) => page.waitForFunction(() => !document.querySelector('#fbNext').hidden, { timeout }),
+    // Continue is "visible" once the feedback sheet has finished sliding in (it starts below the viewport).
+    nextVisible: (timeout = 90000) => page.waitForFunction(() => { const b = document.querySelector('#fbNext'); if (b.hidden) return false; const r = b.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight && document.querySelector('#fb').getAnimations().every(a => a.playState !== 'running'); }, { timeout }),
     clickText: text => page.evaluate(t => { const b = [...document.querySelectorAll('#stBody button')].find(x => x.textContent.trim() === t && !x.disabled && !x.hidden); if (!b) throw new Error('button not found: ' + t); b.click(); }, text),
     lms: () => page.evaluate(() => window.__watchOut.lms.log.reduce((a, e) => (a[e.name] = (a[e.name] || 0) + 1, a), {})),
     overflow: () => page.evaluate(() => { const w = window.innerWidth; const wide = [...document.querySelectorAll('#stBody *, .st-head *, #instr, #fb')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > w + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed' && !e.closest('svg') && !e.closest('.scene') && !e.closest('.pic-opt') && !e.closest('.thumb') && !e.closest('.hub-bg') && !e.closest('.flip') && !e.closest('.ship'); }); return { scroll: document.documentElement.scrollWidth > w + 1, wide: wide.slice(0, 3).map(e => e.tagName + '.' + e.className) }; }),
