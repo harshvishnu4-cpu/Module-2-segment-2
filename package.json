@@ -1,0 +1,17 @@
+{
+  "name": "m2s2-watch-out",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Module 2 / Segment 2 — Watch Out! Interactive HTML learning experience (49 screens, six stages).",
+  "scripts": {
+    "dev": "node tools/serve.mjs 8080",
+    "assets": "node tools/build-assets.mjs",
+    "assets:audio": "node tools/build-assets.mjs --audio",
+    "validate": "node tools/validate.mjs",
+    "test": "node tools/validate.mjs && node tools/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
