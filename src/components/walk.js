@@ -211,7 +211,15 @@ export function walk(ctx) {
   holdBtn.addEventListener('contextmenu', e => e.preventDefault());
   holdBtn.addEventListener('click', () => { if (tapMode() && sim) setMoving(!sim.moving); });
   const isSpace = e => e.code === 'Space' || e.key === ' ';
-  const keyTargetOk = e => { const t = e.target; return t === document.body || t === holdBtn || t === document.documentElement || (ctx.el.contains(t) && t.tagName !== 'BUTTON' && t.tagName !== 'INPUT'); };
+  // Space walks from anywhere on the screen (including the focused stage heading),
+  // but never steals Space from another control or from an open dialog.
+  const keyTargetOk = e => {
+    const t = e.target;
+    if (t === holdBtn) return true;
+    const modal = document.getElementById('modal');
+    if (modal && !modal.hidden) return false;
+    return !(t && t.closest && t.closest('button, input, select, textarea, a[href], summary, [contenteditable="true"]'));
+  };
   const onKeyDown = e => {
     if (!isSpace(e) || !keyTargetOk(e)) return;
     if (tapMode() && e.target === holdBtn) return;   // the button's own click toggles

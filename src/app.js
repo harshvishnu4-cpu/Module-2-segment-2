@@ -177,7 +177,7 @@ function openScreen(id) {
   store.setCurrent(id);
   document.body.classList.add('in-stage');
   ui.home.hidden = true; ui.stage.hidden = false;
-  document.title = `${screen.id} ${screen.title} · ${SEGMENT.title}`;
+  document.title = `${stage.title} · ${SEGMENT.title}`;   // no screen IDs or author labels in learner-visible chrome
   ui.name.textContent = stage.title;
   ui.where.textContent = `Stage ${STAGES.indexOf(stage) + 1} of ${STAGES.length}, screen ${list.indexOf(screen) + 1} of ${list.length}: ${screen.title}`;
   ui.dots.innerHTML = list.map(s => `<i class="${s.id === id ? 'cur' : isDone(s.id) ? 'done' : ''}"></i>`).join('');
