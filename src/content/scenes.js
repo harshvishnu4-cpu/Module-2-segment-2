@@ -74,6 +74,7 @@ export const SCENES = {
   a_store_catch: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'armsUp', 1330, 965, 1.5)] },
   a_store_towards: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'walkA', 860, 960, 1.5)] },
 
+  urgency_intro: { bg: 'desk', view: [0, 236, 1500, 844], layers: [fig('narrator', 'narrator', 'standFront', 430, 1010, 1.7)] },
   // ---------- Stage 2.4 urgency scenes (pairs share one spec = identical start) ----------
   u_pantry: { bg: 'pantry', layers: [prp('hazard', 'puddle', 1010, 985, 1.3, { o: 0 }), fig('colleague', 'pantry', 'standFront', 1480, 960, 1.5), fig('avatar', 'learner', 'stand', 360, 965, 1.5)] },
   u_doorway: { bg: 'doorway', layers: [prp('step', 'step', 1020, 800, 1.12), prp('hazard', 'beam', 1020, 400, 0.86, { o: 0 }), fig('colleague', 'workerA', 'standFront', 1560, 960, 1.5), fig('avatar', 'learner', 'stand', 360, 965, 1.5)] },

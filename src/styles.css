@@ -449,3 +449,19 @@ body.fb-on .cap { bottom: calc(var(--fbLift, 96px) + 22px); }
 .scene > .safe-layer { opacity: 0; transition: opacity .6s; }
 .scene > .safe-layer.on { opacity: 1; }
 body.reduced .scene > .safe-layer { transition: none; }
+
+/* ---- Stage 2.4 additions ---- */
+.opt .opt-ico { width: 30px; height: 30px; flex: none; color: var(--muted); display: grid; place-items: center; }
+.opt .opt-ico svg { width: 26px; height: 26px; }
+.opt.demo { opacity: .35; transition: opacity .4s; cursor: default; }
+.opt.demo.on { opacity: 1; }
+.opt.demo:disabled:not(.good):not(.bad) { opacity: .35; }
+.opt.demo.on:disabled:not(.good):not(.bad) { opacity: 1; }
+.clue em { opacity: 0; transition: opacity .3s; font-size: 1.15rem; }
+.clue.heard em { opacity: 1; }
+.clue-play { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; border-radius: 99px; padding: 8px 18px; font-weight: 600; font-size: .95rem; margin-top: auto; }
+.clue-play svg { width: 18px; height: 18px; }
+.clue.locked .clue-play { background: var(--soft); color: var(--muted); }
+.clue.playing { box-shadow: 0 0 0 4px rgba(53,87,197,.45), var(--shadow-box); }
+.clue .ico svg[viewBox="0 0 48 24"] { width: 76px; height: auto; }
+.clue .clue-play span { color: inherit; font-size: inherit; font-weight: inherit; }
