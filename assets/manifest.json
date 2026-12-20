@@ -5,9 +5,9 @@
   "audio": 115,
   "audioMissing": 0,
   "ambience": 8,
-  "art": 94,
+  "art": 95,
   "artSupplied": 53,
-  "artDerived": 11,
+  "artDerived": 12,
   "artPreview": 30,
   "artMissing": 36,
   "actionCards23": 32
@@ -2702,6 +2702,21 @@
    "status": "derived",
    "files": [
     "assets/art/walk/trolley.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png"
+   ],
+   "note": "cut out of the supplied 2.1.2 frame for the walking activity",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "walk_colleague",
+   "kind": "layer",
+   "status": "derived",
+   "files": [
+    "assets/art/walk/colleague.webp"
    ],
    "sources": [
     "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png"

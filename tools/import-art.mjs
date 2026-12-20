@@ -223,12 +223,46 @@ if (need.every(existsSync)) {
   const crop = (data, [x0, y0, x1, y1]) => { const w = x1 - x0 + 1, h = y1 - y0 + 1, o = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) o.set(data.subarray(((y + y0) * W + x0) * 4, ((y + y0) * W + x0 + w) * 4), y * w * 4); return [o, w, h]; };
   const hb = bbox(hands), tb = bbox(tr);
   const [hd, hw, hh] = crop(rgba(I1, hands, 1), hb), [td, tw, th] = crop(rgba(I2, tr, 1), tb);
+  // ---- 4. colleague cut-out for the 3D walking game: the person and the handle he holds, without the
+  //         boxes (the 3D scene has a real trolley), the floor patch, the speed lines and stray pixels ----
+  const cd = td.slice();
+  const HANDLE = [[390, 225], [384, 240], [370, 290], [358, 350], [353, 375], [350, 388]];
+  const handleDist = (x, y) => { let best = 1e9; for (let i = 0; i < HANDLE.length - 1; i++) { const [ax, ay] = HANDLE[i], [bx, by] = HANDLE[i + 1]; const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)); if (d < best) best = d; } return best; };
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const i = (y * tw + x) * 4, r = cd[i], g = cd[i + 1], bl = cd[i + 2], lum = 0.3 * r + 0.59 * g + 0.11 * bl;
+    const shoeB = x >= 370 && x <= 405 && y >= 385 && y <= 418;
+    let keep = true;
+    if (x < 338 && y > 170) keep = false;                 // boxes and platform
+    else if (y > 414 && !shoeB) keep = false;             // wheels and floor
+    else if (y < 20 && x > 300) keep = false;             // stray streak above the hair
+    else if (x >= 338 && y >= 262) {
+      const navy = bl - r > 20 && lum < 135 && g < 125 && g - r < 40, dark = lum < 62;
+      const brown = r > g + 20 && g > bl && lum < 160 && ((x > 440 && y > 330 && y < 400) || shoeB);
+      keep = x >= 346 && (navy || dark || brown);
+      if (dark && y > 398 && !shoeB && Math.hypot(x - 353, y - 420) < 22) keep = false;   // rear wheel
+    }
+    if (!keep) cd[i + 3] = 0;
+    // the handle below his fist is redrawn as a clean tube (the original is broken up by the speed lines)
+    if (y >= 244 && y <= 390) { const d = handleDist(x, y); if (d <= 8.5) { const k = d / 7; const c = d > 7 ? [58, 63, 72] : [242 - 92 * k * k, 244 - 88 * k * k, 247 - 82 * k * k]; cd[i] = c[0]; cd[i + 1] = c[1]; cd[i + 2] = c[2]; cd[i + 3] = 255; } }
+  }
+  { // drop specks, then crop
+    const m = new Uint8Array(tw * th); for (let i = 0; i < tw * th; i++) m[i] = cd[i * 4 + 3] > 40 ? 1 : 0;
+    const seen = new Uint8Array(tw * th);
+    for (let s0 = 0; s0 < tw * th; s0++) { if (!m[s0] || seen[s0]) continue; const st = [s0], all = []; seen[s0] = 1; while (st.length) { const q = st.pop(); all.push(q); const qx = q % tw, qy = (q / tw) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= tw || ny >= th) continue; const n = ny * tw + nx; if (m[n] && !seen[n]) { seen[n] = 1; st.push(n); } } } if (all.length < 40) for (const q of all) cd[q * 4 + 3] = 0; }
+  }
+  let cx0 = tw, cy0 = th, cx1 = 0, cy1 = 0; for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (cd[(y * tw + x) * 4 + 3] > 8) { if (x < cx0) cx0 = x; if (x > cx1) cx1 = x; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y; }
+  const cw = cx1 - cx0 + 1, ch = cy1 - cy0 + 1, co = new Uint8Array(cw * ch * 4);
+  for (let y = 0; y < ch; y++) co.set(cd.subarray(((y + cy0) * tw + cx0) * 4, ((y + cy0) * tw + cx0 + cw) * 4), y * cw * 4);
+  savePng(join(tmp, 'colleague.png'), co, cw, ch, 'rgba');
+  webp(join(tmp, 'colleague.png'), join(outWalk, 'colleague.webp'), ['-q', '90', '-alpha_q', '100']);
+  // feet: ground line; grip: where the handle meets the trolley deck (both in cut-out pixels); 225 px ≈ 1 m
+  const colleague = { file: 'assets/art/walk/colleague.webp', size: [cw, ch], feetY: 413 - cy0, grip: [350 - cx0, 388 - cy0], pxPerMetre: 225 };
   savePng(join(tmp, 'plate.png'), sm, W, H, 'rgb24'); savePng(join(tmp, 'hands.png'), hd, hw, hh, 'rgba'); savePng(join(tmp, 'trolley.png'), td, tw, th, 'rgba');
   webp(join(tmp, 'plate.png'), join(outWalk, 'plate.webp'), ['-q', '84']);
   webp(join(tmp, 'hands.png'), join(outWalk, 'hands.webp'), ['-q', '88', '-alpha_q', '100']);
   webp(join(tmp, 'trolley.png'), join(outWalk, 'trolley.webp'), ['-q', '88', '-alpha_q', '100']);
-  layers = { size: [W, H], vanish: [865, 332], wallEdge: 1340, hands: { file: 'assets/art/walk/hands.webp', box: [hb[0], hb[1], hw, hh] }, trolley: { file: 'assets/art/walk/trolley.webp', box: [tb[0], tb[1], tw, th] }, plate: 'assets/art/walk/plate.webp' };
-  index.walk = { plate: { derivedFrom: SCENES.s212_corridor, file: layers.plate }, hands: { derivedFrom: SCENES.s212_corridor, file: layers.hands.file }, trolley: { derivedFrom: SCENES.s212_warning, file: layers.trolley.file } };
+  layers = { size: [W, H], vanish: [865, 332], wallEdge: 1340, hands: { file: 'assets/art/walk/hands.webp', box: [hb[0], hb[1], hw, hh] }, trolley: { file: 'assets/art/walk/trolley.webp', box: [tb[0], tb[1], tw, th] }, colleague, plate: 'assets/art/walk/plate.webp' };
+  index.walk = { plate: { derivedFrom: SCENES.s212_corridor, file: layers.plate }, hands: { derivedFrom: SCENES.s212_corridor, file: layers.hands.file }, trolley: { derivedFrom: SCENES.s212_warning, file: layers.trolley.file }, colleague: { derivedFrom: SCENES.s212_warning, file: colleague.file } };
 } else missing.push('2.1.2 corridor frames (walking layers not built)');
 rmSync(tmp, { recursive: true, force: true });
 

@@ -125,6 +125,9 @@ for (const [id, spec] of Object.entries(SCENES)) {
 }
 for (const s of SCREENS.filter(x => x.type === 'urgency')) { const spec = SCENES[s.visual]; ok(!!spec.frames, `${s.id}: urgency scene must be illustrated`); const first = spec.first || Object.keys(spec.frames)[0]; ok(!/calm|urgent|fire|fall|beam/.test(first), `${s.id}: the opening frame must be the neutral start frame`); }
 ok(WALK_ART && ['plate'].every(k => existsSync(join(root, WALK_ART[k]))) && existsSync(join(root, WALK_ART.hands.file)) && existsSync(join(root, WALK_ART.trolley.file)), 'walking activity layers are missing (run: node tools/import-art.mjs <Assets folder>)');
+ok(WALK_ART && WALK_ART.colleague && existsSync(join(root, WALK_ART.colleague.file)) && WALK_ART.colleague.pxPerMetre > 0, '3D walking view: colleague cut-out is missing (run: node tools/import-art.mjs <Assets folder>)');
+for (const f of ['vendor/three/three.module.js', 'vendor/three/three.core.js', 'vendor/three/LICENSE']) ok(existsSync(join(root, f)), `3D walking view: ${f} is missing (three.js is bundled, not loaded from a CDN)`);
+ok(!/https?:\/\//.test(readFileSync(join(root, 'src/components/walk3d.js'), 'utf8')), 'walk3d.js: remote reference found');
 for (const k of ['main', 'warning', 'safe', 'nearMiss']) ok(!!SCENES.corridor_corner.frames[k], `2.1.2: corridor frame "${k}" missing`);
 for (const [id, spec] of Object.entries(SCENES)) {
   ok(!spec.bg || !!BACKGROUNDS[spec.bg], `scene ${id}: background "${spec.bg}" missing`);
