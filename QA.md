@@ -4,11 +4,12 @@ This file lists the tests that were actually run, their results, and what was no
 
 ## Summary
 
-- **Data validation:** 1,755 checks passed, 0 failed.
-- **Browser smoke tests:** 72 checks passed, 0 failed, across six suites, in headless Google Chrome. This is the last complete `npm test` run. The complete run before it had one failure, caused by the test driver and described in section 4.
+- **This record is for the build that uses the supplied illustration set.** Every result below comes from the complete `npm test` run made after the artwork was swapped in, unless a line says otherwise.
+- **Data validation:** 1,762 checks passed, 0 failed.
+- **Browser smoke tests:** 72 checks passed, 0 failed, across six suites, in headless Google Chrome.
 - **All 49 screens** were played in order from a clean start, without debug mode, to the end state.
 - **Not verified by a person:** nobody has listened to the audio or used a real microphone, phone or screen reader. Details under [Not tested](#not-tested).
-- **Release blockers remain:** unapproved reading passage, synthetic voices, placeholder art. See the README.
+- **Release blockers remain:** unapproved reading passage, synthetic voices, artwork that is partly placeholder and not signed off. See the README.
 
 ## Environment
 
@@ -31,7 +32,7 @@ npm test             # validation, then all six browser suites (about 20 minutes
 
 ## 1. Data validation (`npm run validate`)
 
-Result: **1,755 checks passed.**
+Result: **1,762 checks passed.**
 
 | Check | Result |
 |---|---|
@@ -46,10 +47,12 @@ Result: **1,755 checks passed.**
 | Six words; six say rounds; six match rounds; three clues; 2.6.2 key A; 2.6.3 three of four; 2.6.4 key A | Pass |
 | Seven recording screens in Stage 2.5; 15 s limit on 2.1.4; all limits 15–20 s; trolley trigger 3–6 s | Pass |
 | Every scene, background, prop, character, pose, pictogram and icon reference resolves; 32 action cards | Pass |
+| Every supplied picture a scene names exists on disk; every camera crop lies inside the picture; the three walking-game layers exist | Pass |
+| Every Stage 2.4 scene with an outcome frame opens on its neutral start frame | Pass |
 | Manifest: 115 voice entries match the script text and exist on disk; 8 ambience files; font file; three reference images listed | Pass |
 | No remote resource references in `index.html`, `styles.css`, `app.js` | Pass |
 
-The validator also reports, as information: reading R-A3 is 128 words and **not approved**; all three reference images are **missing**.
+The validator also reports, as information: reading R-A3 is 128 words and **not approved**; all three reference images are **missing**; 48 scene specs use supplied pictures and 24 action cards are still drawn in code.
 
 ## 2. Browser smoke tests (`node tools/smoke-test.mjs`)
 
@@ -63,15 +66,15 @@ Clean storage, no debug mode. The test presses Start and completes every screen 
 | All 49 unique screen IDs visited, in content order (cards in the learner's order: 2.2.6, 2.2.3, 2.2.7, 2.2.2, 2.2.5, 2.2.4) | Pass |
 | 49 screens saved complete; six stages complete | Pass |
 | Trolley: no trigger while standing still for 2 s | Pass |
-| Trolley: warning after 3–6 s of walking (5.14 s in the recorded run) | Pass |
-| Trolley: prompt release gives the safe ending with a gap (4.13 m) | Pass |
+| Trolley: warning after 3–6 s of walking (5.58 s in the recorded run) | Pass |
+| Trolley: prompt release gives the safe ending with a gap (4.12 m) | Pass |
 | Vocabulary card shows its back only after its audio | Pass |
 | My Words holds exactly six entries; six words exposed and six spoken | Pass |
 | Matching game: no transcript or caption before the answer | Pass |
 | Stage 2.3, all 8 rounds: no transcript, caption or replay offered before the first answer | Pass |
 | Stage 2.3: answer positions shuffled | Pass |
 | Stage 2.4, all 8 questions: no transcript or caption before the first answer | Pass |
-| Stage 2.4: each pair starts with identical layer positions and the hazard hidden | Pass |
+| Stage 2.4: both questions of each pair open on the same start picture and camera view, and no outcome picture is visible before the answer | Pass |
 | My Notes holds the three clues | Pass |
 | Tone screens keep the microphone locked until a tone is chosen | Pass |
 | Recorded and practise-aloud modes saved as such | Pass |
@@ -90,7 +93,7 @@ Clean storage, no debug mode. The test presses Start and completes every screen 
 |---|---|
 | Release before the warning pauses movement and the countdown (1.5 s walk, 2.6 s pause, still no warning) | Pass |
 | Warning arrives at 3 s cumulative walking (1.52 s after resuming) | Pass |
-| Holding through the warning gives a near miss that stops short: gap 2.41 m, no contact | Pass |
+| Holding through the warning gives a near miss that stops short: gap 2.43 m, no contact | Pass |
 | Near miss is saved as the branch | Pass |
 | Pointer hold walks; window blur stops walking | Pass |
 | Pointer cancel stops walking | Pass |
@@ -120,7 +123,14 @@ Chrome launched with `--autoplay-policy=document-user-activation-required`: the 
 
 All 49 screens plus home, in their answered state, at 1920 × 1080, 1366 × 768, 820 × 1180 and 390 × 844. Automated checks per screen: no horizontal scroll, no element past the viewport edge, no squashed columns, no clipped button or transcript text, no button under 40 px.
 
-I also looked at screenshots of these templates: home, first-person corridor, colleague dialogue, card hub, card detail, listen-and-say, matching grid, listening round, listening summary, urgency question, clue cards, tone selector, relay self-check, reading card, reason sort, A / B comparison and the final bridge, at desktop size, and a subset at 390 px and 820 px.
+Screenshot review after the artwork swap (looked at by me, not by a designer):
+
+- **1440 × 900, before answering:** 2.1.1, 2.1.2 (ready, walking, warning, both endings), 2.1.3 (both branches), 2.1.4, 2.1.5, 2.2.1, 2.2.2, 2.2.3, 2.2.9, 2.2.10, 2.3.3, 2.3.4, 2.3.7, 2.3.8, 2.3.9, 2.4.1, 2.4.2, 2.4.8, 2.4.9, 2.5.1 (three moments), 2.5.2, 2.5.3, 2.5.4, 2.5.6, 2.5.8, 2.5.9, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5.
+- **1440 × 900, answered state:** 2.1.1, 2.2.4 – 2.2.7, 2.3.5, 2.3.6, 2.4.2 – 2.4.7, 2.4.9, 2.4.10, 2.5.1, 2.5.5, 2.5.7, 2.5.8, 2.6.4.
+- **390 × 844 and 820 × 1180:** 2.1.2, 2.1.3, 2.2.3, 2.3.3, 2.4.2, 2.5.1, 2.6.1, 2.6.5.
+- **Reduced motion:** 2.1.2 walking, warning and safe ending; 2.4.3.
+
+Not looked at after the swap: the other screens at desktop size, and most screens at phone and tablet size (the automated scan above covers all of them for overflow and clipping only).
 
 ### access — keyboard, support modes, reset (13 checks, all pass)
 
@@ -145,7 +155,7 @@ No uncaught errors, no console errors, no failed requests and no request to any 
 
 ## 3. Stage gates during the build
 
-Each stage was driven in the browser before the next was started, then committed. These were one-off scripted runs during the build; they are not part of `npm test`.
+Each stage was driven in the browser before the next was started, then committed. These were one-off scripted runs during the build, **made with the earlier code-drawn art and not repeated after the artwork swap**; they are not part of `npm test`. The behaviour they cover does not depend on the pictures, but the rows that mention a revealed hazard or a held scene were only seen with the old art.
 
 | Stage | What was exercised beyond the suites above | Result |
 |---|---|---|
@@ -163,11 +173,15 @@ Each stage was driven in the browser before the next was started, then committed
 | Stage 2.2 screenshots | Card detail: the flip card collapsed to nothing | Card sized by CSS; `display: block` on the flip container |
 | Stage 2.2 screenshots | Tick icon oversized in the say-the-word strip | CSS specificity corrected |
 | Stage 2.3 screenshots | Safe-action picture cropped the figure's feet; figure on the stairs scene cut at the head | Safe scene widened to 16:9; figure scaled |
+| Screenshots after the artwork swap | Speaking scenes 2.5.2, 2.5.3 and 2.5.4 pushed in far enough to cut off the character's head | Push-in reduced so the whole figure and the hazard stay in view |
+| Screenshots after the artwork swap | Boat picture on 2.6.1 cropped to a strip that cut through the "Mayday" bubble | Panel now shows the whole picture at 16:9 |
+| Walking-game layers | First cut-outs carried pieces of wall with the hands and trolley, and left an orange smear where the hands were painted out | Cut-out rules tightened in `tools/import-art.mjs`; a few rough pixels remain along the left hand |
+| Test driver | The Stage 2.4 pair check read a code-drawn hazard layer that no longer exists | The check now compares the visible picture and camera view of each pair |
 | Stage 2.6 screenshots | Reading text in a five-line scroll window; sort cards hidden under the feedback sheet; final-scene icons touching the sheet | Passage flows with the page; cards in two columns; scene height reduced |
 | access suite | **Space did not walk when focus was on the stage heading** (where focus lands on entering the screen) | Space now walks from anywhere except another control or an open dialog |
 | layout review at 390 px | **Listening, matching, intro and comparison screens stayed side by side on phones** and squashed their text | Column ratios moved from inline styles to classes that stack below 900 px; the scan now checks for squashed columns |
 | Review | Screen IDs and author labels appeared in the browser tab title | Title now shows the stage name only |
-| First complete `npm test` run | The linear suite stopped on the card hub with "Node is either not clickable". The test pressed Continue in the first frame of the feedback sheet's 0.35 s slide-in, while the button was still below the window. Reproduced in 11 of 12 tries. A fault in the test driver, not in the app | The driver now waits until the sheet has finished sliding in. 12 of 12 tries pass, and the complete run was repeated |
+| First complete `npm test` run (before the artwork swap) | The linear suite stopped on the card hub with "Node is either not clickable". The test pressed Continue in the first frame of the feedback sheet's 0.35 s slide-in, while the button was still below the window. Reproduced in 11 of 12 tries. A fault in the test driver, not in the app | The driver now waits until the sheet has finished sliding in. 12 of 12 tries pass, and the complete run was repeated |
 
 ## 5. Acceptance tests from the build spec (Section 13)
 
@@ -182,12 +196,12 @@ Each stage was driven in the browser before the next was started, then committed
 | Trolley | Trigger at 3–6 s cumulative, not earlier; pause on release; safe and near-miss endings; no contact | Pass (walk, linear) |
 | Trolley | Keyboard, pointer cancel, touch, blur, toggle | Pass (walk); touch is emulated |
 | Trolley | Replay and colleague dialogue match the saved branch; reload cannot cause a collision or stuck movement | Pass (walk) |
-| Trolley | Hazard animation freezes during speaking and resolves safely | Pass by inspection of 2.5.2–2.5.7 screenshots |
+| Trolley | Hazard animation freezes during speaking and resolves safely | Supplied pictures are still frames that stop before contact; none shows an injury. Seen in screenshots of 2.5.1 – 2.5.8 |
 | Learning | Every script, model, option and feedback line faithful to the spec | Checked by me against the spec while writing the content file; **not independently proofread** |
 | Learning | Audio start flow when autoplay is blocked; no overlapping voices or stale ambience | Gate: pass. Overlap and ambience: single voice channel by design; **not verified by ear** |
 | Learning | 2.3 warning heard before the first response; nothing leaked; only the allowed replay | Pass (linear, Stage 2.3 gate) |
 | Learning | Stable IDs; shuffled positions keep correctness | Pass |
-| Learning | Pair scenes start identical; urgency emerges from audio and feedback | Pass for layout; the audio contrast itself is synthetic and **not verified by ear** |
+| Learning | Pair scenes start identical; urgency emerges from audio and feedback | Pass for the pictures (linear suite and screenshots); the audio contrast itself is synthetic and **not verified by ear** |
 | Learning | A / B comparison requires both clips; transcripts after the answer | Pass |
 | Learning | Production uses approved recorded voices | **Not met** — all voices are synthetic (release blocker) |
 | Recording | Grant, deny, unsupported, 15 s limit, stop, listen, record again, error recovery | Pass (mic); grant uses a fake device |
@@ -210,12 +224,14 @@ Each stage was driven in the browser before the next was started, then committed
 - **LMS integration.** The four callbacks were counted in the page; no real LMS received them.
 - **Timing against the target durations** (7 / 8 / 14 / 6 / 16 / 7 minutes) and learner testing.
 - **Colour contrast measurement.** Colours follow the reference site; ratios were not measured.
+- **Art direction.** Nobody has checked the supplied pictures against the three reference images (still missing), or judged the crops used for six vocabulary cards, the speaker-badge positions or the walking-game cut-outs. The 24 code-drawn action cards do not match the supplied style.
+- **The walking game on a real device.** Frame rate and smoothness of the scaled corridor were not measured; the test only checks states, timing and distances.
 
 ## Open items
 
 1. Approve or replace reading passage R-A3 (release blocker).
 2. Supply performed voice recordings, especially the Stage 2.4 pairs (release blocker).
-3. Supply the three reference images and final artwork (release blocker).
+3. Supply the missing artwork listed in the README (24 action cards, six vocabulary pictures, three outcome frames, a cable-free start frame, layered corridor files) and the three reference images, and confirm whether the supplied set is approved final art (release blocker).
 4. Confirm near-miss tuning, the Stage 2.4 replay rule and the recording limits (see README).
 5. Editorial review of interface microcopy that is not in the curriculum script.
 6. Run the manual checks listed under "Not tested" before any learner sees this.

@@ -162,16 +162,16 @@ export const WORDS = [
 
 // Three urgency clues saved to My Notes (2.4.8).
 export const CLUES = [
-  { id: 'tone', title: 'Tone', icon: 'wave', detail: 'A loud or sharp voice', example: 'clue_tone', exampleText: '“Stop!”' },
-  { id: 'repetition', title: 'Repetition', icon: 'repeat', detail: 'Words said again', example: 'clue_repeat', exampleText: '“Stop! Stop!”' },
-  { id: 'strong', title: 'Strong words', icon: 'now', detail: 'Strong words such as ‘Stop’ or ‘Now’', example: 'clue_strong', exampleText: '“Now!”' }
+  { id: 'tone', title: 'Tone', icon: 'wave', pic: 'clue_tone', detail: 'A loud or sharp voice', example: 'clue_tone', exampleText: '“Stop!”' },
+  { id: 'repetition', title: 'Repetition', icon: 'repeat', pic: 'clue_repeat', detail: 'Words said again', example: 'clue_repeat', exampleText: '“Stop! Stop!”' },
+  { id: 'strong', title: 'Strong words', icon: 'now', pic: 'clue_now', detail: 'Strong words such as ‘Stop’ or ‘Now’', example: 'clue_strong', exampleText: '“Now!”' }
 ];
 
 // Fixed, ordered urgency response levels (never shuffled).
 export const URGENCY_LEVELS = [
-  { id: 'A', label: 'Carry on carefully.', icon: 'walk' },
-  { id: 'B', label: 'Slow down or step aside.', icon: 'aside' },
-  { id: 'C', label: 'Act immediately.', icon: 'act' }
+  { id: 'A', label: 'Carry on carefully.', icon: 'walk', pic: 'lvl_a' },
+  { id: 'B', label: 'Slow down or step aside.', icon: 'aside', pic: 'lvl_b' },
+  { id: 'C', label: 'Act immediately.', icon: 'act', pic: 'lvl_c' }
 ];
 
 export const STAGES = [
@@ -261,7 +261,7 @@ const RAW = [
   { id: '2.6.2', stage: '2.6', title: 'Understand the main reason', type: 'mcq', lo: ['L-T1'], instruction: 'Why is a short warning useful when there is danger?', visual: 'art_ship_radio', audio: { intro: 's262_nar' }, reading: 'R-A3',
     choices: [{ id: 'A', label: 'It gives people time to act.' }, { id: 'B', label: 'It makes the message sound friendly.' }, { id: 'C', label: 'It gives more details about the danger.' }], correctId: 'A', feedback: { correct: 's262_ok', incorrect: 's262_no' }, assets: [] },
   { id: '2.6.3', stage: '2.6', title: 'Find the reasons', type: 'reasonSort', lo: ['L-T1'], instruction: 'Choose the three reasons why sailors and pilots use one short warning word.', visual: 'art_ship_radio', audio: { intro: 's263_nar' }, reading: 'R-A3', boxLabel: 'Why one word?',
-    choices: [{ id: 'time', label: 'There is little time in danger.', icon: 'clock' }, { id: 'noise', label: 'It is easy to hear in noise.', icon: 'ear' }, { id: 'international', label: 'It is recognised internationally.', icon: 'globe' }, { id: 'nice', label: 'It sounds nice.' }],
+    choices: [{ id: 'time', label: 'There is little time in danger.', icon: 'clock', pic: 'why_clock' }, { id: 'noise', label: 'It is easy to hear in noise.', icon: 'ear', pic: 'why_ear' }, { id: 'international', label: 'It is recognised internationally.', icon: 'globe', pic: 'why_globe' }, { id: 'nice', label: 'It sounds nice.' }],
     correctIds: ['time', 'noise', 'international'], feedback: { correct: 's263_ok', incorrect: 's263_no' }, assets: [] },
   { id: '2.6.4', stage: '2.6', title: 'Connect the concept with listening', type: 'compare', lo: ['L-T1'], instruction: 'Listen to both warnings. Which one helps you act sooner?', visual: 'cmp_trolley', audio: { intro: 's264_nar', a: 's264_a', b: 's264_b' },
     choices: [{ id: 'A', label: 'A' }, { id: 'B', label: 'B' }], correctId: 'A', highlight: 'stop', feedback: { correct: 's264_fb', incorrect: 's264_fb' }, assets: ['bg_corridor_side', 'prop_trolley'] },

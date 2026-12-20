@@ -3,33 +3,32 @@
 // "Skip animation" jumps safely to the end state.
 import { h } from '../engine/dom.js';
 import { ICON } from '../art/icons.js';
+import { cardFile } from '../content/scenes.js';
 
 const SCRIPTS = {
-  // 2.1.1 — PIC points at the box, speaks, then first-person hands lift the box.
-  async receptionBox({ sc, say, wait, host }) {
+  // 2.1.1 — the PIC points at the box and speaks; then you are carrying it down the corridor.
+  async receptionBox({ sc, say, wait }) {
     await wait(500);
-    await sc.tween('pic', { pose: 'pointFront' }, 500);
     sc.talk('pic', true);
     await say('s211_pic');
     sc.talk('pic', false);
-    await sc.tween('pic', { pose: { view: 'front', armN: [8, 6], armF: [8, 6], mouth: 'smile' } }, 400);
     await wait(250);
-    host.classList.add('muted');
-    sc.set('fp', { o: 1 });
-    await Promise.all([sc.tween('box', { o: 0 }, 350), sc.tween('fp', { y: 1130 }, 950, 'out')]);
-    await wait(500);
+    await sc.show('carry', 700);
+    await sc.tweenView([58, 22, 1804, 1015], 1300);      // a step forward with the box
+    await wait(300);
   },
-  // 2.1.5 — the learner reaches the desk and puts the box down; narrator speaks.
+  // 2.1.5 — you reach the desk with the box; the narrator speaks.
   async deskArrive({ sc, say, wait }) {
-    await wait(400);
-    await Promise.all([sc.tween('fp', { y: 1720 }, 900), (async () => { await wait(450); await sc.tween('box', { o: 1 }, 350); })()]);
-    await sc.tween('narrator', { pose: 'talkFront' }, 350);
+    await wait(300);
+    await sc.tweenView([58, 22, 1804, 1015], 900);
+    await sc.show('desk', 700);
+    sc.setView([0, 0, 1920, 1080]);
+    await wait(200);
     sc.talk('narrator', true);
     await say('s215_nar');
     sc.talk('narrator', false);
-    await sc.tween('narrator', { pose: { view: 'front', armN: [8, 6], armF: [8, 6], mouth: 'smile' } }, 350);
   },
-  // 2.6.5 — three summary icons in sequence, then the PIC bridges to the next task.
+  // 2.6.5 — three summary pictures in sequence, then the PIC bridges to the next task.
   async wrap({ sc, say, wait, icons, skipped }) {
     await wait(400);
     const lit = i => icons[i] && icons[i].classList.add('on');
@@ -40,11 +39,9 @@ const SCRIPTS = {
     await p;
     icons.forEach((_, i) => lit(i));
     if (!skipped()) await wait(350);
-    await sc.tween('pic', { pose: 'talkFront' }, 350);
     sc.talk('pic', true);
     await say('s265_pic');
     sc.talk('pic', false);
-    await sc.tween('pic', { pose: { view: 'front', armN: [8, 6], armF: [8, 6], mouth: 'smile' } }, 350);
   }
 };
 
@@ -54,8 +51,8 @@ export function story(ctx) {
   const wrap = h('div', { class: 'story' }, host);
   let icons = [];
   if (screen.script === 'wrap') {
-    const defs = [['ear', 'Listen'], ['bubble', 'Understand'], ['walk', 'Act']];
-    const row = h('div', { class: 'sum-icons' }, defs.map(([ic, label]) => h('div', { class: 'sum-ico' }, h('span', { html: ICON[ic] }), label)));
+    const defs = [['sum_listen', 'Listen'], ['sum_understand', 'Understand'], ['sum_act', 'Act']];
+    const row = h('div', { class: 'sum-icons' }, defs.map(([art, label]) => h('div', { class: 'sum-ico' }, h('span', { class: 'art' }, h('img', { src: cardFile(art), alt: '', width: 640, height: 640, decoding: 'async' })), label)));
     icons = [...row.children];
     wrap.append(row); wrap.classList.add('has-icons');
   }
@@ -69,7 +66,6 @@ export function story(ctx) {
     const my = ++runId;
     if (active) active.destroy();
     let skip = false;
-    host.classList.remove('muted');
     icons.forEach(i => i.classList.remove('on'));
     const sc = (active = ctx.makeScene(host.firstChild, screen.visual, { title: screen.title }));
     skipBtn.hidden = false; again.hidden = true;

@@ -1,0 +1,276 @@
+{
+  "scenes": {
+    "s211_reception": {
+      "source": "Scenes/2.1.1_01_Reception_PIC_points_to_box.png",
+      "file": "assets/art/scenes/s211_reception.webp"
+    },
+    "s211_firstperson": {
+      "source": "Scenes/2.1.1_02_First_person_holding_box.png",
+      "file": "assets/art/scenes/s211_firstperson.webp"
+    },
+    "s212_corridor": {
+      "source": "Scenes/2.1.2_01_Corridor_background_right_corner.png",
+      "file": "assets/art/scenes/s212_corridor.webp"
+    },
+    "s212_warning": {
+      "source": "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png",
+      "file": "assets/art/scenes/s212_warning.webp"
+    },
+    "s212_safe": {
+      "source": "Scenes/2.1.2_03_Safe_ending_thumbs_up.png",
+      "file": "assets/art/scenes/s212_safe.webp"
+    },
+    "s212_near": {
+      "source": "Scenes/2.1.2_04_Near_miss_ending.png",
+      "file": "assets/art/scenes/s212_near.webp"
+    },
+    "s213_map": {
+      "source": "Scenes/2.1.3_Top_down_replay_map.png",
+      "file": "assets/art/scenes/s213_map.webp"
+    },
+    "s214_colleague": {
+      "source": "Scenes/2.1.4_Colleague_asks_are_you_all_right.png",
+      "file": "assets/art/scenes/s214_colleague.webp"
+    },
+    "s215_desk": {
+      "source": "Scenes/2.1.5_Desk_with_narrator.png",
+      "file": "assets/art/scenes/s215_desk.webp"
+    },
+    "s232_road": {
+      "source": "Scenes/2.3.2_Warning1_Road.png",
+      "file": "assets/art/scenes/s232_road.webp"
+    },
+    "s233_market": {
+      "source": "Scenes/2.3.3_Warning2_Market.png",
+      "file": "assets/art/scenes/s233_market.webp"
+    },
+    "s234_kitchen": {
+      "source": "Scenes/2.3.4_Warning3_Kitchen.png",
+      "file": "assets/art/scenes/s234_kitchen.webp"
+    },
+    "s235_workplace": {
+      "source": "Scenes/2.3.5_Warning4_Workplace_Fire.png",
+      "file": "assets/art/scenes/s235_workplace.webp"
+    },
+    "s236_home": {
+      "source": "Scenes/2.3.6_Warning5_Home.png",
+      "file": "assets/art/scenes/s236_home.webp"
+    },
+    "s237_street": {
+      "source": "Scenes/2.3.7_Warning6_Street.png",
+      "file": "assets/art/scenes/s237_street.webp"
+    },
+    "s238_stairs": {
+      "source": "Scenes/2.3.8_Warning7_Stairs.png",
+      "file": "assets/art/scenes/s238_stairs.webp"
+    },
+    "s239_storage": {
+      "source": "Scenes/2.3.9_Warning8_Storage.png",
+      "file": "assets/art/scenes/s239_storage.webp"
+    },
+    "s24_pantry_start": {
+      "source": "Scenes/2.4.2-2.4.3_Pantry_start.png",
+      "file": "assets/art/scenes/s24_pantry_start.webp"
+    },
+    "s242_pantry_calm": {
+      "source": "Scenes/2.4.2_Pantry_feedback_calm_walk_carefully.png",
+      "file": "assets/art/scenes/s242_pantry_calm.webp"
+    },
+    "s243_pantry_urgent": {
+      "source": "Scenes/2.4.3_Pantry_feedback_urgent_stop.png",
+      "file": "assets/art/scenes/s243_pantry_urgent.webp"
+    },
+    "s24_door_start": {
+      "source": "Scenes/2.4.4_Doorway_step_start.png",
+      "file": "assets/art/scenes/s24_door_start.webp"
+    },
+    "s244_door_step": {
+      "source": "Scenes/2.4.4_Doorway_step_feedback.png",
+      "file": "assets/art/scenes/s244_door_step.webp"
+    },
+    "s245_door_beam": {
+      "source": "Scenes/2.4.5_Doorway_low_beam_feedback.png",
+      "file": "assets/art/scenes/s245_door_beam.webp"
+    },
+    "s246_corridor_drill": {
+      "source": "Scenes/2.4.6_Corridor_fire_drill_announcement.png",
+      "file": "assets/art/scenes/s246_corridor_drill.webp"
+    },
+    "s247_corridor_fire": {
+      "source": "Scenes/2.4.7_Corridor_fire_feedback_exit.png",
+      "file": "assets/art/scenes/s247_corridor_fire.webp"
+    },
+    "s249_cable": {
+      "source": "Scenes/2.4.9_Corridor_cable_step_around.png",
+      "file": "assets/art/scenes/s249_cable.webp"
+    },
+    "s2410_shelf_start": {
+      "source": "Scenes/2.4.10_Storage_shelf_start.png",
+      "file": "assets/art/scenes/s2410_shelf_start.webp"
+    },
+    "s2410_shelf_fb": {
+      "source": "Scenes/2.4.10_Storage_shelf_feedback.png",
+      "file": "assets/art/scenes/s2410_shelf_fb.webp"
+    },
+    "s251_shop": {
+      "source": "Scenes/2.5.1_Shop_broken_glass.png",
+      "file": "assets/art/scenes/s251_shop.webp"
+    },
+    "s251_shop_out": {
+      "source": "Scenes/2.5.1_Shop_outcome_stopped.png",
+      "file": "assets/art/scenes/s251_shop_out.webp"
+    },
+    "s252_kitchen": {
+      "source": "Scenes/2.5.2_Kitchen_hot_pan.png",
+      "file": "assets/art/scenes/s252_kitchen.webp"
+    },
+    "s253_drain": {
+      "source": "Scenes/2.5.3_Footpath_open_drain.png",
+      "file": "assets/art/scenes/s253_drain.webp"
+    },
+    "s254_pantry": {
+      "source": "Scenes/2.5.4_Pantry_slightly_wet.png",
+      "file": "assets/art/scenes/s254_pantry.webp"
+    },
+    "s255_store": {
+      "source": "Scenes/2.5.5_Store_room_sliding_box.png",
+      "file": "assets/art/scenes/s255_store.webp"
+    },
+    "s255_store_out": {
+      "source": "Scenes/2.5.5_Store_room_outcome.png",
+      "file": "assets/art/scenes/s255_store_out.webp"
+    },
+    "s256_relay": {
+      "source": "Scenes/2.5.6_Corridor_pass_warning_on.png",
+      "file": "assets/art/scenes/s256_relay.webp"
+    },
+    "s257_scooter": {
+      "source": "Scenes/2.5.7_Street_scooter_warn_friend.png",
+      "file": "assets/art/scenes/s257_scooter.webp"
+    },
+    "s258_friend": {
+      "source": "Scenes/2.5.8_Street_friend_asks_why.png",
+      "file": "assets/art/scenes/s258_friend.webp"
+    },
+    "s261_boat": {
+      "source": "Scenes/2.6.1_Boat_Mayday_reading.png",
+      "file": "assets/art/scenes/s261_boat.webp"
+    },
+    "s265_wrap": {
+      "source": "Scenes/2.6.5_Wrap_PIC_thanks_at_desk.png",
+      "file": "assets/art/scenes/s265_wrap.webp"
+    }
+  },
+  "cards": {
+    "c2210_mywords": {
+      "source": "Cards/2.2.10_My_Words_icon.png",
+      "file": "assets/art/cards/c2210_mywords.webp"
+    },
+    "c233_aside": {
+      "source": "Cards/2.3_Action_Cards/Warning2_Market/A_correct_Stepping_aside.png",
+      "file": "assets/art/cards/c233_aside.webp"
+    },
+    "c233_forward": {
+      "source": "Cards/2.3_Action_Cards/Warning2_Market/B_wrong_Continuing_forward.png",
+      "file": "assets/art/cards/c233_forward.webp"
+    },
+    "c233_towards": {
+      "source": "Cards/2.3_Action_Cards/Warning2_Market/C_wrong_Walking_towards_cart.png",
+      "file": "assets/art/cards/c233_towards.webp"
+    },
+    "c233_path": {
+      "source": "Cards/2.3_Action_Cards/Warning2_Market/D_wrong_Standing_in_path.png",
+      "file": "assets/art/cards/c233_path.webp"
+    },
+    "c235_exit": {
+      "source": "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/A_correct_Leaving_by_safe_exit.png",
+      "file": "assets/art/cards/c235_exit.webp"
+    },
+    "c235_work": {
+      "source": "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/B_wrong_Continuing_work.png",
+      "file": "assets/art/cards/c235_work.webp"
+    },
+    "c235_bag": {
+      "source": "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/C_wrong_Collecting_bag.png",
+      "file": "assets/art/cards/c235_bag.webp"
+    },
+    "c235_towards": {
+      "source": "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/D_wrong_Moving_towards_fire.png",
+      "file": "assets/art/cards/c235_towards.webp"
+    },
+    "clue_tone": {
+      "source": "Cards/2.4.8_Clue_Cards/1_Tone_loudspeaker.png",
+      "file": "assets/art/cards/clue_tone.webp"
+    },
+    "clue_repeat": {
+      "source": "Cards/2.4.8_Clue_Cards/2_Repetition_arrows.png",
+      "file": "assets/art/cards/clue_repeat.webp"
+    },
+    "clue_now": {
+      "source": "Cards/2.4.8_Clue_Cards/3_Strong_words_NOW.png",
+      "file": "assets/art/cards/clue_now.webp"
+    },
+    "lvl_a": {
+      "source": "Cards/2.4_Response_Buttons/A_Carry_on_carefully.png",
+      "file": "assets/art/cards/lvl_a.webp"
+    },
+    "lvl_b": {
+      "source": "Cards/2.4_Response_Buttons/B_Slow_down_or_step_aside.png",
+      "file": "assets/art/cards/lvl_b.webp"
+    },
+    "lvl_c": {
+      "source": "Cards/2.4_Response_Buttons/C_Act_immediately.png",
+      "file": "assets/art/cards/lvl_c.webp"
+    },
+    "tone_calm": {
+      "source": "Cards/2.5.9_Tone_Cards/Calm_warning.png",
+      "file": "assets/art/cards/tone_calm.webp"
+    },
+    "tone_urgent": {
+      "source": "Cards/2.5.9_Tone_Cards/Urgent_warning.png",
+      "file": "assets/art/cards/tone_urgent.webp"
+    },
+    "why_clock": {
+      "source": "Cards/2.6.3_Reason_Icons/1_Clock_little_time.png",
+      "file": "assets/art/cards/why_clock.webp"
+    },
+    "why_ear": {
+      "source": "Cards/2.6.3_Reason_Icons/2_Ear_easy_to_hear.png",
+      "file": "assets/art/cards/why_ear.webp"
+    },
+    "why_globe": {
+      "source": "Cards/2.6.3_Reason_Icons/3_Globe_international.png",
+      "file": "assets/art/cards/why_globe.webp"
+    },
+    "c264_trolley": {
+      "source": "Cards/2.6.4_Trolley_corner_small.png",
+      "file": "assets/art/cards/c264_trolley.webp"
+    },
+    "sum_listen": {
+      "source": "Cards/2.6.5_Summary_Icons/1_Listen_ear.png",
+      "file": "assets/art/cards/sum_listen.webp"
+    },
+    "sum_understand": {
+      "source": "Cards/2.6.5_Summary_Icons/2_Understand_warning.png",
+      "file": "assets/art/cards/sum_understand.webp"
+    },
+    "sum_act": {
+      "source": "Cards/2.6.5_Summary_Icons/3_Act_step_aside.png",
+      "file": "assets/art/cards/sum_act.webp"
+    }
+  },
+  "walk": {
+    "plate": {
+      "derivedFrom": "Scenes/2.1.2_01_Corridor_background_right_corner.png",
+      "file": "assets/art/walk/plate.webp"
+    },
+    "hands": {
+      "derivedFrom": "Scenes/2.1.2_01_Corridor_background_right_corner.png",
+      "file": "assets/art/walk/hands.webp"
+    },
+    "trolley": {
+      "derivedFrom": "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png",
+      "file": "assets/art/walk/trolley.webp"
+    }
+  }
+}

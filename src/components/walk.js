@@ -1,88 +1,48 @@
 // Component 2: first-person hold-to-walk interaction (2.1.2).
 // State machine: READY → WALKING → WARNING → SAFE | NEAR_MISS → RESOLVED.
 // The trolley always stops with visible space between it and the learner.
+//
+// Artwork: the supplied corridor illustrations, split into real layers by
+// tools/import-art.mjs — a clean corridor plate that moves as you walk, the hands and
+// box anchored in the foreground, and the trolley + colleague sprite that comes out
+// from behind the right-hand corner. The two endings are the supplied ending frames.
 import { h } from '../engine/dom.js';
-import { figure, resolvePose, walkPose } from '../art/figure.js';
-import { prop } from '../art/props.js';
 import { ICON } from '../art/icons.js';
+import { WALK_ART } from '../content/art-layers.js';
+import { scene as sceneSpec } from '../content/scenes.js';
 
-const F = 900, VPX = 960, VPY = 500, EYE = 1.5, HW = 1.6, CH = 2.9, ZN = 0.9, ZF = 46, OW = 2.6;
-const P = (x, y, z) => [VPX + (F * x) / z, VPY + (F * (EYE - y)) / z];
-const poly = (pts, fill, extra = '') => `<polygon points="${pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="${fill}" ${extra}/>`;
-const MIN_GAP = 2.2; // metres – hard safety net: the learner is always stopped before this
+const MIN_GAP = 2.2;      // metres – hard safety net: the learner is always stopped before this
+const HALF_OPENING = 1.3; // metres from the corner to the middle of the side corridor
+const [AW, AH] = WALK_ART.size, [VX, VY] = WALK_ART.vanish;
+const SLIDE = 500;        // px the trolley travels from behind the wall to its drawn position
+const ZOOM0 = 1.03, ZOOM_PER_M = 0.026, ZOOM_MAX = 0.25;
 
-// Renders the corridor for the current simulation state.
-function renderCorridor(sim) {
-  const c = sim.dist, zo0 = sim.dOpen - c, zo1 = zo0 + OW;
-  let s = '';
-  // ceiling, floor, end wall
-  s += poly([P(-HW, CH, ZN), P(HW, CH, ZN), P(HW, CH, ZF), P(-HW, CH, ZF)], '#F7F9FA');
-  s += poly([P(-HW, 0, ZN), P(HW, 0, ZN), P(HW, 0, ZF), P(-HW, 0, ZF)], 'url(#wkFloor)');
-  s += poly([P(-HW, 0, ZF), P(HW, 0, ZF), P(HW, CH, ZF), P(-HW, CH, ZF)], '#DDE6EA');
-  // left wall
-  s += poly([P(-HW, 0, ZN), P(-HW, 0, ZF), P(-HW, CH, ZF), P(-HW, CH, ZN)], 'url(#wkWallL)');
-  // side corridor seen through the opening (drawn before the near right wall)
-  const zA = Math.max(ZN, zo0), zB = Math.max(ZN + 0.01, zo1);
-  if (zo1 > ZN) {
-    s += poly([P(HW, 0, zA), P(HW + 9, 0, zA), P(HW + 9, 0, zB), P(HW, 0, zB)], '#B9C5CD');
-    s += poly([P(HW, CH, zA), P(HW + 9, CH, zA), P(HW + 9, CH, zB), P(HW, CH, zB)], '#EEF2F4');
-    s += poly([P(HW, 0, zB), P(HW + 9, 0, zB), P(HW + 9, CH, zB), P(HW, CH, zB)], '#CCD8DE');
-    s += poly([P(HW, 0.95, zB), P(HW + 9, 0.95, zB), P(HW + 9, 1.08, zB), P(HW, 1.08, zB)], '#1F8F86', 'opacity=".45"');
-  }
-  // far right wall (beyond the opening)
-  if (zo1 < ZF) s += poly([P(HW, 0, Math.max(ZN, zo1)), P(HW, 0, ZF), P(HW, CH, ZF), P(HW, CH, Math.max(ZN, zo1))], 'url(#wkWallR)');
-  // floor tile lines + ceiling lights (world-anchored → they move as you walk)
-  for (let k = Math.ceil((c + ZN) / 1.5); k * 1.5 < c + ZF; k++) {
-    const z = k * 1.5 - c, a = P(-HW, 0, z), b = P(HW, 0, z);
-    s += `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}" stroke="#000" stroke-opacity="${Math.max(0.02, 0.1 - z * 0.004).toFixed(3)}" stroke-width="${Math.max(1, 9 / z).toFixed(1)}"/>`;
-  }
-  for (let k = Math.ceil((c + ZN) / 4); k * 4 < c + ZF; k++) {
-    const z = k * 4 - c + 0.6;
-    if (z > ZN + 0.4) s += poly([P(-0.5, CH, z), P(0.5, CH, z), P(0.5, CH, z + 1.1), P(-0.5, CH, z + 1.1)], '#FFFFFF', 'stroke="#DCE3E8" stroke-width="2"');
-  }
-  // wall bands and doors
-  const band = (x, z0, z1) => poly([P(x, 0.95, z0), P(x, 0.95, z1), P(x, 1.08, z1), P(x, 1.08, z0)], '#1F8F86', 'opacity=".45"');
-  s += band(-HW, ZN, ZF);
-  if (zo1 < ZF) s += band(HW, Math.max(ZN, zo1), ZF);
-  const doorAt = (x, d, col) => { const z0 = d - c, z1 = z0 + 1.05; if (z0 < ZN + 0.2 || z0 > ZF - 2) return ''; return poly([P(x, 0, z0 - 0.08), P(x, 0, z1 + 0.08), P(x, 2.2, z1 + 0.08), P(x, 2.2, z0 - 0.08)], '#fff') + poly([P(x, 0, z0), P(x, 0, z1), P(x, 2.1, z1), P(x, 2.1, z0)], col); };
-  for (let d = 5; d < c + ZF; d += 6.5) if (d > c) s += doorAt(-HW, d, '#C9A27A');
-  for (let d = sim.dOpen + OW + 3; d < c + ZF; d += 6.5) s += doorAt(HW, d, '#8FA4B8');
-  // depth haze
-  s += `<rect x="${VPX - 420}" y="${VPY - 300}" width="840" height="600" fill="url(#wkHaze)"/>`;
-  // trolley and colleague (appear only after the trigger)
-  if (sim.xt != null) {
-    const zt = zo0 + OW / 2;
-    if (zt > ZN) {
-      const g = P(sim.xt, 0, zt), sT = F / (zt * 236), sF = F / (zt * 232);
-      const gc = P(sim.xt + 1.28, 0, zt);
-      s += `<g transform="translate(${gc[0].toFixed(1)},${gc[1].toFixed(1)}) scale(${(-sF).toFixed(4)},${sF.toFixed(4)})">${figure('trolley', sim.colPose)}</g>`;
-      s += `<g class="${sim.trolleyMoving ? 'spinning' : ''}" transform="translate(${g[0].toFixed(1)},${g[1].toFixed(1)}) scale(${sT.toFixed(4)})">${prop('trolley')}</g>`;
-    }
-  }
-  // near right wall (occludes the side corridor until the trolley emerges)
-  if (zo0 > ZN) {
-    s += poly([P(HW, 0, ZN), P(HW, 0, zo0), P(HW, CH, zo0), P(HW, CH, ZN)], 'url(#wkWallR)');
-    s += band(HW, ZN, zo0);
-    const e0 = P(HW, 0, zo0), e1 = P(HW, CH, zo0);
-    s += `<path d="M${e0[0].toFixed(1)},${e0[1].toFixed(1)}L${e1[0].toFixed(1)},${e1[1].toFixed(1)}" stroke="#fff" stroke-width="${Math.max(2, 26 / zo0).toFixed(1)}"/>`;
-  }
-  return s;
+function stageMarkup(frames) {
+  const { hands, trolley, plate, wallEdge } = WALK_ART;
+  const img = (id, href, [x, y, w, hh], extra = '') => `<image id="${id}" href="${href}" x="${x}" y="${y}" width="${w}" height="${hh}" ${extra}/>`;
+  const full = [0, 0, AW, AH];
+  return `<svg class="scene-svg" viewBox="0 0 ${AW} ${AH}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="First-person view of a workplace corridor with a corner on the right. You are carrying a box.">
+    <defs><clipPath id="wkOpening"><rect x="0" y="0" width="${wallEdge}" height="${AH}"/></clipPath></defs>
+    <g id="wkWorld">
+      ${img('wkPlate', plate, full)}
+      <g clip-path="url(#wkOpening)">${img('wkTrolley', trolley.file, trolley.box, 'opacity="0"')}</g>
+      ${img('wkSafe', frames.safe, full, 'opacity="0"')}
+      ${img('wkNear', frames.nearMiss, full, 'opacity="0"')}
+    </g>
+    ${img('wkHands', hands.file, hands.box)}
+  </svg>`;
 }
-
-const DEFS = `<defs>
-  <linearGradient id="wkFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3DAE0"/><stop offset="1" stop-color="#B5C0C9"/></linearGradient>
-  <linearGradient id="wkWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D5DFE4"/><stop offset="1" stop-color="#EAF0F2"/></linearGradient>
-  <linearGradient id="wkWallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#CDD8DE"/><stop offset="1" stop-color="#E6EDF0"/></linearGradient>
-  <radialGradient id="wkHaze"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
 
 export function walk(ctx) {
   const { screen, store, debug } = ctx;
   const cfg = { ...screen.walk, ...(debug && window.__watchOut && window.__watchOut.walkCfg || {}) };
   const urlTrigger = debug ? parseFloat(new URLSearchParams(location.search).get('trigger')) : NaN;
 
-  const svgHost = h('div', { class: 'scene', html: `<svg class="scene-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="First-person view of an office corridor. You are carrying a box."><g id="wkWorld"></g><g id="wkBox" transform="translate(960,1130)">${prop('fpBox')}</g></svg>` });
-  svgHost.querySelector('svg').insertAdjacentHTML('afterbegin', DEFS);
-  const world = svgHost.querySelector('#wkWorld'), boxG = svgHost.querySelector('#wkBox');
+  const svgHost = h('div', { class: 'scene', html: stageMarkup(sceneSpec(screen.visual).frames) });
+  const q = id => svgHost.querySelector('#' + id);
+  const world = q('wkWorld'), handsEl = q('wkHands'), trolleyEl = q('wkTrolley'), endEl = { safe: q('wkSafe'), nearMiss: q('wkNear') };
+  // opacity changes cross-fade unless reduced motion is on
+  const fade = (el, o, ms = 350) => { el.style.transition = ctx.reduced || !ms ? 'none' : `opacity ${ms}ms ease`; el.style.opacity = o; el.setAttribute('opacity', o); };
   const holdBtn = h('button', { class: 'btn primary hold-btn', type: 'button', text: 'Hold to Walk' });
   const tapToggle = h('input', { type: 'checkbox', 'aria-label': 'Tap to walk, tap to stop' });
   tapToggle.checked = !!ctx.settings.tapToWalk;
@@ -119,16 +79,20 @@ export function walk(ctx) {
     attemptNo++;
     const span = cfg.triggerMax - cfg.triggerMin;
     const triggerAt = !isNaN(urlTrigger) ? Math.min(cfg.triggerMax, Math.max(cfg.triggerMin, urlTrigger)) : cfg.triggerMin + Math.random() * span;
-    sim = { state: 'READY', moving: false, walked: 0, dist: 0, triggerAt, dOpen: triggerAt * cfg.speed + cfg.hazardDistance, warnT: 0, xt: null, colPose: resolvePose('push'), trolleyMoving: false, bob: 0, releaseMs: null, attemptNo };
+    sim = { state: 'READY', moving: false, walked: 0, dist: 0, triggerAt, dOpen: triggerAt * cfg.speed + cfg.hazardDistance, warnT: 0, slide: null, bob: 0, releaseMs: null, attemptNo };
     holdBtn.disabled = false; againBtn.hidden = true; ctx.el.dataset.walkOutcome = '';
+    fade(trolleyEl, 0, 0); fade(endEl.safe, 0, 0); fade(endEl.nearMiss, 0, 0); fade(handsEl, 1, 0);
     label(); draw();
   }
 
+  // Walking moves the corridor layer towards you (scaled about the vanishing point) with a
+  // small step bob; the hands and box stay anchored in the foreground.
   function draw() {
-    world.innerHTML = renderCorridor(sim);
-    const bob = ctx.reduced ? 0 : Math.sin(sim.bob * 7.4) * 9;
-    const sway = ctx.reduced ? 0 : Math.sin(sim.bob * 3.7) * 6;
-    boxG.setAttribute('transform', `translate(${960 + sway},${1130 + bob})`);
+    const z = ctx.reduced ? 1 : ZOOM0 + Math.min(ZOOM_MAX, sim.dist * ZOOM_PER_M);
+    const bob = ctx.reduced ? 0 : Math.sin(sim.bob * 7.4) * 5, sway = ctx.reduced ? 0 : Math.sin(sim.bob * 3.7) * 3;
+    world.setAttribute('transform', `translate(${(VX + sway).toFixed(2)},${(VY + bob).toFixed(2)}) scale(${z.toFixed(4)}) translate(${-VX},${-VY})`);
+    handsEl.setAttribute('transform', `translate(${(-sway * 0.6).toFixed(2)},${(ctx.reduced ? 0 : Math.sin(sim.bob * 7.4 + 0.9) * -4 + 4).toFixed(2)})`);
+    if (sim.slide != null) trolleyEl.setAttribute('transform', `translate(${((1 - sim.slide) * SLIDE).toFixed(1)},0)`);
   }
 
   function frame(now) {
@@ -143,24 +107,24 @@ export function walk(ctx) {
     } else if (sim.state === 'WARNING') {
       sim.warnT += dt; dirty = true;
       if (sim.moving) { sim.dist += cfg.speed * dt; sim.bob += dt; }
-      const k = Math.min(1, sim.warnT / 1.5), e = 1 - Math.pow(1 - k, 2);
-      sim.xt = HW + 3.6 + (0.5 - (HW + 3.6)) * e; sim.trolleyMoving = k < 1;
-      sim.colPose = resolvePose(k < 0.25 ? walkPose(sim.warnT * 9, { lean: 9 }) : 'palmSide');
-      const gap = sim.dOpen + OW / 2 - sim.dist;
+      const k = Math.min(1, sim.warnT / 1.3);
+      sim.slide = ctx.reduced ? 1 : 1 - Math.pow(1 - k, 2);
+      const gap = sim.dOpen + HALF_OPENING - sim.dist;
       if (!sim.moving) finish('safe');
       else if (sim.warnT >= cfg.responseWindow || gap <= MIN_GAP) finish('nearMiss');
     } else if (sim.settle) {
-      // trolley decelerates to its predefined terminal position (never reaches the learner)
+      // the trolley rolls on to its drawn stopping place (never reaches the learner)
       sim.settleT += dt; dirty = true;
       const k = Math.min(1, sim.settleT / sim.settle.ms), e = 1 - Math.pow(1 - k, 3);
-      sim.xt = sim.settle.from + (sim.settle.to - sim.settle.from) * e; sim.trolleyMoving = k < 1;
+      sim.slide = sim.settle.from + (1 - sim.settle.from) * e;
       if (k >= 1) sim.settle = null;
     }
     if (dirty) draw();
   }
 
   function startWarning() {
-    sim.state = 'WARNING'; sim.warnT = 0; sim.xt = HW + 3.6; sim.trolleyMoving = true;
+    sim.state = 'WARNING'; sim.warnT = 0; sim.slide = ctx.reduced ? 1 : 0;
+    fade(trolleyEl, 1, 120);
     status.textContent = '';
     label();
     // The warning plays once, exactly at the trigger.
@@ -174,21 +138,21 @@ export function walk(ctx) {
     sim.moving = false; holdBtn.disabled = true;
     holdBtn.classList.remove('walking'); holdBtn.textContent = 'Stopped';
     ctx.el.dataset.walkState = sim.state; ctx.el.dataset.walkMoving = 'false';
-    const gap = sim.dOpen + OW / 2 - sim.dist;
-    // terminal positions leave clear space in both branches
-    sim.settle = { from: sim.xt, to: outcome === 'safe' ? 0.35 : Math.max(sim.xt - 0.5, 0.9), ms: outcome === 'safe' ? 1100 : 450 };
-    sim.settleT = 0;
-    sim.colPose = resolvePose(outcome === 'safe' ? 'palmSide' : 'pushStop');
+    const gap = sim.dOpen + HALF_OPENING - sim.dist;
     ctx.el.dataset.walkGap = gap.toFixed(2);
+    if (outcome === 'safe') {
+      // the trolley finishes rolling out and stops well short of you
+      sim.settle = { from: sim.slide ?? 1, ms: 900 }; sim.settleT = 0;
+    } else {
+      // near miss: the supplied ending frame — the trolley has braked just in front of you
+      fade(endEl.nearMiss, 1, 200); fade(handsEl, 0, 200);
+    }
     await sim.warnPromise;
     await ctx.wait(350);
     if (my !== sim) return;
-    sim.colPose = resolvePose({ view: 'front', armN: outcome === 'safe' ? [30, 130] : [8, 6], armF: [8, 6], palm: outcome === 'safe', mouth: 'open', brows: outcome === 'safe' ? 'neutral' : 'worried' });
-    draw();
+    if (outcome === 'safe') { fade(endEl.safe, 1, 400); fade(handsEl, 0, 400); await ctx.wait(ctx.reduced ? 0 : 420); if (my !== sim) return; fade(trolleyEl, 0, 0); }
     await ctx.say(outcome === 'safe' ? screen.audio.safe : screen.audio.nearMiss);
     if (my !== sim) return;
-    sim.colPose = resolvePose({ view: 'front', armN: [8, 6], armF: [8, 6], mouth: outcome === 'safe' ? 'smile' : 'neutral' });
-    draw();
     sim.state = 'RESOLVED';
     ctx.el.dataset.walkState = 'RESOLVED'; ctx.el.dataset.walkOutcome = outcome;
     // Store the outcome once; replays never overwrite the first attempt.

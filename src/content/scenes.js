@@ -1,58 +1,74 @@
-// Visual scene specifications keyed by logical asset ID. Layers are separate
-// characters / props so they can be animated. All art is PREVIEW placeholder art
-// (see assets/manifest.json) composed on a 1920×1080 canvas.
+// Visual scene specifications keyed by logical asset ID.
+//
+// Supplied artwork (assets/art, imported by tools/import-art.mjs) is used wherever it
+// exists: a spec with `frames` is one or more full illustrations that are cross-faded
+// between named states, with camera moves (`view`) for motion. `voice` marks where the
+// speaking indicator sits for a character. Square cards carry their own edge colour.
+//
+// The 24 Stage 2.3 action cards below marked PLACEHOLDER were not supplied; they are
+// still drawn in code on a 1920×1080 canvas and are listed in the missing-media report.
+import { CARD_BG } from './art-layers.js';
 
+export const sceneFile = n => `assets/art/scenes/${n}.webp`;
+export const cardFile = n => `assets/art/cards/${n}.webp`;
+const S = sceneFile, K = cardFile;
+const pic = (name, extra = {}) => ({ frames: { main: S(name) }, ...extra });
+const card = name => ({ frames: { main: K(name) }, square: true, bgc: CARD_BG[name] || '#E2D2F5' });
 const fig = (id, char, pose, x, y, s = 1.5, extra = {}) => ({ id, fig: char, pose, x, y, s, ...extra });
 const prp = (id, prop, x, y, s = 1, extra = {}) => ({ id, prop, x, y, s, ...extra });
-const CARD = [460, 330, 1000, 750];
 
 export const SCENES = {
   // ---------- Stage 2.1 ----------
-  reception_box: { bg: 'reception', layers: [prp('box', 'box', 1130, 962, 1.25), fig('pic', 'pic', 'standFront', 860, 950, 1.55), prp('fp', 'fpBox', 960, 1700, 1, { o: 0 })] },
-  corridor_colleague: { bg: 'corridorSide', layers: [prp('trolley', 'trolley', 1330, 960, 1.2), fig('colleague', 'trolley', { view: 'front', armN: [8, 6], armF: [8, 6], brows: 'worried' }, 900, 960, 1.6)] },
-  desk_arrive: { bg: 'desk', layers: [prp('box', 'box', 1250, 640, 1.0, { o: 0 }), fig('narrator', 'narrator', 'standFront', 250, 1010, 1.7), prp('fp', 'fpBox', 960, 1120, 1)] },
-  desk_muted: { bg: 'desk', layers: [prp('box', 'box', 1250, 640, 1.0)] },
-  reception_wrap: { bg: 'reception', layers: [prp('box', 'box', 1130, 962, 1.25, { o: 0 }), fig('pic', 'pic', { view: 'front', armN: [8, 6], armF: [8, 6], mouth: 'smile' }, 860, 950, 1.55)] },
+  reception_box: { frames: { ask: S('s211_reception'), carry: S('s211_firstperson') }, voice: { pic: [655, 100] } },
+  corridor_corner: { frames: { main: S('s212_corridor'), warning: S('s212_warning'), safe: S('s212_safe'), nearMiss: S('s212_near') } },
+  corridor_top: pic('s213_map'),
+  corridor_colleague: pic('s214_colleague', { voice: { colleague: [985, 160] } }),
+  desk_arrive: { frames: { walk: S('s211_firstperson'), desk: S('s215_desk') }, voice: { narrator: [1290, 200] } },
+  desk_muted: pic('s215_desk'),
+  reception_wrap: pic('s265_wrap', { voice: { pic: [1395, 180] } }),
 
   // ---------- Stage 2.2 vocabulary back art ----------
-  v_stop: { bg: 'corridorSide', view: CARD, layers: [fig('p', 'learner', 'standFront', 960, 965, 1.55)] },
-  v_watchout: { bg: 'corridorSide', view: [330, 330, 1000, 750], layers: [prp('t', 'trolley', 1130, 965, 1.05), fig('p', 'learner', 'stepAway', 640, 965, 1.5, { flip: true })] },
-  v_careful: { bg: 'pantry', view: [300, 330, 1000, 750], layers: [prp('w', 'puddle', 980, 985, 1.2), fig('p', 'learner', 'slowWalk', 650, 965, 1.5)] },
-  v_fire: { bg: 'fireExit', view: [720, 190, 1040, 780], layers: [prp('d', 'exitDoor', 1500, 800, 1), fig('p', 'learner', 'walkA', 1120, 960, 1.45)] },
-  v_help: { bg: 'street', view: [480, 290, 1000, 750], layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'kneel', 840, 930, 1.5)] },
-  v_mind_step: { bg: 'stairs', view: [500, 90, 840, 630], layers: [fig('p', 'learner', 'stepDown', 930, 580, 1.3)] },
-  v_mind_head: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'duck', 800, 960, 1.5)] },
+  // No vocabulary pictures were supplied. These are crops of supplied scenes that show
+  // the same action (flagged for sign-off in the README).
+  v_stop: pic('s243_pantry_urgent', { view: [0, 100, 1200, 900] }),
+  v_watchout: card('c233_aside'),
+  v_careful: pic('s242_pantry_calm', { view: [180, 110, 1200, 900] }),
+  v_fire: pic('s247_corridor_fire', { view: [720, 150, 1200, 900] }),
+  v_help: pic('s237_street', { view: [720, 130, 1200, 900] }),
+  v_mind_step: pic('s244_door_step', { view: [330, 160, 1200, 900] }),
+  v_mind_head: pic('s245_door_beam', { view: [360, 120, 1200, 900] }),
 
   // ---------- Stage 2.3 neutral situation scenes ----------
-  sit_road: { bg: 'road', layers: [prp('car2', 'car', 420, 700, 0.9, { args: ['#4E7BA6'] }), prp('car', 'car', 1420, 790, 1.05, { flip: true }), fig('p', 'learner', 'stand', 900, 950, 1.3)] },
-  sit_market: { bg: 'market', layers: [prp('cart', 'cart', 1350, 950, 1.15), fig('p', 'learner', 'stand', 620, 960, 1.35)] },
-  sit_kitchen: { bg: 'kitchen', layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'stand', 900, 1000, 1.6)] },
-  sit_work: { bg: 'fireExit', layers: [prp('d', 'exitDoor', 1560, 800, 1), prp('desk', 'workdesk', 1000, 960, 1.5), prp('chair', 'chair', 760, 960, 1.3), fig('p', 'learner', 'sit', 770, 960, 1.5)] },
-  sit_home: { bg: 'home', layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'stand', 520, 960, 1.5)] },
-  sit_street: { bg: 'street', layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'stand', 560, 930, 1.5)] },
-  sit_stairs: { bg: 'stairs', layers: [fig('p', 'learner', 'stand', 420, 420, 1.12)] },
-  sit_storage: { bg: 'storage', layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1250, 200, 1, { r: 0 }), fig('p', 'learner', 'stand', 760, 960, 1.5)] },
+  sit_road: pic('s232_road'),
+  sit_market: pic('s233_market'),
+  sit_kitchen: pic('s234_kitchen'),
+  sit_work: pic('s235_workplace'),
+  sit_home: pic('s236_home'),
+  sit_street: pic('s237_street'),
+  sit_stairs: pic('s238_stairs'),
+  sit_storage: pic('s239_storage'),
 
   // ---------- Stage 2.3 action cards (4 per round, 32 slots) ----------
+  // Supplied: market lane and workplace fire.
+  a_market_aside: card('c233_aside'),
+  a_market_forward: card('c233_forward'),
+  a_market_towards: card('c233_towards'),
+  a_market_path: card('c233_path'),
+  a_fire_exit: card('c235_exit'),
+  a_fire_work: card('c235_work'),
+  a_fire_bag: card('c235_bag'),
+  a_fire_towards: card('c235_towards'),
+
+  // PLACEHOLDER (code-drawn) until the remaining 24 cards are supplied.
   a_road_stand: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'stand', 820, 960, 1.3)] },
   a_road_cross: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'walkA', 840, 830, 1.12)] },
   a_road_run: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'run', 840, 830, 1.12)] },
   a_road_phone: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'phoneWalk', 830, 880, 1.2)] },
 
-  a_market_aside: { bg: 'market', view: [380, 330, 1000, 750], layers: [fig('p', 'learner', 'stand', 600, 830, 1.12), prp('cart', 'cart', 1130, 970, 1.1)] },
-  a_market_forward: { bg: 'market', view: [380, 330, 1000, 750], layers: [prp('cart', 'cart', 1130, 970, 1.1), fig('p', 'learner', 'walkA', 640, 985, 1.4)] },
-  a_market_towards: { bg: 'market', view: [380, 330, 1000, 750], layers: [prp('cart', 'cart', 1130, 970, 1.1), fig('p', 'learner', 'reach', 820, 985, 1.4)] },
-  a_market_path: { bg: 'market', view: [380, 330, 1000, 750], layers: [prp('cart', 'cart', 1130, 970, 1.1), fig('p', 'learner', 'standFront', 760, 990, 1.4)] },
-
   a_kitchen_away: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'pullBack', 900, 950, 1.6)] },
   a_kitchen_touch: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'reach', 1050, 950, 1.6)] },
   a_kitchen_lift: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1340, 478, 1, { flip: true, r: 6 }), fig('p', 'learner', { view: 'side', lean: 6, armN: [80, 50], armF: [-6, 12], legN: [8, 2], legF: [-8, 4] }, 990, 950, 1.6)] },
   a_kitchen_lean: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'leanOver', 1110, 950, 1.6)] },
-
-  a_fire_exit: { bg: 'fireExit', view: [780, 190, 1040, 780], layers: [prp('d', 'exitDoor', 1560, 800, 1), fig('p', 'learner', 'walkA', 1180, 960, 1.45)] },
-  a_fire_work: { bg: 'fireExit', view: [400, 330, 1000, 750], layers: [prp('desk', 'workdesk', 1000, 960, 1.5), prp('chair', 'chair', 760, 960, 1.3), fig('p', 'learner', 'sit', 770, 960, 1.5)] },
-  a_fire_bag: { bg: 'fireExit', view: [500, 330, 1000, 750], layers: [prp('desk', 'workdesk', 1250, 960, 1.5), fig('p', 'learner', 'bag', 900, 960, 1.5)] },
-  a_fire_towards: { bg: 'fireExit', view: [60, 330, 1000, 750], layers: [prp('haze', 'haze', 300, 800, 1), fig('p', 'learner', 'walkA', 760, 960, 1.45, { flip: true })] },
 
   a_home_bend: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'duck', 800, 960, 1.5)] },
   a_home_upright: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'walkA', 610, 960, 1.5)] },
@@ -74,29 +90,33 @@ export const SCENES = {
   a_store_catch: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'armsUp', 1330, 965, 1.5)] },
   a_store_towards: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'walkA', 860, 960, 1.5)] },
 
-  urgency_intro: { bg: 'desk', view: [0, 236, 1500, 844], layers: [fig('narrator', 'narrator', 'standFront', 430, 1010, 1.7)] },
-  // ---------- Stage 2.4 urgency scenes (pairs share one spec = identical start) ----------
-  u_pantry: { bg: 'pantry', layers: [prp('hazard', 'puddle', 1010, 985, 1.3, { o: 0 }), fig('colleague', 'pantry', 'standFront', 1480, 960, 1.5), fig('avatar', 'learner', 'stand', 360, 965, 1.5)] },
-  u_doorway: { bg: 'doorway', layers: [prp('step', 'step', 1020, 800, 1.12), prp('hazard', 'beam', 1020, 400, 0.86, { o: 0 }), fig('colleague', 'workerA', 'standFront', 1560, 960, 1.5), fig('avatar', 'learner', 'stand', 360, 965, 1.5)] },
-  u_corridor: { bg: 'corridorSide', layers: [prp('speaker', 'speaker', 1060, 270, 1.5), prp('hazard', 'exitDoor', 285, 800, 1.1, { o: 0 }), fig('colleague', 'workerB', 'standFront', 1340, 960, 1.5), fig('avatar', 'learner', 'stand', 720, 965, 1.5)] },
-  u_cable: { bg: 'corridorSide', layers: [fig('bg1', 'workerA', 'stand', 1380, 900, 1.2), fig('bg2', 'workerB', 'stand', 1530, 900, 1.2, { flip: true }), prp('hazard', 'cable', 1010, 985, 1, { o: 0 }), fig('colleague', 'trolley', 'standFront', 1760, 965, 1.5), fig('avatar', 'learner', 'stand', 360, 965, 1.5)] },
-  u_shelf: { bg: 'storage', layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('hazard', 'fallBox', 1250, 200, 1), fig('bg1', 'workerA', 'stand', 300, 900, 1.2), fig('colleague', 'workerB', 'standFront', 560, 965, 1.5), fig('avatar', 'learner', 'stand', 1040, 965, 1.5)] },
+  // ---------- Stage 2.4 ----------
+  urgency_intro: pic('s215_desk', { view: [420, 180, 1500, 844], voice: { narrator: [1290, 200] } }),
+  // Pairs share one spec and one start frame, so both screens of a pair open identically.
+  u_pantry: { frames: { start: S('s24_pantry_start'), calm: S('s242_pantry_calm'), urgent: S('s243_pantry_urgent') }, voice: { colleague: [1455, 175] } },
+  u_doorway: { frames: { start: S('s24_door_start'), step: S('s244_door_step'), beam: S('s245_door_beam') }, voice: { colleague: [1625, 195] } },
+  u_corridor: { frames: { start: S('s246_corridor_drill'), fire: S('s247_corridor_fire') }, voice: { speaker: [705, 120], colleague: [835, 330] } },
+  // One frame: the opening view is framed on the two colleagues; the cable and the
+  // avatar's step around it come into view only after the first response.
+  u_cable: { frames: { main: S('s249_cable') }, view: [900, 240, 810, 456], voice: { colleague: [1615, 300] } },
+  u_shelf: { frames: { start: S('s2410_shelf_start'), fall: S('s2410_shelf_fb') }, voice: { colleague: [335, 300] } },
 
   // ---------- Stage 2.5 speaking scenes ----------
-  sp_shop: { bg: 'shop', layers: [prp('glass', 'glass', 1180, 985, 2.1), fig('target', 'shopper', 'walkA', 240, 965, 1.5)] },
-  sp_kitchen: { bg: 'kitchen', layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('target', 'cook', 'stand', 820, 950, 1.6)] },
-  sp_drain: { bg: 'street', layers: [prp('drain', 'drain', 1180, 905, 1), fig('target', 'walker', 'phoneWalk', 220, 920, 1.5)] },
-  sp_pantry: { bg: 'pantry', layers: [prp('puddle', 'puddle', 900, 985, 0.9), fig('colleague', 'pantry', 'cupWalk', 1640, 960, 1.5, { flip: true })] },
-  sp_shelf: { bg: 'storage', layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1250, 200, 1), fig('target', 'workerB', { view: 'side', head: 22, armN: [24, 100], armF: [-4, 8], legN: [3, 2], legF: [-3, 2] }, 1420, 965, 1.5, { flip: true })] },
-  sp_relay: { bg: 'corridorSide', layers: [prp('puddle', 'puddle', 1500, 975, 0.9), fig('w1', 'workerA', 'stand', 1180, 930, 1.3), fig('w2', 'workerB', 'stand', 1330, 930, 1.3, { flip: true }), prp('trolley', 'trolley', 250, 975, 1.15), fig('colleague', 'trolley', 'pointSide', 560, 975, 1.6)] },
-  sp_scooter: { bg: 'street', layers: [fig('target', 'friend', 'phone', 1060, 950, 1.5), prp('scooter', 'scooter', -320, 1060, 1.15), prp('hand', 'fpHand', 1640, 1080, 1)] },
-  sp_after: { bg: 'street', layers: [fig('friend', 'friend', 'standFront', 1000, 930, 1.6)] },
-  tone_small: { bg: 'pantry', view: [330, 380, 1100, 688], layers: [prp('puddle', 'puddle', 900, 985, 0.9), fig('c', 'pantry', 'cupWalk', 1180, 960, 1.5, { flip: true })] },
-  tone_danger: { bg: 'storage', view: [330, 130, 1500, 938], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1300, 196, 1, { r: 16 }), fig('c', 'workerB', 'stepAway', 820, 965, 1.5, { flip: true })] },
+  // `bubble` places the model text inside the empty speech bubble drawn in the artwork.
+  sp_shop: { frames: { walk: S('s251_shop'), stop: S('s251_shop_out') }, bubble: { left: 58.5, top: 6.5, width: 32, height: 34 } },
+  sp_kitchen: pic('s252_kitchen'),
+  sp_drain: pic('s253_drain'),
+  sp_pantry: pic('s254_pantry', { voice: { colleague: [600, 140] } }),
+  sp_shelf: { frames: { slide: S('s255_store'), clear: S('s255_store_out') } },
+  sp_relay: pic('s256_relay', { voice: { colleague: [300, 215] } }),
+  sp_scooter: { frames: { before: S('s257_scooter'), after: S('s258_friend') } },
+  sp_after: pic('s258_friend', { voice: { friend: [1010, 120] } }),
+  tone_small: card('tone_calm'),
+  tone_danger: card('tone_urgent'),
 
   // ---------- Stage 2.6 ----------
-  art_ship_radio: { bg: 'shipRadio', layers: [] },
-  cmp_trolley: { bg: 'corridorSide', view: [300, 240, 1320, 743], layers: [prp('trolley', 'trolley', 1060, 965, 1.15), fig('c', 'trolley', 'push', 1400, 965, 1.5, { flip: true })] }
+  art_ship_radio: pic('s261_boat'),
+  cmp_trolley: card('c264_trolley')
 };
 
 export const scene = id => SCENES[id] || { bg: null, layers: [] };

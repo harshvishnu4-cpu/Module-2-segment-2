@@ -5,7 +5,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage } from '../src/content/segment2.js';
-import { SCENES } from '../src/content/scenes.js';
+import { SCENES, cardFile } from '../src/content/scenes.js';
+import { WALK_ART } from '../src/content/art-layers.js';
 import { BACKGROUNDS } from '../src/art/backgrounds.js';
 import { PROPS } from '../src/art/props.js';
 import { CHARS, POSES } from '../src/art/figure.js';
@@ -109,8 +110,22 @@ for (const s of SCREENS) {
 }
 for (const t of ['story', 'speak', 'example', 'listen', 'urgency', 'compare']) for (const s of SCREENS.filter(x => x.type === t)) ok(!!SCENES[s.visual], `${s.id}: scene "${s.visual}" is not defined`);
 for (const w of WORDS) { [...w.back, w.matchCard].forEach(a => ok(!!SCENES[a], `word ${w.id}: art "${a}" missing`)); ok(!!PICTO[w.pictogram], `word ${w.id}: pictogram missing`); }
-for (const c of CLUES) ok(!!ICON[c.icon], `clue ${c.id}: icon missing`);
-for (const lv of URGENCY_LEVELS) ok(!!ICON[lv.icon], `urgency level ${lv.id}: icon missing`);
+for (const c of CLUES) { ok(!!ICON[c.icon], `clue ${c.id}: icon missing`); ok(!!c.pic && existsSync(join(root, cardFile(c.pic))), `clue ${c.id}: picture file missing`); }
+for (const lv of URGENCY_LEVELS) { ok(!!ICON[lv.icon], `urgency level ${lv.id}: icon missing`); ok(!!lv.pic && existsSync(join(root, cardFile(lv.pic))), `urgency level ${lv.id}: picture file missing`); }
+for (const c of SCREEN_BY_ID['2.6.3'].choices) if (c.pic) ok(existsSync(join(root, cardFile(c.pic))), `2.6.3 reason ${c.id}: picture file missing`);
+for (const n of ['sum_listen', 'sum_understand', 'sum_act', 'c2210_mywords']) ok(existsSync(join(root, cardFile(n))), `picture file missing: ${n}`);
+// supplied artwork: every frame of every illustrated scene exists; pairs share their start frame
+let suppliedScenes = 0, placeholderCards = [];
+for (const [id, spec] of Object.entries(SCENES)) {
+  if (spec.frames) {
+    suppliedScenes++;
+    for (const [name, f] of Object.entries(spec.frames)) { ok(existsSync(join(root, f)), `scene ${id}: frame "${name}" file missing (${f})`); ok(!/^https?:/i.test(f), `scene ${id}: remote frame`); }
+    if (spec.view) ok(spec.view.length === 4 && spec.view[0] >= 0 && spec.view[1] >= 0 && spec.view[0] + spec.view[2] <= (spec.square ? 1000 : 1920) && spec.view[1] + spec.view[3] <= (spec.square ? 1000 : 1080), `scene ${id}: view is outside the artwork`);
+  } else placeholderCards.push(id);
+}
+for (const s of SCREENS.filter(x => x.type === 'urgency')) { const spec = SCENES[s.visual]; ok(!!spec.frames, `${s.id}: urgency scene must be illustrated`); const first = spec.first || Object.keys(spec.frames)[0]; ok(!/calm|urgent|fire|fall|beam/.test(first), `${s.id}: the opening frame must be the neutral start frame`); }
+ok(WALK_ART && ['plate'].every(k => existsSync(join(root, WALK_ART[k]))) && existsSync(join(root, WALK_ART.hands.file)) && existsSync(join(root, WALK_ART.trolley.file)), 'walking activity layers are missing (run: node tools/import-art.mjs <Assets folder>)');
+for (const k of ['main', 'warning', 'safe', 'nearMiss']) ok(!!SCENES.corridor_corner.frames[k], `2.1.2: corridor frame "${k}" missing`);
 for (const [id, spec] of Object.entries(SCENES)) {
   ok(!spec.bg || !!BACKGROUNDS[spec.bg], `scene ${id}: background "${spec.bg}" missing`);
   for (const l of spec.layers || []) {
@@ -155,7 +170,7 @@ for (const f of ['index.html', 'src/styles.css', 'src/app.js']) {
 // ---- report ----------------------------------------------------------------------------------------------
 console.log(`Screens: ${SCREENS.length} (${Object.entries(expected).map(([s]) => `${s}: ${screensOfStage(s).length}`).join(', ')})`);
 console.log(`Spoken lines: ${Object.keys(LINES).length} · preview (synthetic) audio files: ${previewAudio} · missing audio files: ${missingAudio}`);
-console.log(`Scene specs: ${Object.keys(SCENES).length} · action cards: ${Object.keys(SCENES).filter(k => k.startsWith('a_')).length}`);
+console.log(`Scene specs: ${Object.keys(SCENES).length} · illustrated from supplied art: ${suppliedScenes} · still placeholder (drawn in code): ${placeholderCards.length} action cards`);
 console.log(`Reading R-A3: ${words} words · approved: ${READING.approved}${READING.approved ? '' : '  ← RELEASE BLOCKER (draft text)'}`);
 console.log(`Reference images missing: ${missingRefs.length ? missingRefs.join(' | ') : 'none'}`);
 for (const w of warns) console.log('  warning: ' + w);

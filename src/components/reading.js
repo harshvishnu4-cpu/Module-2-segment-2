@@ -4,7 +4,7 @@
 // while READING.approved is false an unobtrusive draft notice is shown.
 import { h, esc, shuffled, markWords } from '../engine/dom.js';
 import { sceneMarkup } from '../engine/motion.js';
-import { scene as sceneSpec } from '../content/scenes.js';
+import { scene as sceneSpec, cardFile } from '../content/scenes.js';
 import { READING } from '../content/segment2.js';
 import { ICON } from '../art/icons.js';
 
@@ -23,7 +23,7 @@ function passagePanel(ctx, { art = true } = {}) {
   const passage = h('div', { class: 'passage', tabindex: '0', role: 'region', 'aria-label': 'Reading passage' }, READING.text.map(t => h('p', { text: t })));
   const panel = h('section', { class: 'box passage-box' },
     h('div', { class: 'read-top' }, h('h2', { text: READING.title }), readBtn),
-    art ? h('div', { class: 'ship', html: sceneMarkup(sceneSpec('art_ship_radio'), { title: 'A sailor on a boat speaks into a radio.' }) }, h('div', { class: 'bubble', text: READING.bubble })) : null,
+    art ? h('div', { class: 'ship', html: sceneMarkup(sceneSpec('art_ship_radio'), { title: 'A sailor on a boat in a storm calls “Mayday, Mayday, Mayday” on the radio.' }) }) : null,
     passage,
     READING.approved ? null : h('p', { class: 'draft-tag', text: ctx.ui.draftNotice }));
   return { panel, passage, readBtn };
@@ -132,7 +132,7 @@ export function reasonSort(ctx) {
     const c = byId[id], inSlot = where === 'slot';
     const b = h('button', { class: 'chip' + (inSlot ? ' placed' : ''), type: 'button', 'data-chip': id, 'data-where': where, draggable: locked ? null : 'true',
       'aria-label': inSlot ? `${c.label} In the answer box. Press to take it out.` : `${c.label} Press to put it in the answer box.` },
-      h('span', { class: 'ic', html: c.icon ? ICON[c.icon] : '' }), h('span', { text: c.label }), inSlot ? h('span', { class: 'x', 'aria-hidden': 'true', html: locked ? ICON.check : ICON.close }) : null);
+      c.pic ? h('span', { class: 'ic art' }, h('img', { src: cardFile(c.pic), alt: '', width: 640, height: 640, decoding: 'async' })) : h('span', { class: 'ic' }), h('span', { text: c.label }), inSlot ? h('span', { class: 'x', 'aria-hidden': 'true', html: locked ? ICON.check : ICON.close }) : null);
     if (locked) { if (inSlot) b.classList.add('good'); b.disabled = !inSlot; b.setAttribute('aria-disabled', 'true'); b.tabIndex = inSlot ? 0 : -1; return b; }
     b.addEventListener('click', () => (inSlot ? remove(id) : place(id)));
     b.addEventListener('dragstart', e => { dragId = id; try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; } catch { /* ignore */ } });

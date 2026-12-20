@@ -5,73 +5,47 @@ import { h, esc } from '../engine/dom.js';
 import { createRecorder } from './recorder.js';
 import { ICON } from '../art/icons.js';
 import { UI } from '../content/segment2.js';
+import { scene as sceneSpec } from '../content/scenes.js';
 
-const phoneBase = { hold: 'phone', holdPose: 'phone', head: 26 };
-const cupBase = { hold: 'cup', holdPose: 'cup' };
-const front = (extra = {}) => ({ view: 'front', armN: [8, 6], armF: [8, 6], legN: [3, 0], legF: [3, 0], ...extra });
-
-// intro(): animate up to the frozen "before contact" frame. resolve(): safe ending.
+// Each scene is supplied artwork. intro(): bring the hazard into focus and hold there (the
+// frame is always before any contact). resolve(): the safe ending — the supplied outcome
+// frame where there is one, otherwise the camera eases back.
+const FULL = [0, 0, 1920, 1080];
 const SCRIPTS = {
   colleagueReply: {
-    async resolve({ sc }) { await sc.tween('colleague', { pose: 'handOnChest' }, 400); }
+    async resolve({ sc }) { await sc.tweenView([190, 60, 1600, 900], 900); }
   },
   shopGlass: {
-    async intro({ sc }) { await sc.walk('target', { x: 620 }, 2000, { endPose: 'walkA' }); },
-    async resolve({ sc, wait }) { await sc.tween('target', { pose: 'stopShort' }, 300); await wait(500); await sc.tween('target', { pose: { view: 'side', head: 24, armN: [4, 8], armF: [-4, 8] } }, 450); }
+    async intro({ sc }) { await sc.tweenView([120, 40, 1800, 1012], 1600); },
+    async resolve({ sc, wait }) { await sc.show('stop', 450); await wait(500); await sc.tweenView(FULL, 900); }
   },
   hotPan: {
-    async intro({ sc }) { await sc.tween('target', { x: 900, pose: { view: 'side', lean: 5, armN: [58, 12], armF: [-6, 12], legN: [8, 2], legF: [-8, 4] } }, 1300); },
-    async resolve({ sc }) { await sc.tween('target', { x: 860, pose: 'pullBack' }, 420, 'out'); }
+    async intro({ sc }) { await sc.tweenView([200, 30, 1720, 968], 1500); },
+    async resolve({ sc }) { await sc.tweenView(FULL, 900); }
   },
   openDrain: {
-    async intro({ sc }) { await sc.walk('target', { x: 720 }, 2200, { endPose: 'phoneWalk', base: phoneBase }); },
-    async resolve({ sc, wait }) {
-      await sc.tween('target', { pose: { view: 'side', armN: [10, 60], armF: [-4, 10], brows: 'up', hold: 'phone' } }, 300);
-      await wait(450);
-      await sc.walk('target', { x: 940, y: 1000 }, 900, { endPose: 'walkA' });
-      await sc.walk('target', { x: 1560, y: 1000 }, 1900, { endPose: 'stand' });
-    }
+    async intro({ sc }) { await sc.tweenView([60, 0, 1800, 1012], 1700); },
+    async resolve({ sc }) { await sc.tweenView(FULL, 900); }
   },
   wetFloor: {
-    async intro({ sc }) { await sc.walk('colleague', { x: 1300 }, 1700, { endPose: 'cupWalk', base: cupBase }); },
-    async react({ sc, tone, wait }) {
-      if (tone === 'urgent') { await sc.tween('colleague', { pose: { ...front(), view: 'side', lean: -8, armN: [20, 100], armF: [-20, 30], legN: [20, 0], legF: [-8, 8], brows: 'up', hold: 'cup' } }, 220, 'out'); await wait(500); }
-      else await sc.tween('colleague', { pose: 'cup' }, 350);
-    },
-    async resolve({ sc }) { await sc.walk('colleague', { x: 1100, y: 1010 }, 1300, { endPose: 'cupWalk', base: { ...cupBase, head: 16 }, stride: 5 }); await sc.walk('colleague', { x: 560, y: 1010 }, 2600, { endPose: 'cup', base: { ...cupBase, head: 16 }, stride: 5 }); }
+    async intro({ sc }) { await sc.tweenView([60, 0, 1800, 1012], 1500); },
+    async resolve({ sc }) { await sc.tweenView(FULL, 900); }
   },
   fallingBox: {
-    async intro({ sc }) { await sc.tween('fall', { x: 1335, r: 9 }, 1200); },
-    async react({ sc, tone, wait }) {
-      await sc.tween('target', { pose: 'lookUp' }, tone === 'urgent' ? 160 : 500);
-      if (tone !== 'urgent') await wait(350);
-      await sc.walk('target', { x: 760 }, tone === 'urgent' ? 850 : 1250, { endPose: 'stand', stride: tone === 'urgent' ? 13 : 9 });
-    },
-    async resolve({ sc }) {
-      // The colleague is already clear; the box lands on empty floor.
-      await sc.tween('fall', { x: 1440, y: 965, r: 96 }, 620, 'linear');
-      await sc.tween('target', { flip: false, pose: front({ brows: 'up' }) }, 300);
-    }
+    async intro({ sc }) { await sc.tweenView([120, 0, 1680, 945], 1200); },
+    async react({ sc, tone }) { await sc.show('clear', tone === 'urgent' ? 220 : 600); },
+    async resolve({ sc }) { await sc.tweenView(FULL, 800); }
   },
   relay: {
-    async afterPre({ sc }) { await sc.tween('colleague', { pose: 'stand' }, 300); await sc.tweenView([700, 330, 1160, 652], 1100); },
-    async resolve({ sc, wait }) {
-      await Promise.all([sc.tween('w1', { pose: front({ mouth: 'smile' }) }, 350), sc.tween('w2', { flip: false, pose: front({ mouth: 'smile' }) }, 350)]);
-      await Promise.all([sc.tween('w1', { pose: 'wave' }, 350), sc.tween('w2', { pose: 'handOnChest' }, 350)]);
-      await wait(900);
-    }
+    async afterPre({ sc }) { await sc.tweenView([840, 150, 1080, 608], 1100); },      // camera moves to the two colleagues
+    async resolve({ sc }) { await sc.tweenView(FULL, 1000); }
   },
   scooter: {
-    async intro({ sc }) { sc.spin('scooter', true); await sc.tween('scooter', { x: 300 }, 1500, 'out'); sc.spin('scooter', false); },
-    async resolve({ sc, wait }) {
-      await sc.tween('target', { pose: { view: 'side', armN: [10, 60], armF: [-4, 10], brows: 'up', hold: 'phone' } }, 220);
-      await sc.walk('target', { x: 1000, y: 870, flip: false }, 650, { endPose: 'stand', stride: 12 });
-      sc.spin('scooter', true); await sc.tween('scooter', { x: 2400 }, 1500, 'inOut'); sc.spin('scooter', false);
-      await wait(200);
-    }
+    async intro({ sc }) { await sc.tweenView([0, 0, 1760, 990], 1300); },
+    async resolve({ sc, wait }) { await sc.show('after', 350); sc.setView(FULL); await wait(400); }
   },
   explain: {
-    async resolve({ sc }) { await sc.tween('friend', { pose: 'handOnChest' }, 400); }
+    async resolve({ sc }) { await sc.tweenView([330, 0, 1590, 894], 900); }
   }
 };
 
@@ -106,9 +80,12 @@ export function example(ctx) {
     await ctx.say(screen.audio.intro);
     if (my !== runId) return;
     await script.intro(api);
-    bubble(sceneEl, screen.bubble, 'you right', 'right:5%;bottom:9%');
+    // the artwork has an empty speech bubble: the example words are set inside it
+    const at = sceneSpec(screen.visual).bubble;
+    const said = at ? bubble(sceneEl, screen.bubble, 'drawn', `left:${at.left}%;top:${at.top}%;width:${at.width}%;height:${at.height}%`) : bubble(sceneEl, screen.bubble, 'you right', 'right:5%;bottom:9%');
     await ctx.say(screen.audio.model);
     if (my !== runId) return;
+    if (at) said.remove();                              // the outcome frame has no bubble
     await script.resolve(api);
     again.hidden = false;
     ctx.complete({ watched: true });
