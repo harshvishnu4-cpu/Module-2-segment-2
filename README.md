@@ -212,3 +212,4 @@ Delivery: a DOM event `watchout:<name>` on `window`; a call to `window.WatchOutH
 - Dragging the reason cards (2.6.3) uses HTML drag and drop, which works with a mouse. On touch screens and keyboards the same cards are placed and removed by tapping or pressing Enter / Space.
 - Speech-synthesis fallback cannot reproduce the calm / urgent contrast reliably; it only varies rate and pitch.
 - Screen-reader behaviour (labels, live announcements, focus order) is implemented but has not been checked with an actual screen reader.
+# Module-2-segment-2
