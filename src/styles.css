@@ -485,3 +485,27 @@ details.read-again .passage-box { max-height: calc(100vh - 350px); max-height: c
 .chip.ghosted { cursor: default; box-shadow: none; border-style: dashed; }
 .ab .btn { width: 100%; }
 @media (max-width: 900px) { details.read-again .passage-box { max-height: none; } }
+
+/* ---- layout refinements after rendered review ---- */
+.t-reading .passage-box { max-height: none; }
+.t-reading .passage { overflow: visible; }
+.t-reading .ship { aspect-ratio: 16 / 5; }
+.bank { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.slot { min-height: 52px; }
+.chip { padding: 10px 14px; font-size: 1rem; }
+.story.has-icons .scene { width: min(100%, calc((100vh - 540px) * 16 / 9)); width: min(100%, calc((100dvh - 540px) * 16 / 9)); }
+@media (max-width: 640px) { .bank { grid-template-columns: 1fr; } }
+
+/* ---- two-column variants (stack below 900px like every other layout) ---- */
+.lay.lay-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.lay.lay-listen { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+.lay.lay-cmp { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.lay.lay-match { grid-template-columns: minmax(0, .62fr) minmax(0, 1.6fr); }
+/* keep the 2 × 2 picture grid inside short desktop viewports */
+.t-listen .pic-grid, .t-listenIntro .pic-grid { max-width: max(320px, calc((100vh - 330px) * 4 / 3 + 12px)); max-width: max(320px, calc((100dvh - 330px) * 4 / 3 + 12px)); margin: 0 auto; }
+.t-vocabMatch .pic-grid.six { max-width: max(420px, calc((100vh - 360px) * 2 + 24px)); max-width: max(420px, calc((100dvh - 360px) * 2 + 24px)); margin: 0 auto; }
+@media (max-width: 900px) {
+  .lay.lay-intro, .lay.lay-listen, .lay.lay-cmp, .lay.lay-match { grid-template-columns: 1fr; }
+  .t-listen .pic-grid, .t-listenIntro .pic-grid, .t-vocabMatch .pic-grid.six { max-width: none; }
+  .t-listen .scene, .t-urgency .scene, .t-speak .scene, .t-compare .scene, .t-urgencyIntro .scene, .t-replayRecord .scene { max-width: 560px; margin: 0 auto; }
+}

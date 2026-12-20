@@ -17,7 +17,7 @@ export function listenIntro(ctx) {
     .map(([ic, text]) => h('li', { class: 'step' }, h('span', { html: ICON[ic] }), text));
   const demoSpeaker = h('div', { class: 'speaker' }, h('span', { class: 'speaker-btn demo', 'aria-hidden': 'true', html: ICON.sound }), h('div', { class: 'speaker-txt' }, h('b', { text: 'Listen' }), h('span', { text: 'The warning plays once.' })));
   const cards = h('div', { class: 'pic-grid', 'aria-hidden': 'true' }, [1, 2, 3, 4].map(n => h('div', { class: 'pic-opt blank' }, h('span', { class: 'num', text: String(n) }), h('span', { class: 'q', html: ICON.hand }))));
-  ctx.el.append(h('div', { class: 'lay', style: 'grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)' },
+  ctx.el.append(h('div', { class: 'lay lay-intro' },
     h('section', { class: 'box col' }, demoSpeaker, h('ol', { class: 'steps' }, steps)),
     h('section', { class: 'box' }, h('p', { class: 'act-hint', text: 'Four pictures. One shows what to do.' }), cards)));
   ctx.setSub('0/8');
@@ -62,7 +62,7 @@ export function listen(ctx) {
     const b = h('button', { class: 'pic-opt', type: 'button', disabled: true, 'aria-label': `Picture ${i + 1}: ${c.alt}`, 'data-choice': id, html: sceneMarkup(sceneSpec(c.art)) + `<span class="num">${i + 1}</span><span class="mark"></span>`, onclick: () => choose(id) });
     cards[id] = b; grid.append(b);
   });
-  ctx.el.append(h('div', { class: 'lay', style: 'grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)' },
+  ctx.el.append(h('div', { class: 'lay lay-listen' },
     h('div', { class: 'col' }, sceneEl, h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, h('div', { class: 'speaker-txt' }, spTitle, spHint)), transcript, wordsBtn)),
     h('section', { class: 'box' }, grid)));
   ctx.setSub(`${screen.round}/${screen.of}`);
@@ -133,8 +133,8 @@ export function listen(ctx) {
     const p = sc2.get('p'), end = p && p.pose;
     const animate = !instant && !ctx.reduced && p;
     if (animate) sc2.set('p', { pose: 'stand' });
+    if (!animate) { over.style.transition = 'none'; over.classList.add('on'); return; }
     requestAnimationFrame(() => over.classList.add('on'));
-    if (!animate) return;
     await ctx.wait(650);
     await sc2.tween('p', { pose: end }, 850);
     await ctx.wait(450);

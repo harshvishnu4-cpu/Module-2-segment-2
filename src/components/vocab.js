@@ -151,7 +151,7 @@ export function vocabMatch(ctx) {
   const grid = h('div', { class: 'pic-grid six', role: 'group', 'aria-label': 'Action pictures' });
   const transcript = h('div', {});
   const nextBtn = h('button', { class: 'btn primary', type: 'button', hidden: true, text: 'Next warning' });
-  ctx.el.append(h('div', { class: 'lay', style: 'grid-template-columns:minmax(0,.62fr) minmax(0,1.6fr)' },
+  ctx.el.append(h('div', { class: 'lay lay-match' },
     h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, spTxt), transcript, h('div', { class: 'row' }, nextBtn)),
     h('section', { class: 'box' }, h('p', { class: 'act-hint', text: 'Tap the picture that shows what to do.' }), grid)));
   const cards = {};

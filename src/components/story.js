@@ -57,7 +57,7 @@ export function story(ctx) {
     const defs = [['ear', 'Listen'], ['bubble', 'Understand'], ['walk', 'Act']];
     const row = h('div', { class: 'sum-icons' }, defs.map(([ic, label]) => h('div', { class: 'sum-ico' }, h('span', { html: ICON[ic] }), label)));
     icons = [...row.children];
-    wrap.append(row);
+    wrap.append(row); wrap.classList.add('has-icons');
   }
   const skipBtn = h('button', { class: 'btn ghost', type: 'button', text: 'Skip animation' });
   const again = h('button', { class: 'btn ghost', type: 'button', html: `${ICON.redo}<span>Watch again</span>`, hidden: true });

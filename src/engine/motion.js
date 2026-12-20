@@ -19,14 +19,18 @@ export function ensureArtDefs() {
   document.body.prepend(holder.firstChild);
 }
 
-const layerMarkup = l => (l.fig ? figure(l.fig, l.pose || 'stand') : l.prop ? prop(l.prop, ...(l.args || [])) : l.svg || '');
+// Production art hooks: a layer may be a bitmap ({ img, w, h }, anchored bottom-centre like
+// the code-drawn figures) and a scene may use a 1920×1080 bitmap background ({ bgImage }).
+const imageLayer = l => `<image href="${l.img}" x="${-(l.w || 0) / 2}" y="${-(l.h || 0)}" width="${l.w || 0}" height="${l.h || 0}" preserveAspectRatio="xMidYMax meet"/>`;
+const layerMarkup = l => (l.img ? imageLayer(l) : l.fig ? figure(l.fig, l.pose || 'stand') : l.prop ? prop(l.prop, ...(l.args || [])) : l.svg || '');
+const bgMarkup = spec => (spec.bgImage ? `<image href="${spec.bgImage}" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"/>` : spec.bg ? background(spec.bg) : '');
 const layerTransform = l => `translate(${l.x || 0},${l.y || 0}) rotate(${l.r || 0}) scale(${(l.s ?? 1) * (l.flip ? -1 : 1)},${l.s ?? 1})`;
 
 // Static markup for a scene spec (used for cards and thumbnails).
 export function sceneMarkup(spec, { title = '' } = {}) {
   const [vx, vy, vw, vh] = spec.view || [0, 0, 1920, 1080];
   const layers = (spec.layers || []).map(l => `<g data-layer="${l.id || ''}" transform="${layerTransform(l)}" opacity="${l.o ?? 1}">${layerMarkup(l)}</g>`).join('');
-  return `<svg class="scene-svg" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${spec.bg ? background(spec.bg) : ''}${spec.bgExtra || ''}</g>${layers}</svg>`;
+  return `<svg class="scene-svg" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${bgMarkup(spec)}${spec.bgExtra || ''}</g>${layers}</svg>`;
 }
 
 export class Scene {

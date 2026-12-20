@@ -1,0 +1,163 @@
+// Automated data validation (no browser needed):  node tools/validate.mjs
+// Checks the 49-screen contract, routing, answer keys, line / art / audio
+// references and the asset manifest. Exits non-zero on any failure.
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage } from '../src/content/segment2.js';
+import { SCENES } from '../src/content/scenes.js';
+import { BACKGROUNDS } from '../src/art/backgrounds.js';
+import { PROPS } from '../src/art/props.js';
+import { CHARS, POSES } from '../src/art/figure.js';
+import { ICON, PICTO } from '../src/art/icons.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const fails = [], warns = [];
+let checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) fails.push(msg); };
+const warn = msg => warns.push(msg);
+
+// ---- 1. screen inventory -------------------------------------------------------------
+const expected = { '2.1': 5, '2.2': 10, '2.3': 10, '2.4': 10, '2.5': 9, '2.6': 5 };
+ok(SCREENS.length === 49, `expected 49 screens, found ${SCREENS.length}`);
+ok(new Set(SCREENS.map(s => s.id)).size === SCREENS.length, 'screen IDs are not unique');
+for (const [stage, n] of Object.entries(expected)) {
+  const list = screensOfStage(stage);
+  ok(list.length === n, `stage ${stage}: expected ${n} screens, found ${list.length}`);
+  list.forEach((s, i) => ok(s.id === `${stage}.${i + 1}`, `stage ${stage}: expected ${stage}.${i + 1} at position ${i + 1}, found ${s.id}`));
+}
+ok(STAGES.length === 6, 'expected six stages');
+for (const s of SCREENS) for (const k of ['id', 'stage', 'title', 'type', 'lo', 'instruction', 'visual', 'audio', 'assets']) ok(s[k] !== undefined, `${s.id}: missing "${k}" in the screen record`);
+
+// ---- 2. component registry (read as text: components need a DOM to import) -------------
+const registry = readFileSync(join(root, 'src/components/index.js'), 'utf8');
+const registered = (registry.match(/COMPONENTS\s*=\s*\{([^}]*)\}/) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean);
+for (const t of new Set(SCREENS.map(s => s.type))) ok(registered.includes(t), `screen type "${t}" has no registered component`);
+
+// ---- 3. routing ---------------------------------------------------------------------------
+const visited = new Set();
+let cur = SCREENS[0], guard = 0;
+while (cur && guard++ < 200) {
+  visited.add(cur.id);
+  if (cur.type === 'vocabHub') for (const id of cur.cards) { ok(SCREEN_BY_ID[id] && SCREEN_BY_ID[id].next === cur.id, `card ${id} does not return to the hub`); visited.add(id); }
+  ok(cur.next === null || !!SCREEN_BY_ID[cur.next], `${cur.id}: next "${cur.next}" does not exist`);
+  cur = cur.next ? SCREEN_BY_ID[cur.next] : null;
+}
+ok(visited.size === 49, `route from 2.1.1 reaches ${visited.size} of 49 screens`);
+ok(SCREENS.filter(s => s.final).length === 1 && SCREEN_BY_ID['2.6.5'].final && SCREEN_BY_ID['2.6.5'].next === null, '2.6.5 must be the single final screen');
+
+// ---- 4. spoken lines -----------------------------------------------------------------------
+const used = new Set();
+const useLine = (id, where) => { used.add(id); ok(!!LINES[id], `${where}: line "${id}" is not defined`); };
+const collect = (v, where) => {
+  if (typeof v === 'string') useLine(v, where);
+  else if (Array.isArray(v)) v.forEach(x => collect(x, where));
+  else if (v && typeof v === 'object') { if (v.line) useLine(v.line, where); else Object.values(v).forEach(x => collect(x, where)); }
+};
+for (const s of SCREENS) {
+  collect(s.audio, s.id);
+  if (s.feedback) collect(s.feedback, s.id);
+  if (s.tone) collect(s.tone.feedback, s.id);
+  for (const r of s.subrounds || []) { if (r.audio) useLine(r.audio, s.id); if (r.feedback) useLine(r.feedback, s.id); }
+}
+for (const w of WORDS) { w.audio.forEach(a => useLine(a, `word ${w.id}`)); useLine(w.okLine, `word ${w.id}`); useLine(w.matchAudio, `word ${w.id}`); }
+for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
+for (const id of Object.keys(LINES)) { if (!used.has(id)) warn(`line "${id}" is defined but never referenced`); ok(LINES[id].text.trim().length > 0, `line "${id}" has no text`); }
+// listening assessments must never be captioned before the answer
+for (const s of SCREENS.filter(x => x.type === 'listen' || x.type === 'urgency')) ok(LINES[s.audio.warning]?.assess === true, `${s.id}: warning line must be flagged assess:true`);
+for (const k of ['a', 'b']) ok(LINES[SCREEN_BY_ID['2.6.4'].audio[k]]?.assess === true, `2.6.4: clip ${k} must be flagged assess:true`);
+
+// ---- 5. answers and subrounds ------------------------------------------------------------------
+const listenRounds = SCREENS.filter(s => s.type === 'listen');
+ok(listenRounds.length === 8, 'expected eight listening rounds');
+for (const s of listenRounds) {
+  ok(s.choices.length === 4 && new Set(s.choices.map(c => c.id)).size === 4, `${s.id}: needs four choices with unique stable IDs`);
+  ok(s.choices.some(c => c.id === s.correctId), `${s.id}: correctId is not one of the choices`);
+  ok(new Set(s.choices.map(c => c.art)).size === 4, `${s.id}: four distinct action illustrations required`);
+  for (const c of s.choices) ok(c.alt && !/\b(correct|safe|right|wrong|danger|unsafe)\b/i.test(c.alt), `${s.id}/${c.id}: alt text must be neutral ("${c.alt}")`);
+  ok(!!s.ambience && s.ambience.level > 0, `${s.id}: ambience missing`);
+}
+ok(listenRounds.every((s, i) => i === 0 || s.ambience.level >= listenRounds[i - 1].ambience.level), 'Stage 2.3 ambience should rise gradually');
+const urg = SCREENS.filter(s => s.type === 'urgency');
+ok(urg.length === 8, 'expected eight urgency questions');
+for (const s of urg) {
+  ok(s.choices === URGENCY_LEVELS && s.choices.map(c => c.id).join('') === 'ABC', `${s.id}: must use the fixed A/B/C levels`);
+  ok(['A', 'B', 'C'].includes(s.correctId), `${s.id}: bad correctId`);
+  ok(!/calm|urgent/i.test(s.title), `${s.id}: learner-visible title must not say calm/urgent`);
+}
+for (const pair of ['pantry', 'doorway', 'corridor']) { const two = urg.filter(s => s.pair === pair); ok(two.length === 2 && two[0].visual === two[1].visual, `pair "${pair}" must share one scene spec`); }
+ok(urg.map(s => s.correctId).join('') === 'ACACACBC', `urgency keys should be A C A C A C B C, found ${urg.map(s => s.correctId).join(' ')}`);
+ok(WORDS.length === 6 && new Set(WORDS.map(w => w.id)).size === 6, 'expected six vocabulary words');
+ok(SCREEN_BY_ID['2.2.8'].subrounds.length === 6 && SCREEN_BY_ID['2.2.9'].subrounds.length === 6, '2.2.8 and 2.2.9 need six subrounds each');
+for (const r of SCREEN_BY_ID['2.2.9'].subrounds) ok(SCREEN_BY_ID['2.2.9'].choices.some(c => c.id === r.correctId), `2.2.9/${r.id}: correctId is not one of the choices`);
+ok(CLUES.length === 3, 'expected three urgency clues');
+const mcq = SCREEN_BY_ID['2.6.2']; ok(mcq.choices.length === 3 && mcq.correctId === 'A', '2.6.2: three options, A correct');
+const sort = SCREEN_BY_ID['2.6.3']; ok(sort.choices.length === 4 && sort.correctIds.length === 3 && sort.correctIds.every(id => sort.choices.some(c => c.id === id)), '2.6.3: four cards, three correct');
+ok(SCREEN_BY_ID['2.6.4'].correctId === 'A', '2.6.4: A is correct');
+const speaking = SCREENS.filter(s => s.type === 'speak');
+ok(speaking.filter(s => s.stage === '2.5').length === 7, 'expected seven recording screens in Stage 2.5 (2.5.2–2.5.8)');
+ok(SCREEN_BY_ID['2.1.4'].recorder.maxSeconds === 15, '2.1.4 recording limit must be 15 seconds');
+for (const s of SCREENS.filter(x => x.recorder)) ok(s.recorder.maxSeconds >= 15 && s.recorder.maxSeconds <= 20, `${s.id}: recording limit should be 15–20 seconds`);
+const walk = SCREEN_BY_ID['2.1.2'].walk; ok(walk.triggerMin === 3 && walk.triggerMax === 6, '2.1.2: trolley trigger must be 3–6 s of cumulative walking');
+
+// ---- 6. art references -------------------------------------------------------------------------
+const sceneRefs = new Set();
+for (const s of SCREENS) {
+  if (SCENES[s.visual]) sceneRefs.add(s.visual);
+  for (const c of s.choices || []) if (c.art) { sceneRefs.add(c.art); ok(!!SCENES[c.art], `${s.id}: art "${c.art}" has no scene spec`); }
+  if (s.safeAnim) ok(!!SCENES[s.safeAnim], `${s.id}: safeAnim "${s.safeAnim}" has no scene spec`);
+}
+for (const t of ['story', 'speak', 'example', 'listen', 'urgency', 'compare']) for (const s of SCREENS.filter(x => x.type === t)) ok(!!SCENES[s.visual], `${s.id}: scene "${s.visual}" is not defined`);
+for (const w of WORDS) { [...w.back, w.matchCard].forEach(a => ok(!!SCENES[a], `word ${w.id}: art "${a}" missing`)); ok(!!PICTO[w.pictogram], `word ${w.id}: pictogram missing`); }
+for (const c of CLUES) ok(!!ICON[c.icon], `clue ${c.id}: icon missing`);
+for (const lv of URGENCY_LEVELS) ok(!!ICON[lv.icon], `urgency level ${lv.id}: icon missing`);
+for (const [id, spec] of Object.entries(SCENES)) {
+  ok(!spec.bg || !!BACKGROUNDS[spec.bg], `scene ${id}: background "${spec.bg}" missing`);
+  for (const l of spec.layers || []) {
+    if (l.prop) ok(!!PROPS[l.prop], `scene ${id}: prop "${l.prop}" missing`);
+    if (l.fig) { ok(!!CHARS[l.fig], `scene ${id}: character "${l.fig}" missing`); if (typeof l.pose === 'string') ok(!!POSES[l.pose], `scene ${id}: pose "${l.pose}" missing`); }
+  }
+}
+ok(Object.keys(SCENES).filter(k => k.startsWith('a_')).length === 32, 'expected 32 Stage 2.3 action cards');
+
+// ---- 7. manifest and files on disk ------------------------------------------------------------------
+const manifestPath = join(root, 'assets/manifest.json');
+ok(existsSync(manifestPath), 'assets/manifest.json is missing (run: npm run assets)');
+let previewAudio = 0, missingAudio = 0, missingRefs = [];
+if (existsSync(manifestPath)) {
+  const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const byId = Object.fromEntries(m.audio.map(a => [a.id, a]));
+  for (const [id, line] of Object.entries(LINES)) {
+    const a = byId[id];
+    ok(!!a, `manifest: no audio entry for line "${id}"`);
+    if (!a) continue;
+    ok(a.transcript === line.text, `manifest: transcript for "${id}" is out of date (run: npm run assets)`);
+    ok(!!a.speaker && !!a.tone, `manifest: "${id}" needs speaker and tone`);
+    if (a.status === 'missing' || !existsSync(join(root, a.file))) { missingAudio++; warn(`audio file missing for "${id}" (speech-synthesis fallback will be used)`); }
+    else if (a.status === 'preview') previewAudio++;
+  }
+  for (const a of m.ambience) ok(existsSync(join(root, a.file)), `ambience file missing: ${a.file}`);
+  for (const s of SCREENS.filter(x => x.ambience)) ok(m.ambience.some(a => a.id === s.ambience.id), `${s.id}: ambience "${s.ambience.id}" not in manifest`);
+  const names = ['image(1).webp', 'Workplace Safety Moments: Six-Panel Storyboard.png', 'Workplace Safety: Six-Panel Warning Storyboard.png'];
+  for (const n of names) { const r = m.references.find(x => x.name === n); ok(!!r, `manifest: reference "${n}" is not listed`); if (r && !existsSync(join(root, r.expectedAt))) missingRefs.push(n); }
+  for (const f of m.fonts) ok(existsSync(join(root, f.file)), `font file missing: ${f.file}`);
+  ok(m.reading.approved === READING.approved, 'manifest: reading approval flag is out of date');
+}
+const words = READING.text.join(' ').split(/\s+/).length;
+ok(words >= 110 && words <= 160, `reading passage length ${words} words is outside the expected range`);
+
+// ---- 8. no remote runtime dependencies ---------------------------------------------------------------
+for (const f of ['index.html', 'src/styles.css', 'src/app.js']) {
+  const text = readFileSync(join(root, f), 'utf8');
+  ok(!/(src|href)\s*=\s*["']https?:\/\//i.test(text) && !/url\(\s*["']?https?:\/\//i.test(text) && !/@import\s+url\(\s*["']?https?:/i.test(text), `${f}: remote resource reference found`);
+}
+
+// ---- report ----------------------------------------------------------------------------------------------
+console.log(`Screens: ${SCREENS.length} (${Object.entries(expected).map(([s]) => `${s}: ${screensOfStage(s).length}`).join(', ')})`);
+console.log(`Spoken lines: ${Object.keys(LINES).length} · preview (synthetic) audio files: ${previewAudio} · missing audio files: ${missingAudio}`);
+console.log(`Scene specs: ${Object.keys(SCENES).length} · action cards: ${Object.keys(SCENES).filter(k => k.startsWith('a_')).length}`);
+console.log(`Reading R-A3: ${words} words · approved: ${READING.approved}${READING.approved ? '' : '  ← RELEASE BLOCKER (draft text)'}`);
+console.log(`Reference images missing: ${missingRefs.length ? missingRefs.join(' | ') : 'none'}`);
+for (const w of warns) console.log('  warning: ' + w);
+if (fails.length) { console.log(`\nFAILED ${fails.length} of ${checks} checks:`); for (const f of fails) console.log('  ✗ ' + f); process.exit(1); }
+console.log(`\nOK — ${checks} checks passed${warns.length ? `, ${warns.length} warning(s)` : ''}.`);
