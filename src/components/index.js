@@ -3,5 +3,8 @@ import { story } from './story.js';
 import { walk } from './walk.js';
 import { replayRecord } from './replay.js';
 import { speak, example } from './speak.js';
+import { vocabHub, vocabCard, vocabSay, vocabMatch } from './vocab.js';
+import { summary } from './summary.js';
+import { listenIntro, listen } from './listen.js';
 
-export const COMPONENTS = { story, walk, replayRecord, speak, example };
+export const COMPONENTS = { story, walk, replayRecord, speak, example, vocabHub, vocabCard, vocabSay, vocabMatch, summary, listenIntro, listen };
