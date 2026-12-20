@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Segment 2 · Watch Out!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1A40'/%3E%3Cpath d='M16 7l10 17H6z' fill='%23F5B83D'/%3E%3Crect x='15' y='13' width='2' height='6' rx='1' fill='%230E1A40'/%3E%3Ccircle cx='16' cy='21.500' r='1.300' fill='%230E1A40'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<div class="panel" id="panel">
+  <!-- Roadmap: the six stages on the left, the chosen stage on the right -->
+  <main id="homeView" class="home-wrap">
+    <button class="icon-btn light fs-btn fs-home" type="button" data-act="fullscreen" title="Full screen" aria-label="Full screen"></button>
+    <nav class="roadmap" aria-label="Stages of Segment 2">
+      <div class="map-head"><div class="crumb" id="crumb">Module 2 · Segment 2</div><h1 class="map-title">Watch Out!</h1></div>
+      <ol class="rm-steps" id="rmSteps"></ol>
+      <div class="seg-prog" id="segProg"></div>
+    </nav>
+    <section class="overview" id="overview" aria-live="polite"></section>
+  </main>
+
+  <!-- One screen at a time -->
+  <section id="stageView" class="stage-view" hidden>
+    <header class="stage-head">
+      <button class="icon-btn light" id="backBtn" type="button" title="Back to the stages" aria-label="Back to the stages"></button>
+      <div class="dots" id="stDots" aria-hidden="true"></div>
+      <div class="st-title"><h1 id="stName"></h1><span class="sr-only" id="stWhere"></span></div>
+      <div class="audio-btns">
+        <button class="icon-btn light" id="listenBtn" type="button" title="Listen again" aria-label="Listen again"></button>
+        <button class="icon-btn light" id="ccBtn" type="button" title="Captions" aria-label="Captions" aria-pressed="false"></button>
+        <button class="icon-btn light fs-btn" type="button" data-act="fullscreen" title="Full screen" aria-label="Full screen"></button>
+      </div>
+    </header>
+    <div class="instr" id="instr"><p id="instrText"></p><span class="instr-sub" id="instrSub"></span></div>
+    <div class="stage-body" id="stBody"></div>
+  </section>
+</div>
+
+<!-- Feedback sheet across the bottom of the panel -->
+<div class="fb" id="fb" hidden>
+  <div class="fb-ico" id="fbIco"></div>
+  <p class="fb-msg" id="fbMsg" role="status"></p>
+  <button class="btn primary" id="fbNext" type="button" hidden>Continue</button>
+</div>
+
+<!-- Persistent Start / Enable sound control (shown whenever the browser blocks audio) -->
+<div class="sound-gate" id="soundGate" hidden>
+  <button class="btn primary big" id="soundGateBtn" type="button"><span class="go-ico" id="soundGateIco"></span>Enable sound</button>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="icon-btn light modal-x" id="modalClose" type="button" aria-label="Close"></button>
+    <h2 id="modalTitle"></h2>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-btns" id="modalBtns"></div>
+  </div>
+</div>
+
+<button class="mute-fab" id="muteBtn" type="button" aria-pressed="false"></button>
+<button class="jump-fab" id="menuBtn" type="button" title="My Words, My Notes and settings" aria-label="My Words, My Notes and settings" aria-haspopup="dialog"></button>
+<div class="part-nav" aria-label="Move between screens">
+  <button class="pn-btn" id="prevPart" type="button" title="Back" aria-label="Previous screen"></button>
+  <button class="pn-btn" id="nextPart" type="button" title="Continue" aria-label="Continue to the next screen"></button>
+</div>
+<div class="cap" id="cap" hidden></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<noscript><p style="color:#fff;padding:24px;font-family:system-ui">This activity needs JavaScript. Please enable it and reload.</p></noscript>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

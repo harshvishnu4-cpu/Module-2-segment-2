@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Art preview (developer only)</title>
+<link rel="icon" href="data:,">
+<style>body{font:13px system-ui;margin:12px;background:#eef0f4}svg{background:#fff;border-radius:10px;display:block}figure{display:inline-block;margin:5px;text-align:center}.sc svg{width:var(--w,340px);aspect-ratio:var(--ar,16/9)}</style>
+<div id="out"></div>
+<script type="module">
+import { figure, CHARS, POSES } from '../src/art/figure.js';
+import { sceneMarkup, ensureArtDefs } from '../src/engine/motion.js';
+import { SCENES } from '../src/content/scenes.js';
+ensureArtDefs();
+const q = new URLSearchParams(location.search);
+const out = document.getElementById('out');
+const mode = q.get('m') || 'chars';
+if (mode === 'chars') for (const id of Object.keys(CHARS)) for (const pose of ['stand','standFront']) out.insertAdjacentHTML('beforeend', `<figure><svg width="150" height="250" viewBox="-110 -420 220 440">${figure(id, pose)}</svg><figcaption>${id}</figcaption></figure>`);
+if (mode === 'poses') for (const pose of Object.keys(POSES)) out.insertAdjacentHTML('beforeend', `<figure><svg width="150" height="230" viewBox="-130 -440 260 460">${figure(q.get('c')||'learner', pose)}</svg><figcaption>${pose}</figcaption></figure>`);
+if (mode === 'scenes') { const f = q.get('f') || ''; for (const [id, sp] of Object.entries(SCENES)) { if (f && !id.startsWith(f)) continue; const v = sp.view || [0,0,1920,1080]; out.insertAdjacentHTML('beforeend', `<figure class="sc" style="--w:${q.get('w')||340}px;--ar:${v[2]}/${v[3]}">${sceneMarkup(sp)}<figcaption>${id}</figcaption></figure>`); } }
+</script>

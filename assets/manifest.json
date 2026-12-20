@@ -1,0 +1,2173 @@
+{
+ "generatedBy": "tools/build-assets.mjs",
+ "note": "status: final | preview | missing. Preview audio is synthetic; preview art is vector placeholder art drawn in code.",
+ "counts": {
+  "audio": 115,
+  "audioMissing": 0,
+  "ambience": 8,
+  "art": 97,
+  "actionCards23": 32
+ },
+ "reading": {
+  "id": "R-A3",
+  "approved": false,
+  "words": 128
+ },
+ "references": [
+  {
+   "name": "image(1).webp",
+   "expectedAt": "references/image(1).webp",
+   "status": "missing"
+  },
+  {
+   "name": "Workplace Safety Moments: Six-Panel Storyboard.png",
+   "expectedAt": "references/Workplace Safety Moments: Six-Panel Storyboard.png",
+   "status": "missing"
+  },
+  {
+   "name": "Workplace Safety: Six-Panel Warning Storyboard.png",
+   "expectedAt": "references/Workplace Safety: Six-Panel Warning Storyboard.png",
+   "status": "missing"
+  }
+ ],
+ "fonts": [
+  {
+   "id": "font_outfit",
+   "file": "assets/fonts/outfit-latin-wght-normal.woff2",
+   "licence": "SIL Open Font License 1.1",
+   "status": "final"
+  }
+ ],
+ "audio": [
+  {
+   "id": "s211_pic",
+   "file": "assets/audio/narration/s211_pic.mp3",
+   "transcript": "Please take this box of supplies to your desk.",
+   "speaker": "pic",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.1"
+   ]
+  },
+  {
+   "id": "s212_warn",
+   "file": "assets/audio/warnings/s212_warn.mp3",
+   "transcript": "Watch out! Stop!",
+   "speaker": "trolley",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.2",
+    "2.1.3"
+   ]
+  },
+  {
+   "id": "s212_safe",
+   "file": "assets/audio/narration/s212_safe.mp3",
+   "transcript": "Thanks for stopping!",
+   "speaker": "trolley",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "s212_near",
+   "file": "assets/audio/narration/s212_near.mp3",
+   "transcript": "That was close.",
+   "speaker": "trolley",
+   "tone": "concerned",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "s213_nar",
+   "file": "assets/audio/narration/s213_nar.mp3",
+   "transcript": "Think about the warning you heard. Which word or phrase told you to stop?",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.3"
+   ]
+  },
+  {
+   "id": "s213_model_a",
+   "file": "assets/audio/models/s213_model_a.mp3",
+   "transcript": "I heard the word ‘Stop’.",
+   "speaker": "model",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.3"
+   ]
+  },
+  {
+   "id": "s213_model_b",
+   "file": "assets/audio/models/s213_model_b.mp3",
+   "transcript": "The words ‘Watch out’ made me stop.",
+   "speaker": "model",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.3"
+   ]
+  },
+  {
+   "id": "s213_fb",
+   "file": "assets/audio/narration/s213_fb.mp3",
+   "transcript": "You did not need the whole sentence. One short warning was enough.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.3"
+   ]
+  },
+  {
+   "id": "s214_col",
+   "file": "assets/audio/narration/s214_col.mp3",
+   "transcript": "Sorry! Are you all right?",
+   "speaker": "trolley",
+   "tone": "concerned",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.4"
+   ]
+  },
+  {
+   "id": "s214_nar",
+   "file": "assets/audio/narration/s214_nar.mp3",
+   "transcript": "Reply politely.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.4"
+   ]
+  },
+  {
+   "id": "s214_model",
+   "file": "assets/audio/models/s214_model.mp3",
+   "transcript": "Yes, I am fine. Thank you.",
+   "speaker": "model",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.4"
+   ]
+  },
+  {
+   "id": "s215_nar",
+   "file": "assets/audio/narration/s215_nar.mp3",
+   "transcript": "You heard the word ‘Stop’ and knew what to do. Let us learn some more warning words.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.1.5"
+   ]
+  },
+  {
+   "id": "s221_nar",
+   "file": "assets/audio/narration/s221_nar.mp3",
+   "transcript": "Tap each card. Listen to the warning and find out what it means.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.1"
+   ]
+  },
+  {
+   "id": "w_stop",
+   "file": "assets/audio/warnings/w_stop.mp3",
+   "transcript": "Stop!",
+   "speaker": "voiceM1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.2",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "w_watchout",
+   "file": "assets/audio/warnings/w_watchout.mp3",
+   "transcript": "Watch out!",
+   "speaker": "voiceM2",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.3",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "w_lookout",
+   "file": "assets/audio/warnings/w_lookout.mp3",
+   "transcript": "Look out!",
+   "speaker": "voiceF1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.3"
+   ]
+  },
+  {
+   "id": "w_careful",
+   "file": "assets/audio/warnings/w_careful.mp3",
+   "transcript": "Careful!",
+   "speaker": "voiceF1",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.4",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "w_fire",
+   "file": "assets/audio/warnings/w_fire.mp3",
+   "transcript": "Fire!",
+   "speaker": "voiceM1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.5",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "w_help",
+   "file": "assets/audio/warnings/w_help.mp3",
+   "transcript": "Help!",
+   "speaker": "voiceF2",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.6",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "w_mindstep",
+   "file": "assets/audio/warnings/w_mindstep.mp3",
+   "transcript": "Mind the step.",
+   "speaker": "voiceM2",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.7"
+   ]
+  },
+  {
+   "id": "w_mindhead",
+   "file": "assets/audio/warnings/w_mindhead.mp3",
+   "transcript": "Mind your head.",
+   "speaker": "voiceF2",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.7",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s228_nar",
+   "file": "assets/audio/narration/s228_nar.mp3",
+   "transcript": "Listen to the word. Now say it clearly.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.8"
+   ]
+  },
+  {
+   "id": "s228_fb",
+   "file": "assets/audio/narration/s228_fb.mp3",
+   "transcript": "Listen to your recording and compare it with the example.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.8"
+   ]
+  },
+  {
+   "id": "s229_nar",
+   "file": "assets/audio/narration/s229_nar.mp3",
+   "transcript": "Listen to the warning. Tap the picture that shows what to do.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_ok_stop",
+   "file": "assets/audio/narration/s229_ok_stop.mp3",
+   "transcript": "That is right! ‘Stop’ means do not move forward.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_ok_watchout",
+   "file": "assets/audio/narration/s229_ok_watchout.mp3",
+   "transcript": "That is right! ‘Watch out’ means notice the danger and move to safety.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_ok_careful",
+   "file": "assets/audio/narration/s229_ok_careful.mp3",
+   "transcript": "That is right! ‘Careful’ means slow down and pay attention.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_ok_fire",
+   "file": "assets/audio/narration/s229_ok_fire.mp3",
+   "transcript": "That is right! ‘Fire’ means leave safely using a safe exit.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_ok_help",
+   "file": "assets/audio/narration/s229_ok_help.mp3",
+   "transcript": "That is right! ‘Help’ means someone needs assistance.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_ok_mind",
+   "file": "assets/audio/narration/s229_ok_mind.mp3",
+   "transcript": "That is right! ‘Mind’ means pay attention to something that could hurt you.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s229_no",
+   "file": "assets/audio/narration/s229_no.mp3",
+   "transcript": "Listen again and think about what the word means.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "s2210_nar",
+   "file": "assets/audio/narration/s2210_nar.mp3",
+   "transcript": "You now know six common warning words. Let us see if you can hear them in noisy places.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.2.10"
+   ]
+  },
+  {
+   "id": "s231_nar",
+   "file": "assets/audio/narration/s231_nar.mp3",
+   "transcript": "You will hear eight warnings. Listen for the important word. Choose the picture that shows what to do.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.1"
+   ]
+  },
+  {
+   "id": "s232_warn",
+   "file": "assets/audio/warnings/s232_warn.mp3",
+   "transcript": "Stop! Car!",
+   "speaker": "voiceM1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "s232_ok",
+   "file": "assets/audio/narration/s232_ok.mp3",
+   "transcript": "Yes! ‘Stop’ tells you not to move forward.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "s232_no",
+   "file": "assets/audio/narration/s232_no.mp3",
+   "transcript": "Listen for the word ‘Stop’.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "s233_warn",
+   "file": "assets/audio/warnings/s233_warn.mp3",
+   "transcript": "Watch out! The cart!",
+   "speaker": "voiceF1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.3"
+   ]
+  },
+  {
+   "id": "s233_ok",
+   "file": "assets/audio/narration/s233_ok.mp3",
+   "transcript": "Yes! Move away from the danger.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.3"
+   ]
+  },
+  {
+   "id": "s233_no",
+   "file": "assets/audio/narration/s233_no.mp3",
+   "transcript": "Listen again. What does ‘Watch out’ tell you?",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.3"
+   ]
+  },
+  {
+   "id": "s234_warn",
+   "file": "assets/audio/warnings/s234_warn.mp3",
+   "transcript": "Careful! The pan is hot!",
+   "speaker": "voiceF2",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "s234_ok",
+   "file": "assets/audio/narration/s234_ok.mp3",
+   "transcript": "Good! Keep your hand away from the hot pan.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "s234_no",
+   "file": "assets/audio/narration/s234_no.mp3",
+   "transcript": "Listen for ‘Careful’.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "s235_warn",
+   "file": "assets/audio/warnings/s235_warn.mp3",
+   "transcript": "Fire! Everybody out!",
+   "speaker": "voiceM2",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.5"
+   ]
+  },
+  {
+   "id": "s235_ok",
+   "file": "assets/audio/narration/s235_ok.mp3",
+   "transcript": "Yes! Leave the area safely.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.5"
+   ]
+  },
+  {
+   "id": "s235_no",
+   "file": "assets/audio/narration/s235_no.mp3",
+   "transcript": "Listen again. The word ‘Fire’ tells you there is danger.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.5"
+   ]
+  },
+  {
+   "id": "s236_warn",
+   "file": "assets/audio/warnings/s236_warn.mp3",
+   "transcript": "Mind your head!",
+   "speaker": "voiceF1",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "s236_ok",
+   "file": "assets/audio/narration/s236_ok.mp3",
+   "transcript": "Yes! Bend down to protect your head.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "s236_no",
+   "file": "assets/audio/narration/s236_no.mp3",
+   "transcript": "Listen for the word ‘Head’.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "s237_warn",
+   "file": "assets/audio/warnings/s237_warn.mp3",
+   "transcript": "Help! Over here!",
+   "speaker": "voiceM1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "s237_ok",
+   "file": "assets/audio/narration/s237_ok.mp3",
+   "transcript": "Yes! Someone needs help.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "s237_no",
+   "file": "assets/audio/narration/s237_no.mp3",
+   "transcript": "Listen again. Which word tells you someone needs assistance?",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "s238_warn",
+   "file": "assets/audio/warnings/s238_warn.mp3",
+   "transcript": "Mind the step!",
+   "speaker": "voiceF2",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "s238_ok",
+   "file": "assets/audio/narration/s238_ok.mp3",
+   "transcript": "Yes! Look at the step before moving.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "s238_no",
+   "file": "assets/audio/narration/s238_no.mp3",
+   "transcript": "Listen for the word ‘Step’.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "s239_warn",
+   "file": "assets/audio/warnings/s239_warn.mp3",
+   "transcript": "Look out! Falling boxes!",
+   "speaker": "voiceM2",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "s239_ok",
+   "file": "assets/audio/narration/s239_ok.mp3",
+   "transcript": "Good! Move away from the falling boxes.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "s239_no",
+   "file": "assets/audio/narration/s239_no.mp3",
+   "transcript": "Listen again. ‘Look out’ warns you about danger.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "s2310_nar",
+   "file": "assets/audio/narration/s2310_nar.mp3",
+   "transcript": "You heard warnings in different places. You did not need to hear every word to know what to do.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.3.10"
+   ]
+  },
+  {
+   "id": "s241_nar",
+   "file": "assets/audio/narration/s241_nar.mp3",
+   "transcript": "Some warnings are calm. Others tell you to act immediately. Listen carefully and decide how quickly you should act.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.1"
+   ]
+  },
+  {
+   "id": "s242_careful_calm",
+   "file": "assets/audio/warnings/s242_careful_calm.mp3",
+   "transcript": "Careful, the floor is a bit wet.",
+   "speaker": "voiceF1",
+   "tone": "calm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.2"
+   ]
+  },
+  {
+   "id": "s242_fb",
+   "file": "assets/audio/narration/s242_fb.mp3",
+   "transcript": "The warning was calm. Walk carefully.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.2"
+   ]
+  },
+  {
+   "id": "s243_careful_urgent",
+   "file": "assets/audio/warnings/s243_careful_urgent.mp3",
+   "transcript": "Careful! CAREFUL! Wet floor!",
+   "speaker": "voiceF1",
+   "tone": "urgentRepeat",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.3"
+   ]
+  },
+  {
+   "id": "s243_fb",
+   "file": "assets/audio/narration/s243_fb.mp3",
+   "transcript": "The word was repeated loudly. You need to act now.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.3"
+   ]
+  },
+  {
+   "id": "s244_mindstep_calm",
+   "file": "assets/audio/warnings/s244_mindstep_calm.mp3",
+   "transcript": "Mind the step.",
+   "speaker": "voiceF2",
+   "tone": "calm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.4"
+   ]
+  },
+  {
+   "id": "s244_fb",
+   "file": "assets/audio/narration/s244_fb.mp3",
+   "transcript": "It was a calm reminder. Pay attention to the step.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.4"
+   ]
+  },
+  {
+   "id": "s245_mindhead_urgent",
+   "file": "assets/audio/warnings/s245_mindhead_urgent.mp3",
+   "transcript": "Mind your head! MIND YOUR HEAD!",
+   "speaker": "voiceF2",
+   "tone": "urgentRepeat",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.5"
+   ]
+  },
+  {
+   "id": "s245_fb",
+   "file": "assets/audio/narration/s245_fb.mp3",
+   "transcript": "The warning was sharp and repeated. Act immediately.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.5"
+   ]
+  },
+  {
+   "id": "s246_firedrill_calm",
+   "file": "assets/audio/warnings/s246_firedrill_calm.mp3",
+   "transcript": "There is a fire drill at 3 PM today.",
+   "speaker": "announcer",
+   "tone": "calm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.6"
+   ]
+  },
+  {
+   "id": "s246_fb",
+   "file": "assets/audio/narration/s246_fb.mp3",
+   "transcript": "The fire drill is later today. There is no immediate danger.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.6"
+   ]
+  },
+  {
+   "id": "s247_fire_urgent",
+   "file": "assets/audio/warnings/s247_fire_urgent.mp3",
+   "transcript": "Fire! Fire! Everybody out, now!",
+   "speaker": "voiceM2",
+   "tone": "urgentRepeat",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.7"
+   ]
+  },
+  {
+   "id": "s247_fb",
+   "file": "assets/audio/narration/s247_fb.mp3",
+   "transcript": "The word ‘Fire’ was repeated. ‘Now’ tells you to act immediately.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.7"
+   ]
+  },
+  {
+   "id": "s248_nar",
+   "file": "assets/audio/narration/s248_nar.mp3",
+   "transcript": "Listen for three clues: a loud or sharp voice, words said again and strong words such as ‘Stop’ or ‘Now’.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.8"
+   ]
+  },
+  {
+   "id": "clue_tone",
+   "file": "assets/audio/models/clue_tone.mp3",
+   "transcript": "Stop!",
+   "speaker": "voiceM1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "clue_repeat",
+   "file": "assets/audio/models/clue_repeat.mp3",
+   "transcript": "Stop! Stop!",
+   "speaker": "voiceM1",
+   "tone": "urgentRepeat",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "clue_strong",
+   "file": "assets/audio/models/clue_strong.mp3",
+   "transcript": "Now!",
+   "speaker": "voiceM1",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "s249_cable_calm",
+   "file": "assets/audio/warnings/s249_cable_calm.mp3",
+   "transcript": "Watch the cable there.",
+   "speaker": "voiceM2",
+   "tone": "calm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.9"
+   ]
+  },
+  {
+   "id": "s249_fb",
+   "file": "assets/audio/narration/s249_fb.mp3",
+   "transcript": "The warning was calm, but you still need to avoid the cable.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.9"
+   ]
+  },
+  {
+   "id": "s2410_shelf_urgent",
+   "file": "assets/audio/warnings/s2410_shelf_urgent.mp3",
+   "transcript": "Stop! Stop! The shelf is falling!",
+   "speaker": "voiceM1",
+   "tone": "urgentRepeat",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.4.10"
+   ]
+  },
+  {
+   "id": "s2410_fb",
+   "file": "assets/audio/narration/s2410_fb.mp3",
+   "transcript": "The word ‘Stop’ was loud and repeated. You need to act now.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.4.10"
+   ]
+  },
+  {
+   "id": "s251_nar",
+   "file": "assets/audio/narration/s251_nar.mp3",
+   "transcript": "You can also use warning words to keep someone safe. Listen to this example.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.1"
+   ]
+  },
+  {
+   "id": "s251_model",
+   "file": "assets/audio/models/s251_model.mp3",
+   "transcript": "Careful! Glass!",
+   "speaker": "model",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.1"
+   ]
+  },
+  {
+   "id": "s252_nar",
+   "file": "assets/audio/narration/s252_nar.mp3",
+   "transcript": "Someone is about to touch a hot pan. Warn them.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.2"
+   ]
+  },
+  {
+   "id": "s252_model",
+   "file": "assets/audio/models/s252_model.mp3",
+   "transcript": "Careful! Hot pan!",
+   "speaker": "model",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.2"
+   ]
+  },
+  {
+   "id": "s253_nar",
+   "file": "assets/audio/narration/s253_nar.mp3",
+   "transcript": "The person has not seen the open drain. Warn them.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.3"
+   ]
+  },
+  {
+   "id": "s253_model",
+   "file": "assets/audio/models/s253_model.mp3",
+   "transcript": "Watch out! Open drain!",
+   "speaker": "model",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.3"
+   ]
+  },
+  {
+   "id": "s254_nar",
+   "file": "assets/audio/narration/s254_nar.mp3",
+   "transcript": "The floor is slightly wet. How would you warn your colleague?",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.4"
+   ]
+  },
+  {
+   "id": "s254_model_calm",
+   "file": "assets/audio/models/s254_model_calm.mp3",
+   "transcript": "Careful, the floor is a bit wet.",
+   "speaker": "model",
+   "tone": "calm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.4"
+   ]
+  },
+  {
+   "id": "s254_calm_fb",
+   "file": "assets/audio/narration/s254_calm_fb.mp3",
+   "transcript": "Oh, thank you. I will walk carefully.",
+   "speaker": "pantry",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.4"
+   ]
+  },
+  {
+   "id": "s254_urgent_fb",
+   "file": "assets/audio/narration/s254_urgent_fb.mp3",
+   "transcript": "A calm warning is enough here.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.4"
+   ]
+  },
+  {
+   "id": "s255_nar",
+   "file": "assets/audio/narration/s255_nar.mp3",
+   "transcript": "A heavy box is about to fall. Warn your colleague.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.5"
+   ]
+  },
+  {
+   "id": "s255_model_urgent",
+   "file": "assets/audio/models/s255_model_urgent.mp3",
+   "transcript": "Watch out! Box! Move!",
+   "speaker": "model",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.5"
+   ]
+  },
+  {
+   "id": "s255_fb",
+   "file": "assets/audio/narration/s255_fb.mp3",
+   "transcript": "Use a short, clear and urgent warning when there is immediate danger.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.5"
+   ]
+  },
+  {
+   "id": "s256_col",
+   "file": "assets/audio/narration/s256_col.mp3",
+   "transcript": "Tell those two: the corridor floor is wet near the store room!",
+   "speaker": "trolley",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.6"
+   ]
+  },
+  {
+   "id": "s256_nar",
+   "file": "assets/audio/narration/s256_nar.mp3",
+   "transcript": "Pass the warning on.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.6"
+   ]
+  },
+  {
+   "id": "s256_model",
+   "file": "assets/audio/models/s256_model.mp3",
+   "transcript": "Careful! The floor is wet near the store room.",
+   "speaker": "model",
+   "tone": "firm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.6"
+   ]
+  },
+  {
+   "id": "s257_nar",
+   "file": "assets/audio/narration/s257_nar.mp3",
+   "transcript": "Your friend is looking at their phone. A scooter is coming from behind. Warn your friend.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.7"
+   ]
+  },
+  {
+   "id": "s257_model",
+   "file": "assets/audio/models/s257_model.mp3",
+   "transcript": "Watch out! Step back!",
+   "speaker": "model",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.7"
+   ]
+  },
+  {
+   "id": "s258_friend",
+   "file": "assets/audio/narration/s258_friend.mp3",
+   "transcript": "Why did you shout?",
+   "speaker": "friend",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.8"
+   ]
+  },
+  {
+   "id": "s258_nar",
+   "file": "assets/audio/narration/s258_nar.mp3",
+   "transcript": "Explain why you shouted.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.8"
+   ]
+  },
+  {
+   "id": "s258_model",
+   "file": "assets/audio/models/s258_model.mp3",
+   "transcript": "Sorry for shouting. A scooter was coming towards you.",
+   "speaker": "model",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.8"
+   ]
+  },
+  {
+   "id": "s259_nar",
+   "file": "assets/audio/narration/s259_nar.mp3",
+   "transcript": "Use a calm voice for a small risk. When there is immediate danger, give a clear and urgent warning.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.5.9"
+   ]
+  },
+  {
+   "id": "s261_nar",
+   "file": "assets/audio/narration/s261_nar.mp3",
+   "transcript": "You have heard and given short warnings. Why are warnings short? Read about a warning used by sailors and pilots.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.1"
+   ]
+  },
+  {
+   "id": "s261_passage",
+   "file": "assets/audio/narration/s261_passage.mp3",
+   "transcript": "When a ship or an aircraft is in serious danger, the people on board may need help very quickly. They may not have time to explain everything at first. Sailors and pilots use the word Mayday to signal a distress emergency over the radio. It is a short word which can be recognised internationally. The radio may be noisy or the voice may be difficult to hear. A familiar, clear word helps listeners recognise the emergency. Repeating the word helps draw their attention. Once the important warning has been heard, there can be time to give more information about the danger, the location and the help needed. In the same way, at work or on the road, saying the important warning word first can help someone react quickly.",
+   "speaker": "narrator",
+   "tone": "reading",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.1"
+   ]
+  },
+  {
+   "id": "s262_nar",
+   "file": "assets/audio/narration/s262_nar.mp3",
+   "transcript": "Why is a short warning useful when there is danger?",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.2"
+   ]
+  },
+  {
+   "id": "s262_ok",
+   "file": "assets/audio/narration/s262_ok.mp3",
+   "transcript": "Yes! A short warning helps people act quickly.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.2"
+   ]
+  },
+  {
+   "id": "s262_no",
+   "file": "assets/audio/narration/s262_no.mp3",
+   "transcript": "Think about how little time people have in danger.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.2"
+   ]
+  },
+  {
+   "id": "s263_nar",
+   "file": "assets/audio/narration/s263_nar.mp3",
+   "transcript": "Choose the three reasons why sailors and pilots use one short warning word.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.3"
+   ]
+  },
+  {
+   "id": "s263_ok",
+   "file": "assets/audio/narration/s263_ok.mp3",
+   "transcript": "Short warnings are quick, clear and easy to recognise.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.3"
+   ]
+  },
+  {
+   "id": "s263_no",
+   "file": "assets/audio/narration/s263_no.mp3",
+   "transcript": "Read the passage again and look for the reasons.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.3"
+   ]
+  },
+  {
+   "id": "s264_nar",
+   "file": "assets/audio/narration/s264_nar.mp3",
+   "transcript": "Which warning helps you act sooner?",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.4"
+   ]
+  },
+  {
+   "id": "s264_a",
+   "file": "assets/audio/warnings/s264_a.mp3",
+   "transcript": "Stop! A trolley is coming!",
+   "speaker": "trolley",
+   "tone": "urgent",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.6.4"
+   ]
+  },
+  {
+   "id": "s264_b",
+   "file": "assets/audio/warnings/s264_b.mp3",
+   "transcript": "There is a trolley coming towards you, so please stop.",
+   "speaker": "trolley",
+   "tone": "calm",
+   "locale": "en-IN",
+   "assess": true,
+   "status": "preview",
+   "usedBy": [
+    "2.6.4"
+   ]
+  },
+  {
+   "id": "s264_fb",
+   "file": "assets/audio/narration/s264_fb.mp3",
+   "transcript": "The important word comes first. You know what to do immediately.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.4"
+   ]
+  },
+  {
+   "id": "s265_nar",
+   "file": "assets/audio/narration/s265_nar.mp3",
+   "transcript": "Listen for the important word. Notice the tone. Take the right action.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.5"
+   ]
+  },
+  {
+   "id": "s265_pic",
+   "file": "assets/audio/narration/s265_pic.mp3",
+   "transcript": "Thanks for bringing the supplies. Now I have your first real task.",
+   "speaker": "pic",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": [
+    "2.6.5"
+   ]
+  }
+ ],
+ "ambience": [
+  {
+   "id": "amb_traffic",
+   "file": "assets/audio/ambience/amb_traffic.mp3",
+   "label": "Light traffic",
+   "status": "preview"
+  },
+  {
+   "id": "amb_market",
+   "file": "assets/audio/ambience/amb_market.mp3",
+   "label": "Market crowd and cart wheels",
+   "status": "preview"
+  },
+  {
+   "id": "amb_kitchen",
+   "file": "assets/audio/ambience/amb_kitchen.mp3",
+   "label": "Kitchen utensils and cooking",
+   "status": "preview"
+  },
+  {
+   "id": "amb_workplace",
+   "file": "assets/audio/ambience/amb_workplace.mp3",
+   "label": "Workplace room tone",
+   "status": "preview"
+  },
+  {
+   "id": "amb_busy_workplace",
+   "file": "assets/audio/ambience/amb_busy_workplace.mp3",
+   "label": "Busier workplace",
+   "status": "preview"
+  },
+  {
+   "id": "amb_household",
+   "file": "assets/audio/ambience/amb_household.mp3",
+   "label": "Household sounds",
+   "status": "preview"
+  },
+  {
+   "id": "amb_street",
+   "file": "assets/audio/ambience/amb_street.mp3",
+   "label": "Street noise",
+   "status": "preview"
+  },
+  {
+   "id": "amb_footsteps",
+   "file": "assets/audio/ambience/amb_footsteps.mp3",
+   "label": "Footsteps and conversation",
+   "status": "preview"
+  }
+ ],
+ "art": [
+  {
+   "id": "bg_reception",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#reception",
+   "status": "preview"
+  },
+  {
+   "id": "bg_corridor_side",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#corridorSide",
+   "status": "preview"
+  },
+  {
+   "id": "bg_desk",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#desk",
+   "status": "preview"
+  },
+  {
+   "id": "bg_pantry",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#pantry",
+   "status": "preview"
+  },
+  {
+   "id": "bg_doorway",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#doorway",
+   "status": "preview"
+  },
+  {
+   "id": "bg_storage",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#storage",
+   "status": "preview"
+  },
+  {
+   "id": "bg_road",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#road",
+   "status": "preview"
+  },
+  {
+   "id": "bg_market",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#market",
+   "status": "preview"
+  },
+  {
+   "id": "bg_kitchen",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#kitchen",
+   "status": "preview"
+  },
+  {
+   "id": "bg_home",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#home",
+   "status": "preview"
+  },
+  {
+   "id": "bg_street",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#street",
+   "status": "preview"
+  },
+  {
+   "id": "bg_stairs",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#stairs",
+   "status": "preview"
+  },
+  {
+   "id": "bg_shop",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#shop",
+   "status": "preview"
+  },
+  {
+   "id": "bg_fire_exit",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#fireExit",
+   "status": "preview"
+  },
+  {
+   "id": "art_ship_radio",
+   "kind": "background",
+   "source": "src/art/backgrounds.js#shipRadio",
+   "status": "preview"
+  },
+  {
+   "id": "bg_corridor_corner",
+   "kind": "background",
+   "source": "src/components/walk.js (procedural first-person corridor)",
+   "status": "preview"
+  },
+  {
+   "id": "bg_corridor_top",
+   "kind": "background",
+   "source": "src/components/replay.js (overhead map)",
+   "status": "preview"
+  },
+  {
+   "id": "char_pic",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.pic",
+   "status": "preview"
+  },
+  {
+   "id": "char_trolley",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.trolley",
+   "status": "preview"
+  },
+  {
+   "id": "char_pantry",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.pantry",
+   "status": "preview"
+  },
+  {
+   "id": "char_learner",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.learner",
+   "status": "preview"
+  },
+  {
+   "id": "char_friend",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.friend",
+   "status": "preview"
+  },
+  {
+   "id": "char_workerA",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.workerA",
+   "status": "preview"
+  },
+  {
+   "id": "char_workerB",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.workerB",
+   "status": "preview"
+  },
+  {
+   "id": "char_shopper",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.shopper",
+   "status": "preview"
+  },
+  {
+   "id": "char_cook",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.cook",
+   "status": "preview"
+  },
+  {
+   "id": "char_walker",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.walker",
+   "status": "preview"
+  },
+  {
+   "id": "char_seated",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.seated",
+   "status": "preview"
+  },
+  {
+   "id": "char_narrator",
+   "kind": "character",
+   "source": "src/art/figure.js#CHARS.narrator",
+   "status": "preview"
+  },
+  {
+   "id": "prop_trolley",
+   "kind": "prop",
+   "source": "src/art/props.js#trolley",
+   "status": "preview"
+  },
+  {
+   "id": "prop_box",
+   "kind": "prop",
+   "source": "src/art/props.js#box",
+   "status": "preview"
+  },
+  {
+   "id": "prop_puddle",
+   "kind": "prop",
+   "source": "src/art/props.js#puddle",
+   "status": "preview"
+  },
+  {
+   "id": "prop_cable",
+   "kind": "prop",
+   "source": "src/art/props.js#cable",
+   "status": "preview"
+  },
+  {
+   "id": "prop_pan",
+   "kind": "prop",
+   "source": "src/art/props.js#pan",
+   "status": "preview"
+  },
+  {
+   "id": "prop_glass",
+   "kind": "prop",
+   "source": "src/art/props.js#glass",
+   "status": "preview"
+  },
+  {
+   "id": "prop_drain",
+   "kind": "prop",
+   "source": "src/art/props.js#drain",
+   "status": "preview"
+  },
+  {
+   "id": "prop_scooter",
+   "kind": "prop",
+   "source": "src/art/props.js#scooter",
+   "status": "preview"
+  },
+  {
+   "id": "prop_car",
+   "kind": "prop",
+   "source": "src/art/props.js#car",
+   "status": "preview"
+  },
+  {
+   "id": "prop_cart",
+   "kind": "prop",
+   "source": "src/art/props.js#cart",
+   "status": "preview"
+  },
+  {
+   "id": "prop_beam",
+   "kind": "prop",
+   "source": "src/art/props.js#beam",
+   "status": "preview"
+  },
+  {
+   "id": "prop_step",
+   "kind": "prop",
+   "source": "src/art/props.js#step",
+   "status": "preview"
+  },
+  {
+   "id": "prop_fallBox",
+   "kind": "prop",
+   "source": "src/art/props.js#fallBox",
+   "status": "preview"
+  },
+  {
+   "id": "prop_speaker",
+   "kind": "prop",
+   "source": "src/art/props.js#speaker",
+   "status": "preview"
+  },
+  {
+   "id": "prop_chair",
+   "kind": "prop",
+   "source": "src/art/props.js#chair",
+   "status": "preview"
+  },
+  {
+   "id": "prop_workdesk",
+   "kind": "prop",
+   "source": "src/art/props.js#workdesk",
+   "status": "preview"
+  },
+  {
+   "id": "prop_bag",
+   "kind": "prop",
+   "source": "src/art/props.js#bag",
+   "status": "preview"
+  },
+  {
+   "id": "prop_haze",
+   "kind": "prop",
+   "source": "src/art/props.js#haze",
+   "status": "preview"
+  },
+  {
+   "id": "prop_cup",
+   "kind": "prop",
+   "source": "src/art/props.js#cup",
+   "status": "preview"
+  },
+  {
+   "id": "prop_shelf",
+   "kind": "prop",
+   "source": "src/art/props.js#shelf",
+   "status": "preview"
+  },
+  {
+   "id": "prop_fpBox",
+   "kind": "prop",
+   "source": "src/art/props.js#fpBox",
+   "status": "preview"
+  },
+  {
+   "id": "prop_fpHand",
+   "kind": "prop",
+   "source": "src/art/props.js#fpHand",
+   "status": "preview"
+  },
+  {
+   "id": "prop_exitDoor",
+   "kind": "prop",
+   "source": "src/art/props.js#exitDoor",
+   "status": "preview"
+  },
+  {
+   "id": "v_stop",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_stop",
+   "status": "preview"
+  },
+  {
+   "id": "v_watchout",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_watchout",
+   "status": "preview"
+  },
+  {
+   "id": "v_careful",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_careful",
+   "status": "preview"
+  },
+  {
+   "id": "v_fire",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_fire",
+   "status": "preview"
+  },
+  {
+   "id": "v_help",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_help",
+   "status": "preview"
+  },
+  {
+   "id": "v_mind_step",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_mind_step",
+   "status": "preview"
+  },
+  {
+   "id": "v_mind_head",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#v_mind_head",
+   "status": "preview"
+  },
+  {
+   "id": "a_road_stand",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_road_stand",
+   "status": "preview"
+  },
+  {
+   "id": "a_road_cross",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_road_cross",
+   "status": "preview"
+  },
+  {
+   "id": "a_road_run",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_road_run",
+   "status": "preview"
+  },
+  {
+   "id": "a_road_phone",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_road_phone",
+   "status": "preview"
+  },
+  {
+   "id": "a_market_aside",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_market_aside",
+   "status": "preview"
+  },
+  {
+   "id": "a_market_forward",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_market_forward",
+   "status": "preview"
+  },
+  {
+   "id": "a_market_towards",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_market_towards",
+   "status": "preview"
+  },
+  {
+   "id": "a_market_path",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_market_path",
+   "status": "preview"
+  },
+  {
+   "id": "a_kitchen_away",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_kitchen_away",
+   "status": "preview"
+  },
+  {
+   "id": "a_kitchen_touch",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_kitchen_touch",
+   "status": "preview"
+  },
+  {
+   "id": "a_kitchen_lift",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_kitchen_lift",
+   "status": "preview"
+  },
+  {
+   "id": "a_kitchen_lean",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_kitchen_lean",
+   "status": "preview"
+  },
+  {
+   "id": "a_fire_exit",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_fire_exit",
+   "status": "preview"
+  },
+  {
+   "id": "a_fire_work",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_fire_work",
+   "status": "preview"
+  },
+  {
+   "id": "a_fire_bag",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_fire_bag",
+   "status": "preview"
+  },
+  {
+   "id": "a_fire_towards",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_fire_towards",
+   "status": "preview"
+  },
+  {
+   "id": "a_home_bend",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_home_bend",
+   "status": "preview"
+  },
+  {
+   "id": "a_home_upright",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_home_upright",
+   "status": "preview"
+  },
+  {
+   "id": "a_home_jump",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_home_jump",
+   "status": "preview"
+  },
+  {
+   "id": "a_home_phone",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_home_phone",
+   "status": "preview"
+  },
+  {
+   "id": "a_help_offer",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_help_offer",
+   "status": "preview"
+  },
+  {
+   "id": "a_help_away",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_help_away",
+   "status": "preview"
+  },
+  {
+   "id": "a_help_photo",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_help_photo",
+   "status": "preview"
+  },
+  {
+   "id": "a_help_phone",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_help_phone",
+   "status": "preview"
+  },
+  {
+   "id": "a_stairs_look",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_stairs_look",
+   "status": "preview"
+  },
+  {
+   "id": "a_stairs_run",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_stairs_run",
+   "status": "preview"
+  },
+  {
+   "id": "a_stairs_phone",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_stairs_phone",
+   "status": "preview"
+  },
+  {
+   "id": "a_stairs_blind",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_stairs_blind",
+   "status": "preview"
+  },
+  {
+   "id": "a_store_away",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_store_away",
+   "status": "preview"
+  },
+  {
+   "id": "a_store_below",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_store_below",
+   "status": "preview"
+  },
+  {
+   "id": "a_store_catch",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_store_catch",
+   "status": "preview"
+  },
+  {
+   "id": "a_store_towards",
+   "kind": "action-card",
+   "source": "src/content/scenes.js#a_store_towards",
+   "status": "preview"
+  },
+  {
+   "id": "picto_palm",
+   "kind": "pictogram",
+   "source": "src/art/icons.js#PICTO.palm",
+   "status": "preview"
+  },
+  {
+   "id": "picto_eye",
+   "kind": "pictogram",
+   "source": "src/art/icons.js#PICTO.eye",
+   "status": "preview"
+  },
+  {
+   "id": "picto_triangle",
+   "kind": "pictogram",
+   "source": "src/art/icons.js#PICTO.triangle",
+   "status": "preview"
+  },
+  {
+   "id": "picto_flame",
+   "kind": "pictogram",
+   "source": "src/art/icons.js#PICTO.flame",
+   "status": "preview"
+  },
+  {
+   "id": "picto_hand",
+   "kind": "pictogram",
+   "source": "src/art/icons.js#PICTO.hand",
+   "status": "preview"
+  },
+  {
+   "id": "picto_step",
+   "kind": "pictogram",
+   "source": "src/art/icons.js#PICTO.step",
+   "status": "preview"
+  }
+ ]
+}
