@@ -28,6 +28,19 @@ export const WALK_ART = {
       489
     ]
   },
+  "colleague": {
+    "file": "assets/art/walk/colleague.webp",
+    "size": [
+      259,
+      408
+    ],
+    "feetY": 402,
+    "grip": [
+      114,
+      377
+    ],
+    "pxPerMetre": 225
+  },
   "plate": "assets/art/walk/plate.webp"
 };
 export const CARD_BG = {

@@ -266,7 +266,15 @@ async function walk() {
     await t.fresh(`${BASE}?debug=1&screen=2.1.2&trigger=3`);
     await t.wait(() => document.querySelector('.hold-btn'));
     await t.page.evaluate(() => document.activeElement && document.activeElement.blur());
+    // the 3D view (three.js) must start and draw a real picture
+    const got3d = await t.page.waitForFunction(() => document.querySelector('#stBody').dataset.walkRenderer === '3d', { timeout: 8000 }).then(() => true, () => false);
+    const v3 = () => t.page.evaluate(() => { const v = window.__walk.view3d; return v ? v.state() : null; });
+    const picture = await t.page.evaluate(() => { const v = window.__walk.view3d; if (!v) return 0; v.renderNow(); const c = document.createElement('canvas'); c.width = 160; c.height = 90; const g = c.getContext('2d'); g.drawImage(v.canvas, 0, 0, 160, 90); const d = g.getImageData(0, 0, 160, 90).data, seen = new Set(); for (let i = 0; i < d.length; i += 4) seen.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4); return seen.size; });
+    check(G, '3D view starts and draws the corridor (WebGL canvas with a varied picture)', got3d && picture > 40, `renderer ${got3d ? '3d' : '2d'}, ${picture} colours`);
+    const cam0 = await v3();
     await t.page.keyboard.down('Space'); await sleep(1500); await t.page.keyboard.up('Space');
+    const cam1 = await v3();
+    check(G, '3D view: the camera moves forward while walking and the trolley is hidden before the warning', !!cam0 && !!cam1 && cam0.cameraZ === 0 && cam1.cameraZ < -1.4 && cam1.cameraZ > -2.4 && !cam1.trolleyVisible, cam1 ? `camera z ${cam1.cameraZ.toFixed(2)} m` : 'no 3D view');
     const mid = await ds();
     await sleep(2600);                                         // paused: the countdown must not advance
     const paused = await ds();
@@ -276,6 +284,8 @@ async function walk() {
     await t.wait(() => document.querySelector('#stBody').dataset.walkState !== 'WALKING', 10000);
     const more = (Date.now() - t0) / 1000;
     check(G, 'warning arrives at 3 s cumulative walking (1.5 s + ~1.5 s)', more > 1.2 && more < 2.2, `${more.toFixed(2)} s more`);
+    await sleep(500); const roll1 = await v3(); await sleep(400); const roll2 = await v3();
+    check(G, '3D view: the trolley rolls out of the side passage ahead of the camera', !!roll1 && !!roll2 && roll1.trolleyVisible && roll2.trolleyX < roll1.trolleyX && roll2.trolleyZ < roll2.cameraZ - 2.2, roll2 ? `x ${roll1.trolleyX.toFixed(2)} → ${roll2.trolleyX.toFixed(2)} m, ${(roll2.cameraZ - roll2.trolleyZ).toFixed(2)} m ahead` : 'no 3D view');
     await t.wait(() => document.querySelector('#stBody').dataset.walkState === 'RESOLVED', 20000);   // keep holding → near miss
     await t.page.keyboard.up('Space');
     const near = await ds();
@@ -284,6 +294,8 @@ async function walk() {
     await t.nextVisible(); await t.shot('walk_nearmiss');
     // Try again → safe; first outcome is kept
     await t.clickText('Try again'); await sleep(300);
+    const back = await v3();
+    check(G, '3D view: Try again puts the camera back at the start and hides the trolley', !!back && back.cameraZ === 0 && !back.trolleyVisible);
     const box = await (await t.page.$('.hold-btn')).boundingBox();
     await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await t.page.mouse.down(); await sleep(600);
     const held = await ds();
@@ -324,6 +336,16 @@ async function walk() {
     await t.page.evaluate(() => { const w = window.__watchOut; w.store.state.trolleyOutcome = 'safe'; w.store.save(); w.openScreen('2.1.3'); }); await sleep(6000);
     await t.shot('replay_safe');
     check(G, 'top-down replay uses the safe branch when that was saved', await t.page.evaluate(() => /safe distance/.test(document.querySelector('#stBody .scene-chip').textContent) && !!document.querySelector('#stBody svg')));
+    // fallback: the same activity on the flat illustrated layers (used without WebGL or with reduced motion)
+    await t.page.goto(`${BASE}?debug=1&screen=2.1.2&trigger=3&walk=2d`, { waitUntil: 'networkidle0' });
+    await t.wait(() => document.querySelector('.hold-btn')); await sleep(1500);
+    const flat = await t.page.evaluate(() => document.querySelector('#stBody').dataset.walkRenderer === '2d' && !document.querySelector('canvas.walk3d'));
+    await t.page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await t.page.keyboard.down('Space');
+    await t.wait(() => document.querySelector('#stBody').dataset.walkState === 'WARNING', 12000);
+    await sleep(300); await t.page.keyboard.up('Space');
+    await t.wait(() => document.querySelector('#stBody').dataset.walkState === 'RESOLVED', 20000);
+    check(G, 'fallback (?walk=2d): the flat view runs the same activity to a safe ending', flat && (await ds()).walkOutcome === 'safe');
   } catch (e) { check(G, 'walk tests finished without a driver error', false, e.message); await t.shot('walk_error'); }
   await t.browser.close();
 }
@@ -522,7 +544,7 @@ async function access() {
     await t.wait(() => document.querySelector('#stBody').dataset.walkState === 'WARNING', 15000);
     await sleep(300); await t.page.keyboard.up('Space');
     await t.nextVisible();
-    check(G, 'reduced motion: trolley activity still works and ends safely', (await t.st()).trolleyOutcome === 'safe');
+    check(G, 'reduced motion: trolley activity still works and ends safely, on the still (2D) view', (await t.st()).trolleyOutcome === 'safe' && await t.page.evaluate(() => document.querySelector('#stBody').dataset.walkRenderer === '2d' && !document.querySelector('canvas.walk3d')));
     await t.seed(['2.1', '2.2', '2.3'], JSON.stringify({ reducedMotion: true }), ['2.4.1', '2.4.2']);
     await t.page.evaluate(() => window.__watchOut.openScreen('2.4.3'));
     await t.wait(() => [...document.querySelectorAll('.opt[data-choice]')].some(b => !b.disabled), 40000);

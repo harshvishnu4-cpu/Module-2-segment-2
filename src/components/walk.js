@@ -2,14 +2,18 @@
 // State machine: READY → WALKING → WARNING → SAFE | NEAR_MISS → RESOLVED.
 // The trolley always stops with visible space between it and the learner.
 //
-// Artwork: the supplied corridor illustrations, split into real layers by
-// tools/import-art.mjs — a clean corridor plate that moves as you walk, the hands and
-// box anchored in the foreground, and the trolley + colleague sprite that comes out
-// from behind the right-hand corner. The two endings are the supplied ending frames.
+// View: a 3D corridor drawn with three.js (walk3d.js). The learner's camera really walks
+// down it and a 3D trolley rolls out of the side passage; the hands holding the box and the
+// colleague are cut-outs from the supplied illustrations, and the two endings are the
+// supplied ending frames.
+//
+// Fallback: with reduced motion on, without WebGL, or with ?walk=2d, the same activity runs
+// on the flat illustrated layers built by tools/import-art.mjs (clean corridor, hands, trolley).
 import { h } from '../engine/dom.js';
 import { ICON } from '../art/icons.js';
 import { WALK_ART } from '../content/art-layers.js';
 import { scene as sceneSpec } from '../content/scenes.js';
+import { createWalk3D } from './walk3d.js';
 
 const MIN_GAP = 2.2;      // metres – hard safety net: the learner is always stopped before this
 const HALF_OPENING = 1.3; // metres from the corner to the middle of the side corridor
@@ -41,6 +45,8 @@ export function walk(ctx) {
   const svgHost = h('div', { class: 'scene', html: stageMarkup(sceneSpec(screen.visual).frames) });
   const q = id => svgHost.querySelector('#' + id);
   const world = q('wkWorld'), handsEl = q('wkHands'), trolleyEl = q('wkTrolley'), endEl = { safe: q('wkSafe'), nearMiss: q('wkNear') };
+  let view3d = null, gone = false;           // the three.js view, once it has loaded
+  ctx.el.dataset.walkRenderer = '2d';
   // opacity changes cross-fade unless reduced motion is on
   const fade = (el, o, ms = 350) => { el.style.transition = ctx.reduced || !ms ? 'none' : `opacity ${ms}ms ease`; el.style.opacity = o; el.setAttribute('opacity', o); };
   const holdBtn = h('button', { class: 'btn primary hold-btn', type: 'button', text: 'Hold to Walk' });
@@ -82,12 +88,19 @@ export function walk(ctx) {
     sim = { state: 'READY', moving: false, walked: 0, dist: 0, triggerAt, dOpen: triggerAt * cfg.speed + cfg.hazardDistance, warnT: 0, slide: null, bob: 0, releaseMs: null, attemptNo };
     holdBtn.disabled = false; againBtn.hidden = true; ctx.el.dataset.walkOutcome = '';
     fade(trolleyEl, 0, 0); fade(endEl.safe, 0, 0); fade(endEl.nearMiss, 0, 0); fade(handsEl, 1, 0);
+    if (view3d) view3d.setLayout(sim.dOpen);
     label(); draw();
   }
 
   // Walking moves the corridor layer towards you (scaled about the vanishing point) with a
   // small step bob; the hands and box stay anchored in the foreground.
   function draw() {
+    if (view3d) {
+      // 3D: the camera walks; the hands and box ride in front of it with a small step bob
+      view3d.update(sim);
+      handsEl.setAttribute('transform', `translate(${(Math.sin(sim.bob * 3.7) * -3).toFixed(2)},${(Math.sin(sim.bob * 7.4 + 0.9) * -5 + 55).toFixed(2)})`);   // held a little lower, to keep the way ahead in view
+      return;
+    }
     const z = ctx.reduced ? 1 : ZOOM0 + Math.min(ZOOM_MAX, sim.dist * ZOOM_PER_M);
     const bob = ctx.reduced ? 0 : Math.sin(sim.bob * 7.4) * 5, sway = ctx.reduced ? 0 : Math.sin(sim.bob * 3.7) * 3;
     world.setAttribute('transform', `translate(${(VX + sway).toFixed(2)},${(VY + bob).toFixed(2)}) scale(${z.toFixed(4)}) translate(${-VX},${-VY})`);
@@ -115,7 +128,7 @@ export function walk(ctx) {
     } else if (sim.settle) {
       // the trolley rolls on to its drawn stopping place (never reaches the learner)
       sim.settleT += dt; dirty = true;
-      const k = Math.min(1, sim.settleT / sim.settle.ms), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, sim.settleT * 1000 / sim.settle.ms), e = 1 - Math.pow(1 - k, 3);
       sim.slide = sim.settle.from + (1 - sim.settle.from) * e;
       if (k >= 1) sim.settle = null;
     }
@@ -124,7 +137,7 @@ export function walk(ctx) {
 
   function startWarning() {
     sim.state = 'WARNING'; sim.warnT = 0; sim.slide = ctx.reduced ? 1 : 0;
-    fade(trolleyEl, 1, 120);
+    if (!view3d) fade(trolleyEl, 1, 120);
     status.textContent = '';
     label();
     // The warning plays once, exactly at the trigger.
@@ -206,14 +219,26 @@ export function walk(ctx) {
   againBtn.addEventListener('click', () => { ctx.stopVoice(); reset(); holdBtn.focus({ preventScroll: true }); });
   ctx.setListen(null);
   ctx.onCleanup(() => {
+    gone = true; if (view3d) { view3d.dispose(); view3d = null; }
     cancelAnimationFrame(raf); sim = null;
     window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', halt); document.removeEventListener('visibilitychange', onVis);
   });
 
   reset();
+  // Load the 3D view. Until it is ready (and if it cannot start) the flat layers are shown.
+  const want3d = !ctx.reduced && new URLSearchParams(location.search).get('walk') !== '2d';
+  if (want3d) createWalk3D(svgHost, WALK_ART).then(v => {
+    if (!v) return;
+    if (gone || !sim) { v.dispose(); return; }
+    view3d = v;
+    q('wkPlate').setAttribute('opacity', 0); trolleyEl.style.display = 'none';
+    world.removeAttribute('transform');
+    svgHost.classList.add('is-3d'); ctx.el.dataset.walkRenderer = '3d';
+    view3d.setLayout(sim.dOpen); draw();
+  }).catch(() => { /* stay on the flat layers */ });
   last = performance.now();
   raf = requestAnimationFrame(frame);
   // expose for automated tests (debug only)
-  if (debug) window.__walk = { get sim() { return sim; }, setMoving, reset };
+  if (debug) window.__walk = { get sim() { return sim; }, get view3d() { return view3d; }, setMoving, reset };
 }
