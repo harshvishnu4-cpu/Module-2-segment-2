@@ -5,9 +5,9 @@
   "audio": 115,
   "audioMissing": 0,
   "ambience": 8,
-  "art": 95,
-  "artSupplied": 53,
-  "artDerived": 12,
+  "art": 97,
+  "artSupplied": 54,
+  "artDerived": 13,
   "artPreview": 30,
   "artMissing": 36,
   "actionCards23": 32
@@ -2722,6 +2722,36 @@
     "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png"
    ],
    "note": "cut out of the supplied 2.1.2 frame for the walking activity",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "walk_colleagueSafe",
+   "kind": "layer",
+   "status": "derived",
+   "files": [
+    "assets/art/walk/colleague_safe.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.2_03_Safe_ending_thumbs_up.png"
+   ],
+   "note": "cut out of the supplied 2.1.2 frame for the walking activity",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "walk_handsBox",
+   "kind": "layer",
+   "status": "supplied",
+   "files": [
+    "assets/art/walk/hands_box.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/hands_box.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the walking activity",
    "usedBy": [
     "2.1.2"
    ]

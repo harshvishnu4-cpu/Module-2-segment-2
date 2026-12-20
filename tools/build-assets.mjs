@@ -108,7 +108,7 @@ for (const [id, spec] of Object.entries(SCENES)) {
   } else art.push({ id, kind: 'card', status: 'preview', source: `src/content/scenes.js#${id} (drawn in code)`, usedBy: usedBy(id) });
 }
 for (const [id, e] of Object.entries(artIndex.cards)) if (!usedFiles.has(e.file)) art.push({ id, kind: 'icon', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source] });
-for (const [id, e] of Object.entries(artIndex.walk || {})) art.push({ id: `walk_${id}`, kind: 'layer', status: existsSync(join(ROOT, e.file)) ? 'derived' : 'missing', files: [e.file], sources: [e.derivedFrom], note: 'cut out of the supplied 2.1.2 frame for the walking activity', usedBy: ['2.1.2'] });
+for (const [id, e] of Object.entries(artIndex.walk || {})) art.push({ id: `walk_${id}`, kind: 'layer', status: !existsSync(join(ROOT, e.file)) ? 'missing' : e.source ? 'supplied' : 'derived', files: [e.file], sources: [e.source || e.derivedFrom], note: e.source ? 'supplied on its own for the walking activity' : 'cut out of the supplied 2.1.2 frame for the walking activity', usedBy: ['2.1.2'] });
 for (const w of WORDS) art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: 'preview', source: `src/art/icons.js#PICTO.${w.pictogram} (interface icon drawn in code)`, usedBy: [w.screenId] });
 // Needed by the design but not in the supplied set.
 const artMissing = [

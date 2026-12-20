@@ -257,12 +257,83 @@ if (need.every(existsSync)) {
   webp(join(tmp, 'colleague.png'), join(outWalk, 'colleague.webp'), ['-q', '90', '-alpha_q', '100']);
   // feet: ground line; grip: where the handle meets the trolley deck (both in cut-out pixels); 225 px ≈ 1 m
   const colleague = { file: 'assets/art/walk/colleague.webp', size: [cw, ch], feetY: 413 - cy0, grip: [350 - cx0, 388 - cy0], pxPerMetre: 225 };
+  // ---- 5. colleague, "thumbs up" pose, from the safe-ending frame (image 03): used when the 3D game ends safely.
+  //         Background (wall, wainscot, floor) is removed by colour inside a box round the figure; the boxes,
+  //         deck and wheels are cut away and the handle below his fist is redrawn, as for the warning pose. ----
+  const RX0 = 1084, RY0 = 160, RX1 = 1340, RY1 = 700, rw = RX1 - RX0 + 1, rh = RY1 - RY0 + 1;   // frame coordinates
+  const CX = 972, CY = 120;                                                                    // working origin used below
+  const fig = new Uint8Array(rw * rh);
+  for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+    const p = idx(x + RX0, y + RY0) * 3, r = I3[p], g = I3[p + 1], bl = I3[p + 2], lum = 0.3 * r + 0.59 * g + 0.11 * bl, sat = Math.max(r, g, bl) - Math.min(r, g, bl);
+    const cx = x + RX0 - CX, cy = y + RY0 - CY;
+    const cream = lum > 188 && sat < 62 && r >= bl;
+    const blue = (bl - r > 45 && g - r > 25 && lum > 60) || (bl > r + 25 && g > r + 15 && lum > 150);
+    const floor = cy > 395 && sat < 70 && lum > 105;
+    let bg = cream || blue || floor;
+    if (cx >= 186 && cx <= 191 && cy >= 288 && cy <= 322) bg = true;
+    if (cx < 122 && cy >= 236) bg = true;                                   // corner guard and boxes
+    if (cx < 186 && cy > 288) bg = true;                                    // boxes and the bar to the left of his hand
+    if (cy > 468 && cx < 250) { const navy = bl - r > 20 && lum < 135, brown = r > g + 18 && g > bl && lum < 112; if (!(navy || brown)) bg = true; }
+    if (cy > 556) bg = true;
+    fig[y * rw + x] = bg ? 0 : 1;
+  }
+  { // the shaded wall inside the passage is warm and mid-light like parts of the figure, so it is removed by
+    // spreading in from the top and right edges of the box; the figure's dark outline stops the spread
+    const warm = i => { const p = idx(i % rw + RX0, ((i / rw) | 0) + RY0) * 3, r = I3[p], g = I3[p + 1], bl = I3[p + 2]; return r > g && g >= bl && r - bl > 14 && Math.max(r, g, bl) - Math.min(r, g, bl) < 80 && 0.3 * r + 0.59 * g + 0.11 * bl > 135; };
+    const st = []; for (let x = 0; x < rw; x++) st.push(x); for (let y = 0; y < 120; y++) st.push(y * rw + rw - 1);
+    const seen = new Uint8Array(rw * rh);
+    const behindHead = q => { const cx = q % rw + RX0 - CX, cy = ((q / rw) | 0) + RY0 - CY; return cy < 150 || (cx > 305 && cy < 188) || (cx > 352 && cy < 262); };
+    while (st.length) { const q = st.pop(); if (seen[q]) continue; seen[q] = 1; if (fig[q] && !(warm(q) && behindHead(q))) continue; fig[q] = 0; const qx = q % rw, qy = (q / rw) | 0; if (qx > 0) st.push(q - 1); if (qx < rw - 1) st.push(q + 1); if (qy > 0) st.push(q - rw); if (qy < rh - 1) st.push(q + rw); }
+    // opening (erode, then grow back) removes one-pixel lines such as the wainscot edge
+    const er = new Uint8Array(rw * rh); for (let y = 1; y < rh - 1; y++) for (let x = 1; x < rw - 1; x++) { const i = y * rw + x; er[i] = fig[i] && fig[i - 1] && fig[i + 1] && fig[i - rw] && fig[i + rw] ? 1 : 0; }
+    for (let y = 1; y < rh - 1; y++) for (let x = 1; x < rw - 1; x++) { const i = y * rw + x; fig[i] = fig[i] && (er[i] || er[i - 1] || er[i + 1] || er[i - rw] || er[i + rw]) ? 1 : 0; }
+  }
+  { // keep the figure (largest connected piece), then close the small holes left by eye whites and highlights
+    const lab = new Int32Array(rw * rh); let best = 0, bestN = 0, next = 0;
+    const flood = (start, src, val, id) => { const st = [start], all = []; lab[start] = id; while (st.length) { const q = st.pop(); all.push(q); const qx = q % rw, qy = (q / rw) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= rw || ny >= rh) continue; const n = ny * rw + nx; if (src[n] === val && !lab[n]) { lab[n] = id; st.push(n); } } } return all; };
+    for (let i = 0; i < rw * rh; i++) if (fig[i] && !lab[i]) { const all = flood(i, fig, 1, ++next); if (all.length > bestN) { bestN = all.length; best = next; } }
+    for (let i = 0; i < rw * rh; i++) fig[i] = lab[i] === best ? 1 : 0;
+    lab.fill(0); next = 0;
+    for (let i = 0; i < rw * rh; i++) if (!fig[i] && !lab[i]) { const all = flood(i, fig, 0, ++next); const edge = all.some(q => { const qx = q % rw, qy = (q / rw) | 0; return qx === 0 || qy === 0 || qx === rw - 1 || qy === rh - 1; }); if (!edge && all.length < 500) for (const q of all) fig[q] = 1; }
+  }
+  const so = new Uint8Array(rw * rh * 4);
+  const SAFE_HANDLE = [[255, 316], [253, 345], [240, 395], [225, 445], [213, 480], [209, 492]];
+  const segDist = (pts, x, y) => { let best = 1e9; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1]; const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); const d = Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)); if (d < best) best = d; } return best; };
+  for (let y = 1; y < rh - 1; y++) for (let x = 1; x < rw - 1; x++) {
+    const i = y * rw + x, p = idx(x + RX0, y + RY0) * 3; let a = 0, mn = 1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const v = fig[i + dy * rw + dx]; a += v; if (!v) mn = 0; }
+    so[i * 4] = I3[p]; so[i * 4 + 1] = I3[p + 1]; so[i * 4 + 2] = I3[p + 2]; so[i * 4 + 3] = fig[i] ? Math.round((mn ? 1 : a / 9 * 0.8) * 255) : 0;
+    const cx = x + RX0 - CX, cy = y + RY0 - CY;
+    if (cx >= 186 && cx <= 217 && cy >= 292 && cy <= 320) { const r = I3[p], g = I3[p + 1], bl = I3[p + 2], lum = 0.3 * r + 0.59 * g + 0.11 * bl, sat = Math.max(r, g, bl) - Math.min(r, g, bl); if (!(r > bl + 60) && cx >= 191) { so[i * 4] = 134; so[i * 4 + 1] = 131; so[i * 4 + 2] = 134; so[i * 4 + 3] = 255; } }   // stub of the bar, painted out in shirt grey
+    if (cy >= 318 && cy <= 494) { const d = segDist(SAFE_HANDLE, cx, cy); if (d <= 11.5) { const k = d / 10; const c = d > 10 ? [58, 63, 72] : [242 - 92 * k * k, 244 - 88 * k * k, 247 - 82 * k * k]; so[i * 4] = c[0]; so[i * 4 + 1] = c[1]; so[i * 4 + 2] = c[2]; so[i * 4 + 3] = 255; } }
+  }
+  let sx0 = rw, sy0 = rh, sx1 = 0, sy1 = 0; for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) if (so[(y * rw + x) * 4 + 3] > 8) { if (x < sx0) sx0 = x; if (x > sx1) sx1 = x; if (y < sy0) sy0 = y; if (y > sy1) sy1 = y; }
+  const sw = sx1 - sx0 + 1, shh = sy1 - sy0 + 1, sc = new Uint8Array(sw * shh * 4);
+  for (let y = 0; y < shh; y++) sc.set(so.subarray(((y + sy0) * rw + sx0) * 4, ((y + sy0) * rw + sx0 + sw) * 4), y * sw * 4);
+  savePng(join(tmp, 'colleague_safe.png'), sc, sw, shh, 'rgba');
+  webp(join(tmp, 'colleague_safe.png'), join(outWalk, 'colleague_safe.webp'), ['-q', '90', '-alpha_q', '100']);
+  const toSprite = ([px, py]) => [px + CX - RX0 - sx0, py + CY - RY0 - sy0];
+  const colleagueSafe = { file: 'assets/art/walk/colleague_safe.webp', size: [sw, shh], feetY: toSprite([0, 556])[1], grip: toSprite([209, 492]), pxPerMetre: 296 };
+  // ---- 6. the learner's hands holding the box: a transparent picture supplied on its own ----
+  let handsBox = null;
+  const hbSrc = join(ROOT, 'assets/art/supplied/hands_box.png');
+  if (existsSync(hbSrc)) {
+    const dim = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', hbSrc]).toString().trim().split(',').map(Number);
+    const out = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', hbSrc, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+    let x0 = dim[0], y0 = dim[1], x1 = 0, y1 = 0;
+    for (let y = 0; y < dim[1]; y++) for (let x = 0; x < dim[0]; x++) if (out[(y * dim[0] + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const w2 = x1 - x0 + 1, h2 = y1 - y0 + 1;
+    ff('-i', hbSrc, '-vf', `crop=${w2}:${h2}:${x0}:${y0}`, join(tmp, 'hands_box.png'));
+    webp(join(tmp, 'hands_box.png'), join(outWalk, 'hands_box.webp'), ['-q', '90', '-alpha_q', '100', '-resize', '1400', '0']);
+    handsBox = { file: 'assets/art/walk/hands_box.webp', aspect: +(w2 / h2).toFixed(4) };
+  }
   savePng(join(tmp, 'plate.png'), sm, W, H, 'rgb24'); savePng(join(tmp, 'hands.png'), hd, hw, hh, 'rgba'); savePng(join(tmp, 'trolley.png'), td, tw, th, 'rgba');
   webp(join(tmp, 'plate.png'), join(outWalk, 'plate.webp'), ['-q', '84']);
   webp(join(tmp, 'hands.png'), join(outWalk, 'hands.webp'), ['-q', '88', '-alpha_q', '100']);
   webp(join(tmp, 'trolley.png'), join(outWalk, 'trolley.webp'), ['-q', '88', '-alpha_q', '100']);
-  layers = { size: [W, H], vanish: [865, 332], wallEdge: 1340, hands: { file: 'assets/art/walk/hands.webp', box: [hb[0], hb[1], hw, hh] }, trolley: { file: 'assets/art/walk/trolley.webp', box: [tb[0], tb[1], tw, th] }, colleague, plate: 'assets/art/walk/plate.webp' };
-  index.walk = { plate: { derivedFrom: SCENES.s212_corridor, file: layers.plate }, hands: { derivedFrom: SCENES.s212_corridor, file: layers.hands.file }, trolley: { derivedFrom: SCENES.s212_warning, file: layers.trolley.file }, colleague: { derivedFrom: SCENES.s212_warning, file: colleague.file } };
+  layers = { size: [W, H], vanish: [865, 332], wallEdge: 1340, hands: { file: 'assets/art/walk/hands.webp', box: [hb[0], hb[1], hw, hh] }, trolley: { file: 'assets/art/walk/trolley.webp', box: [tb[0], tb[1], tw, th] }, colleague, colleagueSafe, handsBox, plate: 'assets/art/walk/plate.webp' };
+  index.walk = { plate: { derivedFrom: SCENES.s212_corridor, file: layers.plate }, hands: { derivedFrom: SCENES.s212_corridor, file: layers.hands.file }, trolley: { derivedFrom: SCENES.s212_warning, file: layers.trolley.file }, colleague: { derivedFrom: SCENES.s212_warning, file: colleague.file }, colleagueSafe: { derivedFrom: SCENES.s212_safe, file: colleagueSafe.file } };
+  if (handsBox) index.walk.handsBox = { source: 'assets/art/supplied/hands_box.png (supplied separately, not in the Drive folder)', file: handsBox.file };
 } else missing.push('2.1.2 corridor frames (walking layers not built)');
 rmSync(tmp, { recursive: true, force: true });
 
