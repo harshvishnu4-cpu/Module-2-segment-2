@@ -30,7 +30,7 @@ export const SCENES = {
   sit_work: { bg: 'fireExit', layers: [prp('d', 'exitDoor', 1560, 800, 1), prp('desk', 'workdesk', 1000, 960, 1.5), prp('chair', 'chair', 760, 960, 1.3), fig('p', 'learner', 'sit', 770, 960, 1.5)] },
   sit_home: { bg: 'home', layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'stand', 520, 960, 1.5)] },
   sit_street: { bg: 'street', layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'stand', 560, 930, 1.5)] },
-  sit_stairs: { bg: 'stairs', layers: [fig('p', 'learner', 'stand', 420, 420, 1.3)] },
+  sit_stairs: { bg: 'stairs', layers: [fig('p', 'learner', 'stand', 420, 420, 1.12)] },
   sit_storage: { bg: 'storage', layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1250, 200, 1, { r: 0 }), fig('p', 'learner', 'stand', 760, 960, 1.5)] },
 
   // ---------- Stage 2.3 action cards (4 per round, 32 slots) ----------
