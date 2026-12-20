@@ -91,8 +91,8 @@ export const SCENES = {
   sp_relay: { bg: 'corridorSide', layers: [prp('puddle', 'puddle', 1500, 975, 0.9), fig('w1', 'workerA', 'stand', 1180, 930, 1.3), fig('w2', 'workerB', 'stand', 1330, 930, 1.3, { flip: true }), prp('trolley', 'trolley', 250, 975, 1.15), fig('colleague', 'trolley', 'pointSide', 560, 975, 1.6)] },
   sp_scooter: { bg: 'street', layers: [fig('target', 'friend', 'phone', 1060, 950, 1.5), prp('scooter', 'scooter', -320, 1060, 1.15), prp('hand', 'fpHand', 1640, 1080, 1)] },
   sp_after: { bg: 'street', layers: [fig('friend', 'friend', 'standFront', 1000, 930, 1.6)] },
-  tone_small: { bg: 'pantry', view: [420, 330, 1000, 750], layers: [prp('puddle', 'puddle', 900, 985, 0.9), fig('c', 'pantry', 'cupWalk', 1180, 960, 1.5, { flip: true })] },
-  tone_danger: { bg: 'storage', view: [560, 100, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1300, 196, 1, { r: 16 }), fig('c', 'workerB', 'stepAway', 820, 965, 1.5, { flip: true })] },
+  tone_small: { bg: 'pantry', view: [330, 380, 1100, 688], layers: [prp('puddle', 'puddle', 900, 985, 0.9), fig('c', 'pantry', 'cupWalk', 1180, 960, 1.5, { flip: true })] },
+  tone_danger: { bg: 'storage', view: [330, 130, 1500, 938], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1300, 196, 1, { r: 16 }), fig('c', 'workerB', 'stepAway', 820, 965, 1.5, { flip: true })] },
 
   // ---------- Stage 2.6 ----------
   art_ship_radio: { bg: 'shipRadio', layers: [] },
