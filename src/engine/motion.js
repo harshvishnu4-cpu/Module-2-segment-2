@@ -26,8 +26,25 @@ const layerMarkup = l => (l.img ? imageLayer(l) : l.fig ? figure(l.fig, l.pose |
 const bgMarkup = spec => (spec.bgImage ? `<image href="${spec.bgImage}" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"/>` : spec.bg ? background(spec.bg) : '');
 const layerTransform = l => `translate(${l.x || 0},${l.y || 0}) rotate(${l.r || 0}) scale(${(l.s ?? 1) * (l.flip ? -1 : 1)},${l.s ?? 1})`;
 
+// ---- Illustrated scenes ---------------------------------------------------------
+// A spec with `frames` ({ name: url }) is supplied artwork: full 16:9 frames (or a
+// square card when `square` is set) that are cross-faded between named states, with
+// camera moves on the viewBox. `voice` marks where a speaker indicator may appear.
+const VOICE_ICON = '<circle r="46" fill="#fff"/><circle r="46" fill="none" stroke="#0E1A40" stroke-opacity=".12" stroke-width="3"/><g fill="none" stroke="#0E1A40" stroke-width="7" stroke-linecap="round"><path d="M-17,-9v18"/><path class="w1" d="M-3,-18v36"/><path class="w2" d="M11,-11v22"/><path class="w3" d="M24,-5v10"/></g>';
+function frameMarkup(spec, { title = '', only = null } = {}) {
+  const names = Object.keys(spec.frames), first = spec.first || names[0];
+  const sq = !!spec.square;
+  const [vx, vy, vw, vh] = spec.view || (sq ? [0, 0, 1000, 1000] : [0, 0, 1920, 1080]);
+  const box = sq ? 'x="0" y="0" width="1000" height="1000"' : 'x="0" y="0" width="1920" height="1080"';
+  const shown = only ? [only] : names;
+  const imgs = shown.map(n => `<image data-frame="${n}" href="${spec.frames[n]}" ${box} preserveAspectRatio="xMidYMid slice" opacity="${n === (only || first) ? 1 : 0}"/>`).join('');
+  const voices = only ? '' : Object.entries(spec.voice || {}).map(([id, [x, y]]) => `<g class="voice" data-voice="${id}" transform="translate(${x},${y})" opacity="0">${VOICE_ICON}</g>`).join('');
+  return `<svg class="scene-svg${sq ? ' sq' : ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid ${sq ? 'meet' : 'slice'}"${sq && spec.bgc ? ` style="background:${spec.bgc}"` : ''} role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${imgs}</g>${voices}</svg>`;
+}
+
 // Static markup for a scene spec (used for cards and thumbnails).
-export function sceneMarkup(spec, { title = '' } = {}) {
+export function sceneMarkup(spec, { title = '', frame = null } = {}) {
+  if (spec.frames) return frameMarkup(spec, { title, only: frame || spec.first || Object.keys(spec.frames)[0] });
   const [vx, vy, vw, vh] = spec.view || [0, 0, 1920, 1080];
   const layers = (spec.layers || []).map(l => `<g data-layer="${l.id || ''}" transform="${layerTransform(l)}" opacity="${l.o ?? 1}">${layerMarkup(l)}</g>`).join('');
   return `<svg class="scene-svg" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${bgMarkup(spec)}${spec.bgExtra || ''}</g>${layers}</svg>`;
@@ -37,8 +54,10 @@ export class Scene {
   constructor(host, spec, { reduced = false, title = '' } = {}) {
     this.host = host; this.reduced = reduced; this.dead = false;
     this.layers = new Map(); this.rafs = new Set(); this.timers = new Set();
-    host.innerHTML = sceneMarkup(spec, { title });
+    this.spec = spec;
+    host.innerHTML = spec.frames ? frameMarkup(spec, { title }) : sceneMarkup(spec, { title });
     this.svg = host.querySelector('svg');
+    this.frame = spec.frames ? (spec.first || Object.keys(spec.frames)[0]) : null;
     for (const l of spec.layers || []) {
       const g = this.svg.querySelector(`[data-layer="${l.id}"]`);
       this.layers.set(l.id, { ...l, s: l.s ?? 1, o: l.o ?? 1, x: l.x || 0, y: l.y || 0, r: l.r || 0, pose: l.fig ? resolvePose(l.pose || 'stand') : null, g });
@@ -58,6 +77,29 @@ export class Scene {
     Object.assign(l, props); this.apply(l, redraw);
   }
   setView(v) { this.view = v.slice(); this.svg.setAttribute('viewBox', v.join(' ')); }
+  // Cross-fade an illustrated scene to another named frame (instant when reduced).
+  show(name, ms = 500) {
+    return new Promise(resolve => {
+      if (this.dead) return;
+      const imgs = [...this.svg.querySelectorAll('image[data-frame]')];
+      const to = imgs.find(i => i.dataset.frame === name);
+      if (!to || this.frame === name) { resolve(); return; }
+      this.frame = name;
+      const from = imgs.filter(i => i !== to);
+      to.parentNode.appendChild(to);                     // the incoming frame fades in on top
+      const done = () => { to.setAttribute('opacity', 1); for (const i of from) i.setAttribute('opacity', 0); resolve(); };
+      if (this.reduced || ms <= 0) { done(); return; }
+      const t0 = performance.now();
+      const step = now => {
+        this.rafs.delete(raf);
+        if (this.dead) return;
+        const t = Math.min(1, (now - t0) / ms);
+        to.setAttribute('opacity', ease.inOut(t).toFixed(3));
+        if (t < 1) { raf = requestAnimationFrame(step); this.rafs.add(raf); } else done();
+      };
+      let raf = requestAnimationFrame(step); this.rafs.add(raf);
+    });
+  }
   // Camera move: tween the viewBox (shift focus between characters).
   tweenView(to, ms = 900) {
     return new Promise(resolve => {
@@ -80,7 +122,8 @@ export class Scene {
   tween(id, to, ms = 600, easing = 'inOut') {
     const l = this.get(id);
     return new Promise(resolve => {
-      if (!l || this.dead) return;
+      if (this.dead) return;
+      if (!l) { resolve(); return; }
       const from = { x: l.x, y: l.y, s: l.s, o: l.o, r: l.r };
       const fromPose = l.pose, toPose = to.pose ? resolvePose(to.pose) : null;
       const finish = () => {
@@ -108,7 +151,8 @@ export class Scene {
   walk(id, to, ms = 1600, { endPose = 'stand', stride = 9, base = {} } = {}) {
     const l = this.get(id);
     return new Promise(resolve => {
-      if (!l || this.dead) return;
+      if (this.dead) return;
+      if (!l) { resolve(); return; }
       const from = { x: l.x, y: l.y, s: l.s };
       const tx = to.x ?? l.x;
       if (tx !== l.x) l.flip = tx < l.x;
@@ -130,6 +174,8 @@ export class Scene {
   }
   // Mouth movement while a character speaks.
   talk(id, on) {
+    const v = this.svg.querySelector(`.voice[data-voice="${id}"]`);
+    if (v) { v.setAttribute('opacity', on ? 1 : 0); v.classList.toggle('on', !!on && !this.reduced); return; }
     const l = this.get(id); if (!l || !l.pose) return;
     if (l.talkTimer) { clearInterval(l.talkTimer); this.timers.delete(l.talkTimer); l.talkTimer = null; }
     if (!on) { l.pose = { ...l.pose, mouth: l.restMouth || 'neutral' }; this.apply(l, true); return; }
@@ -140,7 +186,7 @@ export class Scene {
     this.timers.add(l.talkTimer);
   }
   // Spin wheels of a prop layer while it moves.
-  spin(id, on) { const l = this.get(id); if (l && l.g) l.g.classList.toggle('spinning', !!on && !this.reduced); }
+  spin(id, on) { if (this.svg.querySelector(`.voice[data-voice="${id}"]`)) { this.talk(id, on); return; } const l = this.get(id); if (l && l.g) l.g.classList.toggle('spinning', !!on && !this.reduced); }
   destroy() {
     this.dead = true;
     for (const r of this.rafs) cancelAnimationFrame(r);

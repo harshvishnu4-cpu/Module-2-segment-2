@@ -7,93 +7,57 @@
 import { h, esc } from '../engine/dom.js';
 import { CLUES, URGENCY_LEVELS } from '../content/segment2.js';
 import { ICON } from '../art/icons.js';
+import { cardFile } from '../content/scenes.js';
 
-const front = (extra = {}) => ({ view: 'front', armN: [8, 6], armF: [8, 6], legN: [3, 0], legF: [3, 0], ...extra });
-
-// speaker: layer whose mouth moves during the warning (null = announcement speaker).
-// reveal(): show the relevant danger. resolve(): the safe response for the correct level.
+// speaker: who gives the warning (a voice marker shows there while it plays; null = the
+// wall loudspeaker). reveal(): show the relevant danger. resolve(): the safe response for
+// the correct level. Both come from the supplied feedback frames.
+const FULL = [0, 0, 1920, 1080];
 const SCRIPTS = {
   pantryCalm: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tween('hazard', { o: 1 }, 500); },
-    async resolve({ sc }) {
-      await sc.walk('avatar', { x: 700 }, 1900, { endPose: 'slowWalk', stride: 5, base: { head: 14 } });
-      await sc.walk('avatar', { x: 1180, y: 1045 }, 2400, { endPose: 'stand', stride: 5, base: { head: 14 } });
-    }
+    async reveal({ sc }) { await sc.show('calm', 600); },
+    async resolve({ sc }) { await sc.tweenView([150, 84, 1770, 996], 1600); }
   },
   pantryUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tween('hazard', { o: 1 }, 300); },
-    async resolve({ sc, wait }) {
-      await sc.walk('avatar', { x: 560 }, 800, { endPose: 'walkA' });
-      await sc.tween('avatar', { pose: 'stopShort' }, 220, 'out');
-      await wait(500);
-      await sc.tween('avatar', { pose: { view: 'side', head: 18, armN: [4, 8], armF: [-4, 8] } }, 400);
-    }
+    async reveal({ sc }) { await sc.show('urgent', 250); },
+    async resolve({ sc }) { await sc.tweenView([0, 84, 1770, 996], 900); }
   },
   doorCalm: {
     speaker: 'colleague',
     async reveal() { /* the step is already in view; nothing else to reveal */ },
-    async resolve({ sc, wait }) {
-      await sc.walk('avatar', { x: 800 }, 1900, { endPose: 'slowWalk', stride: 6, base: { head: 20 } });
-      await sc.tween('avatar', { pose: 'stepDown' }, 500);
-      await wait(350);
-      await sc.walk('avatar', { x: 1200 }, 1700, { endPose: 'stand', stride: 6, base: { head: 14 } });
-    }
+    async resolve({ sc }) { await sc.show('step', 700); await sc.tweenView([150, 84, 1770, 996], 1400); }
   },
   doorUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tween('hazard', { o: 1 }, 300); },
-    async resolve({ sc, wait }) {
-      await sc.walk('avatar', { x: 620 }, 900, { endPose: 'walkA' });
-      await sc.tween('avatar', { pose: 'stopShort' }, 220, 'out');
-      await wait(350);
-      await sc.tween('avatar', { pose: 'duck' }, 450);
-      await sc.tween('avatar', { x: 1010 }, 1500);
-      await sc.tween('avatar', { x: 1240, pose: 'stand' }, 900);
-    }
+    async reveal({ sc }) { await sc.show('beam', 250); },
+    async resolve({ sc }) { await sc.tweenView([150, 30, 1770, 996], 900); }
   },
   drillCalm: {
     speaker: null,
     async reveal() { /* no immediate danger to reveal */ },
-    async resolve({ sc }) {
-      await sc.tween('colleague', { pose: front({ mouth: 'smile' }) }, 300);
-      await sc.walk('avatar', { x: 1060 }, 1800, { endPose: 'stand', stride: 8 });
-    }
+    async resolve({ sc }) { await sc.tweenView([150, 84, 1770, 996], 1800); }      // the avatar carries on along the corridor
   },
   fireUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tween('hazard', { o: 1 }, 400); },
-    async resolve({ sc }) {
-      await Promise.all([
-        sc.walk('avatar', { x: 430 }, 1500, { endPose: 'walkA', stride: 11 }),
-        (async () => { await sc.tween('colleague', { pose: 'stand' }, 250); await sc.walk('colleague', { x: 800 }, 1700, { endPose: 'walkA', stride: 11 }); })()
-      ]);
-    }
+    async reveal({ sc }) { await sc.show('fire', 300); },
+    async resolve({ sc }) { await sc.tweenView([360, 60, 1560, 878], 1000); }     // towards the exit door
   },
   cableCalm: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tween('hazard', { o: 1 }, 500); },
-    async resolve({ sc }) {
-      await sc.walk('avatar', { x: 760 }, 2000, { endPose: 'slowWalk', stride: 5, base: { head: 16 } });
-      await sc.walk('avatar', { x: 1010, y: 1050 }, 1500, { endPose: 'slowWalk', stride: 5, base: { head: 16 } });
-      await sc.walk('avatar', { x: 1280, y: 990 }, 1500, { endPose: 'stand', stride: 5 });
-    }
+    async reveal({ sc }) { await sc.tweenView(FULL, 1100); },                      // the camera pulls back: the cable comes into view
+    async resolve({ sc }) { await sc.tweenView([0, 130, 1600, 900], 1500); }
   },
   shelfUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tween('hazard', { x: 1300, r: 12 }, 500); },
-    async resolve({ sc }) {
-      // the avatar is clear of the shelf before the box comes down on empty floor
-      await sc.walk('avatar', { x: 800 }, 800, { endPose: 'stand', stride: 13 });
-      await sc.tween('hazard', { x: 1440, y: 965, r: 96 }, 620, 'linear');
-      await sc.tween('avatar', { flip: false, pose: 'lookUp' }, 300);
-    }
+    async reveal({ sc }) { await sc.show('fall', 250); },
+    async resolve({ sc }) { await sc.tweenView([0, 60, 1760, 990], 900); }
   }
 };
 
 const levelButton = (lv, attrs = {}) => h('button', { class: 'opt', type: 'button', 'data-choice': lv.id, ...attrs },
-  h('span', { class: 'badge', text: lv.id }), h('span', { class: 'opt-ico', html: ICON[lv.icon] }), h('span', { text: lv.label }), h('span', { class: 'mark' }));
+  h('span', { class: 'badge', text: lv.id }), h('span', { class: 'opt-ico art' }, h('img', { src: cardFile(lv.pic), alt: '', width: 640, height: 640, decoding: 'async' })), h('span', { text: lv.label }), h('span', { class: 'mark' }));
 
 // ---- 2.4.1 activity introduction -------------------------------------------------
 export function urgencyIntro(ctx) {
@@ -106,14 +70,12 @@ export function urgencyIntro(ctx) {
     h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'You will use these three answers each time.' }), h('div', { class: 'opts', role: 'list' }, rows))));
   const run = async () => {
     rows.forEach(r => r.classList.remove('on'));
-    await sc.tween('narrator', { pose: 'talkFront' }, 300);
     sc.talk('narrator', true);
     const p = ctx.say(screen.audio.intro);
     for (const r of rows) { await Promise.race([p, ctx.wait(2100)]); r.classList.add('on'); }
     await p;
     sc.talk('narrator', false);
     rows.forEach(r => r.classList.add('on'));
-    await sc.tween('narrator', { pose: front({ mouth: 'smile' }) }, 300);
     ctx.complete({}, { title: 'Ready?', text: 'Listen carefully to each voice.', label: 'Start' });
   };
   ctx.setListen(run);
@@ -244,7 +206,7 @@ export function clues(ctx) {
   let unlocked = ctx.review ? list.length : 0, busy = false;
   const pill = h('p', { class: 'pill-note', hidden: true, html: `${ICON.notes}<span>Saved to My Notes</span>` });
   const cards = list.map((c, i) => h('button', { class: 'clue locked', type: 'button', disabled: true, 'aria-label': `${c.title}. ${c.detail}. Play the example.`, onclick: () => play(i) },
-    h('span', { class: 'ico', html: ICON[c.icon] }), h('b', { text: c.title }), h('span', { text: c.detail }), h('em', { text: c.exampleText }),
+    h('span', { class: 'ico art' }, h('img', { src: cardFile(c.pic), alt: '', width: 640, height: 640, decoding: 'async' })), h('b', { text: c.title }), h('span', { text: c.detail }), h('em', { text: c.exampleText }),
     h('span', { class: 'clue-play', html: `${ICON.sound}<span>Listen</span>` })));
   ctx.el.append(h('div', { class: 'col' }, h('div', { class: 'clue-grid' }, cards), h('div', { class: 'row center' }, pill)));
 

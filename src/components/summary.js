@@ -2,7 +2,7 @@
 // 2.3.10 (eight warnings heard) and 2.5.9 (small risk vs immediate danger).
 import { h } from '../engine/dom.js';
 import { sceneMarkup } from '../engine/motion.js';
-import { scene as sceneSpec } from '../content/scenes.js';
+import { scene as sceneSpec, cardFile } from '../content/scenes.js';
 import { WORDS, SCREENS } from '../content/segment2.js';
 import { PICTO, ICON } from '../art/icons.js';
 
@@ -14,7 +14,7 @@ const VIEWS = {
   words(ctx) {
     const { store, lms } = ctx;
     const grid = h('div', { class: 'hub-grid' }, WORDS.map(w => h('div', { class: 'vcard seen', role: 'img', 'aria-label': `${w.say}: ${w.meaning.split(' – ')[1]}` }, tick(), h('span', { html: PICTO[w.pictogram] }), h('b', { text: w.word }))));
-    const pill = h('p', { class: 'pill-note', html: `${ICON.words}<span>Saved to My Words</span>` });
+    const pill = h('p', { class: 'pill-note art' }, h('img', { src: cardFile('c2210_mywords'), alt: '', width: 640, height: 640, decoding: 'async' }), h('span', { text: 'Saved to My Words' }));
     const open = h('button', { class: 'btn ghost', type: 'button', text: 'Open My Words', onclick: () => document.getElementById('menuBtn').click() });
     // Save all six entries (idempotent: the callback fires only when something new is stored).
     const fresh = WORDS.filter(w => !store.state.vocabulary[w.id]);

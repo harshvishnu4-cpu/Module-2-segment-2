@@ -126,17 +126,20 @@ export function listen(ctx) {
     sceneEl.append(over);
     const sc2 = ctx.makeScene(over, screen.safeAnim, { title: 'The safe action' });
     // widen the 4:3 card framing to the 16:9 scene so the figure is not cropped
-    const [vx, vy, vw, vh] = sceneSpec(screen.safeAnim).view || [0, 0, 1920, 1080];
-    const w16 = Math.min(1920, Math.max(vw, vh * 16 / 9));
-    sc2.setView([Math.max(0, Math.min(1920 - w16, vx - (w16 - vw) / 2)), vy, w16, vh]);
+    const safeSpec = sceneSpec(screen.safeAnim);
+    if (!safeSpec.frames) {
+      const [vx, vy, vw, vh] = safeSpec.view || [0, 0, 1920, 1080];
+      const w16 = Math.min(1920, Math.max(vw, vh * 16 / 9));
+      sc2.setView([Math.max(0, Math.min(1920 - w16, vx - (w16 - vw) / 2)), vy, w16, vh]);
+    }
     chip.textContent = 'Safe action';
     const p = sc2.get('p'), end = p && p.pose;
-    const animate = !instant && !ctx.reduced && p;
-    if (animate) sc2.set('p', { pose: 'stand' });
+    const animate = !instant && !ctx.reduced && (p || safeSpec.frames);
+    if (animate && p) sc2.set('p', { pose: 'stand' });
     if (!animate) { over.style.transition = 'none'; over.classList.add('on'); return; }
     requestAnimationFrame(() => over.classList.add('on'));
     await ctx.wait(650);
-    await sc2.tween('p', { pose: end }, 850);
+    if (p) await sc2.tween('p', { pose: end }, 850);
     await ctx.wait(450);
   }
 

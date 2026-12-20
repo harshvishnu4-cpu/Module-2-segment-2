@@ -3,32 +3,30 @@
 import { h, markWords } from '../engine/dom.js';
 import { createRecorder } from './recorder.js';
 import { ICON } from '../art/icons.js';
+import { scene as sceneSpec } from '../content/scenes.js';
 
-function mapSVG(outcome) {
-  const stopY = outcome === 'nearMiss' ? 655 : 780;
-  const steps = [];
-  for (let y = 1030, i = 0; y >= stopY; y -= 62, i++) steps.push([960 + (i % 2 ? 22 : -22), y]);
-  const foot = ([x, y], i) => `<g class="fp" data-i="${i}" opacity="0"><ellipse cx="${x}" cy="${y}" rx="15" ry="24" fill="#1F8F86"/><ellipse cx="${x}" cy="${y - 30}" rx="11" ry="9" fill="#1F8F86"/></g>`;
-  return `<svg class="scene-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Overhead map of the corridor showing your path and the trolley path.">
-    <rect width="1920" height="1080" fill="#C9D3DA"/>
-    <rect x="740" y="0" width="440" height="1080" fill="#EEF2F4"/><rect x="1180" y="300" width="740" height="280" fill="#EEF2F4"/>
-    <g stroke="#7E8B97" stroke-width="16" fill="none" stroke-linecap="square"><path d="M740,0V1080"/><path d="M1180,0V300H1920"/><path d="M1920,580H1180V1080"/></g>
-    <g stroke="#1F8F86" stroke-opacity=".25" stroke-width="6"><path d="M760,0V1080M1160,0V300M1160,580V1080"/></g>
-    <g fill="#B9C5CD"><rect x="660" y="160" width="80" height="120"/><rect x="660" y="720" width="80" height="120"/><rect x="1180" y="820" width="80" height="120"/></g>
-    <path id="trPath" d="M1840,440H1090" stroke="#D97706" stroke-width="8" stroke-dasharray="26 20" fill="none" opacity="0"/>
-    <g id="fps">${steps.map(foot).join('')}</g>
-    <g id="you" transform="translate(960,${stopY - 74})" opacity="0"><circle r="46" fill="#1F8F86"/><circle r="46" fill="none" stroke="#fff" stroke-width="6"/><rect x="-34" y="-74" width="68" height="46" rx="8" fill="#C99A63" stroke="#fff" stroke-width="4"/></g>
-    <g id="trolley" transform="translate(1900,440)" opacity="0"><rect x="-120" y="-80" width="240" height="160" rx="14" fill="#56606F"/><rect x="-100" y="-62" width="96" height="124" rx="8" fill="#C99A63"/><rect x="6" y="-62" width="96" height="56" rx="8" fill="#D8AD78"/><rect x="6" y="6" width="96" height="56" rx="8" fill="#C99A63"/><path d="M120,-64H160V64H120" fill="none" stroke="#6B7686" stroke-width="12"/><circle cx="212" cy="0" r="42" fill="#3F78C9"/><circle cx="212" cy="0" r="42" fill="none" stroke="#fff" stroke-width="6"/></g>
-    <g id="gap" opacity="0"><path d="M960,${stopY - 128}V540" stroke="#243746" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/><circle cx="960" cy="${stopY - 128}" r="9" fill="#243746"/><circle cx="960" cy="540" r="9" fill="#243746"/></g>
-    <g id="waves" transform="translate(1160,440)" opacity="0" fill="none" stroke="#D97706" stroke-width="9" stroke-linecap="round"><path d="M-150,-60q-40,60 0,120"/><path d="M-200,-96q-64,96 0,192"/></g>
-    <g font-family="Outfit, system-ui, sans-serif" font-weight="700" font-size="40" fill="#243746"><g id="lblYou" opacity="0"><rect x="1036" y="${stopY - 106}" width="118" height="60" rx="30" fill="#fff"/><text x="1095" y="${stopY - 63}" text-anchor="middle">You</text></g><g id="lblTr" opacity="0"><rect x="1250" y="250" width="190" height="60" rx="30" fill="#fff"/><text x="1345" y="293" text-anchor="middle">Trolley</text></g></g>
+// The supplied overhead illustration already shows your footprints and the trolley in the
+// side corridor. The overlay walks a "You" marker along the footprints to where you
+// stopped in your own run (the saved branch): at the end of the trail, or one step
+// nearer for a near miss, then marks the trolley, its warning and the space between.
+function mapSVG(outcome, art) {
+  const you = outcome === 'nearMiss' ? [1176, 398] : [1122, 362];
+  const trolley = [1232, 452];
+  const lbl = (id, x, y, w, text) => `<g id="${id}" opacity="0"><rect x="${x}" y="${y}" width="${w}" height="70" rx="35" fill="#fff" stroke="#0E1A40" stroke-opacity=".14" stroke-width="2"/><text x="${x + w / 2}" y="${y + 49}" text-anchor="middle">${text}</text></g>`;
+  return `<svg class="scene-svg" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Overhead map of the corridor showing your path and the trolley path.">
+    <image href="${art}" x="0" y="0" width="1672" height="941"/>
+    <path id="youPath" d="M40,340 L1085,342 Q1118,346 ${you[0]},${you[1]}" fill="none" stroke="none"/>
+    <g id="waves" transform="translate(1186,402)" opacity="0" fill="none" stroke="#D97706" stroke-width="10" stroke-linecap="round"><path d="M-40,8q-16,-40 14,-68"/><path d="M-78,22q-30,-74 26,-126"/></g>
+    <g id="gap" opacity="0"><path d="M${you[0]},${you[1]} L${trolley[0]},${trolley[1]}" stroke="#0E1A40" stroke-width="6" stroke-dasharray="3 13" stroke-linecap="round"/></g>
+    <g id="you" transform="translate(40,340)" opacity="0"><circle r="40" fill="#0F7C8C" fill-opacity=".28"/><circle r="22" fill="#0F7C8C" stroke="#fff" stroke-width="6"/></g>
+    <g font-family="Outfit, system-ui, sans-serif" font-weight="700" font-size="44" fill="#0E1A40">${lbl('lblYou', you[0] - 190, you[1] - 150, 150, 'You')}${lbl('lblTr', 1330, 545, 220, 'Trolley')}</g>
   </svg>`;
 }
 
 export function replayRecord(ctx) {
   const { screen, store } = ctx;
   const outcome = store.state.trolleyOutcome || 'safe';
-  const sceneEl = h('div', { class: 'scene', html: mapSVG(outcome) });
+  const sceneEl = h('div', { class: 'scene', html: mapSVG(outcome, sceneSpec(screen.visual).frames.main) });
   const chip = h('div', { class: 'scene-chip', text: outcome === 'nearMiss' ? 'Replay: the trolley braked close to you' : 'Replay: you stopped at a safe distance' });
   sceneEl.append(chip);
   const transcriptHost = h('div', {});
@@ -39,22 +37,32 @@ export function replayRecord(ctx) {
   const q = s => svg.querySelector(s);
   const fade = (el, o, ms = 300) => { el.style.transition = ctx.reduced ? 'none' : `opacity ${ms}ms, transform ${ms}ms`; el.setAttribute('opacity', o); el.style.opacity = o; };
 
+  let playId = 0;
   async function animate() {
-    const fps = [...svg.querySelectorAll('.fp')];
-    for (const id of ['#you', '#trolley', '#gap', '#waves', '#lblYou', '#lblTr', '#trPath']) fade(q(id), 0, 0);
-    fps.forEach(f => fade(f, 0, 0));
-    const tr = q('#trolley'); tr.style.transition = 'none'; tr.style.transform = 'translate(1900px,440px)';
+    const my = ++playId;
+    for (const id of ['#waves', '#you', '#gap', '#lblYou', '#lblTr']) fade(q(id), 0, 0);
+    const path = q('#youPath'), len = path.getTotalLength(), you = q('#you');
+    const place = t => { const pt = path.getPointAtLength(len * t); you.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`); };
     await ctx.wait(350);
-    const half = Math.ceil(fps.length * 0.6);
-    for (let i = 0; i < half; i++) { fade(fps[i], 0.9, 160); await ctx.wait(ctx.reduced ? 0 : 200); }
-    fade(q('#trPath'), 1); fade(tr, 1, 200);
-    const endX = outcome === 'nearMiss' ? 1090 : 1130;
-    if (!ctx.reduced) tr.style.transition = 'transform 1.3s cubic-bezier(.2,.7,.3,1), opacity .2s';
-    tr.getBoundingClientRect(); tr.style.transform = `translate(${endX}px,440px)`;
-    fade(q('#waves'), 1);
-    for (let i = half; i < fps.length; i++) { fade(fps[i], 0.9, 160); await ctx.wait(ctx.reduced ? 0 : 170); }
-    fade(q('#you'), 1); await ctx.wait(ctx.reduced ? 0 : 700);
-    fade(q('#waves'), 0); fade(q('#gap'), 1); fade(q('#lblYou'), 1); fade(q('#lblTr'), 1);
+    if (my !== playId) return;
+    // 1. you walk along the corridor
+    place(ctx.reduced ? 1 : 0); fade(you, 1, 200);
+    if (!ctx.reduced) await new Promise(res => {
+      const t0 = performance.now();
+      const step = now => { if (!ctx.alive() || my !== playId) return; const t = Math.min(1, (now - t0) / 1700); place(t); if (t < 1) requestAnimationFrame(step); else res(); };
+      requestAnimationFrame(step);
+    });
+    if (my !== playId) return;
+    fade(q('#lblYou'), 1);
+    // 2. the trolley comes out of the side corridor and the warning is called
+    fade(q('#lblTr'), 1); fade(q('#waves'), 1);
+    await ctx.wait(ctx.reduced ? 0 : 900);
+    if (my !== playId) return;
+    // 3. the space between you and the trolley
+    fade(q('#gap'), 1);
+    await ctx.wait(ctx.reduced ? 0 : 500);
+    if (my !== playId) return;
+    fade(q('#waves'), 0);
   }
 
   const rec = createRecorder(ctx, {

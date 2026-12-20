@@ -90,24 +90,44 @@ const audio = Object.entries(LINES).map(([id, l]) => {
 });
 const ambience = Object.entries(AMBIENCE).map(([id, a]) => { const file = `assets/audio/ambience/${id}.mp3`; return { id, file, label: a.label, status: existsSync(join(ROOT, file)) ? 'preview' : 'missing' }; });
 
-const bgIds = { reception: 'bg_reception', corridorSide: 'bg_corridor_side', desk: 'bg_desk', pantry: 'bg_pantry', doorway: 'bg_doorway', storage: 'bg_storage', road: 'bg_road', market: 'bg_market', kitchen: 'bg_kitchen', home: 'bg_home', street: 'bg_street', stairs: 'bg_stairs', shop: 'bg_shop', fireExit: 'bg_fire_exit', shipRadio: 'art_ship_radio' };
-const art = [
-  ...Object.entries(bgIds).map(([k, id]) => ({ id, kind: 'background', source: `src/art/backgrounds.js#${k}`, status: 'preview' })),
-  { id: 'bg_corridor_corner', kind: 'background', source: 'src/components/walk.js (procedural first-person corridor)', status: 'preview' },
-  { id: 'bg_corridor_top', kind: 'background', source: 'src/components/replay.js (overhead map)', status: 'preview' },
-  ...['pic', 'trolley', 'pantry', 'learner', 'friend', 'workerA', 'workerB', 'shopper', 'cook', 'walker', 'seated', 'narrator'].map(c => ({ id: `char_${c}`, kind: 'character', source: `src/art/figure.js#CHARS.${c}`, status: 'preview' })),
-  ...['trolley', 'box', 'puddle', 'cable', 'pan', 'glass', 'drain', 'scooter', 'car', 'cart', 'beam', 'step', 'fallBox', 'speaker', 'chair', 'workdesk', 'bag', 'haze', 'cup', 'shelf', 'fpBox', 'fpHand', 'exitDoor'].map(p => ({ id: `prop_${p}`, kind: 'prop', source: `src/art/props.js#${p}`, status: 'preview' })),
-  ...Object.keys(SCENES).filter(k => /^(a_|v_)/.test(k)).map(k => ({ id: k, kind: 'action-card', source: `src/content/scenes.js#${k}`, status: 'preview' })),
-  ...WORDS.map(w => ({ id: `picto_${w.pictogram}`, kind: 'pictogram', source: `src/art/icons.js#PICTO.${w.pictogram}`, status: 'preview' }))
+// ---- art: supplied illustrations (assets/art, see tools/import-art.mjs) + what is still placeholder ----
+// status: supplied   = artwork handed over by the client, converted to WebP (not yet signed off as final)
+//         derived    = made from supplied artwork by this build (a crop, or a layer cut out of a frame)
+//         preview    = placeholder drawn in code, to be replaced
+//         missing    = needed by the design, not supplied; listed so it can be commissioned
+const artIndexPath = join(ROOT, 'assets/art/index.json');
+const artIndex = existsSync(artIndexPath) ? JSON.parse(readFileSync(artIndexPath, 'utf8')) : { scenes: {}, cards: {}, walk: {} };
+const byFile = Object.fromEntries([...Object.values(artIndex.scenes), ...Object.values(artIndex.cards)].map(e => [e.file, e.source]));
+const usedBy = id => SCREENS.filter(sc => sc.visual === id || sc.safeAnim === id || (sc.choices || []).some(c => c.art === id)).map(sc => sc.id);
+const usedFiles = new Set();
+const art = [];
+for (const [id, spec] of Object.entries(SCENES)) {
+  if (spec.frames) {
+    const files = Object.values(spec.frames); files.forEach(f => usedFiles.add(f));
+    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : spec.view ? 'derived' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(spec.view ? { note: 'crop of the supplied frame' } : {}), usedBy: usedBy(id) });
+  } else art.push({ id, kind: 'card', status: 'preview', source: `src/content/scenes.js#${id} (drawn in code)`, usedBy: usedBy(id) });
+}
+for (const [id, e] of Object.entries(artIndex.cards)) if (!usedFiles.has(e.file)) art.push({ id, kind: 'icon', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source] });
+for (const [id, e] of Object.entries(artIndex.walk || {})) art.push({ id: `walk_${id}`, kind: 'layer', status: existsSync(join(ROOT, e.file)) ? 'derived' : 'missing', files: [e.file], sources: [e.derivedFrom], note: 'cut out of the supplied 2.1.2 frame for the walking activity', usedBy: ['2.1.2'] });
+for (const w of WORDS) art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: 'preview', source: `src/art/icons.js#PICTO.${w.pictogram} (interface icon drawn in code)`, usedBy: [w.screenId] });
+// Needed by the design but not in the supplied set.
+const artMissing = [
+  ...Object.entries(SCENES).filter(([k, v]) => k.startsWith('a_') && !v.frames).map(([k]) => ({ id: k, kind: 'card', need: 'Stage 2.3 action card (square, same style as the market and fire cards)', usedBy: usedBy(k) })),
+  ...WORDS.flatMap(w => w.back.map(bk => ({ id: bk, kind: 'card', need: `Vocabulary picture for “${w.say}” (a crop of a supplied scene is used meanwhile)`, usedBy: [w.screenId, '2.2.9'] }))),
+  { id: 'sp_kitchen_outcome', kind: 'scene', need: '2.5.2 safe outcome frame (hand pulled back from the hot pan)', usedBy: ['2.5.2'] },
+  { id: 'sp_drain_outcome', kind: 'scene', need: '2.5.3 safe outcome frame (walker stops before the open drain)', usedBy: ['2.5.3'] },
+  { id: 'sp_pantry_outcome', kind: 'scene', need: '2.5.4 safe outcome frame (colleague walks round the wet patch)', usedBy: ['2.5.4'] },
+  { id: 'u_cable_start', kind: 'scene', need: '2.4.9 start frame without the cable (the supplied frame is opened on a tight crop meanwhile)', usedBy: ['2.4.9'] },
+  { id: 'videos', kind: 'video', need: 'The supplied Videos folder was empty', usedBy: [] }
 ];
 const references = ['image(1).webp', 'Workplace Safety Moments: Six-Panel Storyboard.png', 'Workplace Safety: Six-Panel Warning Storyboard.png'].map(name => ({ name, expectedAt: `references/${name}`, status: existsSync(join(ROOT, 'references', name)) ? 'present' : 'missing' }));
 
 const manifest = {
-  generatedBy: 'tools/build-assets.mjs', note: 'status: final | preview | missing. Preview audio is synthetic; preview art is vector placeholder art drawn in code.',
-  counts: { audio: audio.length, audioMissing: audio.filter(a => a.status === 'missing').length, ambience: ambience.length, art: art.length, actionCards23: Object.keys(SCENES).filter(k => k.startsWith('a_')).length },
+  generatedBy: 'tools/build-assets.mjs', note: 'Audio status: final | preview | missing (preview audio is synthetic). Art status: supplied | derived | preview | missing (supplied = client artwork, not yet signed off as final; preview = placeholder drawn in code).',
+  counts: { audio: audio.length, audioMissing: audio.filter(a => a.status === 'missing').length, ambience: ambience.length, art: art.length, artSupplied: art.filter(a => a.status === 'supplied').length, artDerived: art.filter(a => a.status === 'derived').length, artPreview: art.filter(a => a.status === 'preview').length, artMissing: artMissing.length, actionCards23: Object.keys(SCENES).filter(k => k.startsWith('a_')).length },
   reading: { id: READING.id, approved: READING.approved, words: READING.text.join(' ').split(/\s+/).length },
   references, fonts: [{ id: 'font_outfit', file: 'assets/fonts/outfit-latin-wght-normal.woff2', licence: 'SIL Open Font License 1.1', status: 'final' }],
-  audio, ambience, art
+  audio, ambience, art, artMissing
 };
 writeFileSync(join(ROOT, 'assets/manifest.json'), JSON.stringify(manifest, null, 1));
-console.log(`manifest: ${audio.length} voice lines (${manifest.counts.audioMissing} missing), ${ambience.length} ambience, ${art.length} art assets, ${manifest.counts.actionCards23} Stage 2.3 action cards, references missing: ${references.filter(r => r.status === 'missing').length}/3`);
+console.log(`manifest: ${audio.length} voice lines (${manifest.counts.audioMissing} missing), ${ambience.length} ambience, ${art.length} art entries (${manifest.counts.artSupplied} supplied, ${manifest.counts.artDerived} derived, ${manifest.counts.artPreview} placeholder; ${artMissing.length} still needed), ${manifest.counts.actionCards23} Stage 2.3 action cards, references missing: ${references.filter(r => r.status === 'missing').length}/3`);

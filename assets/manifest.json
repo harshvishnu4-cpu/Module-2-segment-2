@@ -1,11 +1,15 @@
 {
  "generatedBy": "tools/build-assets.mjs",
- "note": "status: final | preview | missing. Preview audio is synthetic; preview art is vector placeholder art drawn in code.",
+ "note": "Audio status: final | preview | missing (preview audio is synthetic). Art status: supplied | derived | preview | missing (supplied = client artwork, not yet signed off as final; preview = placeholder drawn in code).",
  "counts": {
   "audio": 115,
   "audioMissing": 0,
   "ambience": 8,
-  "art": 97,
+  "art": 94,
+  "artSupplied": 53,
+  "artDerived": 11,
+  "artPreview": 30,
+  "artMissing": 36,
   "actionCards23": 32
  },
  "reading": {
@@ -1588,586 +1592,1473 @@
  ],
  "art": [
   {
-   "id": "bg_reception",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#reception",
-   "status": "preview"
+   "id": "reception_box",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s211_reception.webp",
+    "assets/art/scenes/s211_firstperson.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.1_01_Reception_PIC_points_to_box.png",
+    "Scenes/2.1.1_02_First_person_holding_box.png"
+   ],
+   "usedBy": [
+    "2.1.1"
+   ]
   },
   {
-   "id": "bg_corridor_side",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#corridorSide",
-   "status": "preview"
+   "id": "corridor_corner",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s212_corridor.webp",
+    "assets/art/scenes/s212_warning.webp",
+    "assets/art/scenes/s212_safe.webp",
+    "assets/art/scenes/s212_near.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.2_01_Corridor_background_right_corner.png",
+    "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png",
+    "Scenes/2.1.2_03_Safe_ending_thumbs_up.png",
+    "Scenes/2.1.2_04_Near_miss_ending.png"
+   ],
+   "usedBy": [
+    "2.1.2"
+   ]
   },
   {
-   "id": "bg_desk",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#desk",
-   "status": "preview"
+   "id": "corridor_top",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s213_map.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.3_Top_down_replay_map.png"
+   ],
+   "usedBy": [
+    "2.1.3"
+   ]
   },
   {
-   "id": "bg_pantry",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#pantry",
-   "status": "preview"
+   "id": "corridor_colleague",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s214_colleague.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.4_Colleague_asks_are_you_all_right.png"
+   ],
+   "usedBy": [
+    "2.1.4"
+   ]
   },
   {
-   "id": "bg_doorway",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#doorway",
-   "status": "preview"
+   "id": "desk_arrive",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s211_firstperson.webp",
+    "assets/art/scenes/s215_desk.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.1_02_First_person_holding_box.png",
+    "Scenes/2.1.5_Desk_with_narrator.png"
+   ],
+   "usedBy": [
+    "2.1.5"
+   ]
   },
   {
-   "id": "bg_storage",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#storage",
-   "status": "preview"
+   "id": "desk_muted",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s215_desk.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.5_Desk_with_narrator.png"
+   ],
+   "usedBy": [
+    "2.2.1",
+    "2.2.8",
+    "2.2.9"
+   ]
   },
   {
-   "id": "bg_road",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#road",
-   "status": "preview"
-  },
-  {
-   "id": "bg_market",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#market",
-   "status": "preview"
-  },
-  {
-   "id": "bg_kitchen",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#kitchen",
-   "status": "preview"
-  },
-  {
-   "id": "bg_home",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#home",
-   "status": "preview"
-  },
-  {
-   "id": "bg_street",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#street",
-   "status": "preview"
-  },
-  {
-   "id": "bg_stairs",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#stairs",
-   "status": "preview"
-  },
-  {
-   "id": "bg_shop",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#shop",
-   "status": "preview"
-  },
-  {
-   "id": "bg_fire_exit",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#fireExit",
-   "status": "preview"
-  },
-  {
-   "id": "art_ship_radio",
-   "kind": "background",
-   "source": "src/art/backgrounds.js#shipRadio",
-   "status": "preview"
-  },
-  {
-   "id": "bg_corridor_corner",
-   "kind": "background",
-   "source": "src/components/walk.js (procedural first-person corridor)",
-   "status": "preview"
-  },
-  {
-   "id": "bg_corridor_top",
-   "kind": "background",
-   "source": "src/components/replay.js (overhead map)",
-   "status": "preview"
-  },
-  {
-   "id": "char_pic",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.pic",
-   "status": "preview"
-  },
-  {
-   "id": "char_trolley",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.trolley",
-   "status": "preview"
-  },
-  {
-   "id": "char_pantry",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.pantry",
-   "status": "preview"
-  },
-  {
-   "id": "char_learner",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.learner",
-   "status": "preview"
-  },
-  {
-   "id": "char_friend",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.friend",
-   "status": "preview"
-  },
-  {
-   "id": "char_workerA",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.workerA",
-   "status": "preview"
-  },
-  {
-   "id": "char_workerB",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.workerB",
-   "status": "preview"
-  },
-  {
-   "id": "char_shopper",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.shopper",
-   "status": "preview"
-  },
-  {
-   "id": "char_cook",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.cook",
-   "status": "preview"
-  },
-  {
-   "id": "char_walker",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.walker",
-   "status": "preview"
-  },
-  {
-   "id": "char_seated",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.seated",
-   "status": "preview"
-  },
-  {
-   "id": "char_narrator",
-   "kind": "character",
-   "source": "src/art/figure.js#CHARS.narrator",
-   "status": "preview"
-  },
-  {
-   "id": "prop_trolley",
-   "kind": "prop",
-   "source": "src/art/props.js#trolley",
-   "status": "preview"
-  },
-  {
-   "id": "prop_box",
-   "kind": "prop",
-   "source": "src/art/props.js#box",
-   "status": "preview"
-  },
-  {
-   "id": "prop_puddle",
-   "kind": "prop",
-   "source": "src/art/props.js#puddle",
-   "status": "preview"
-  },
-  {
-   "id": "prop_cable",
-   "kind": "prop",
-   "source": "src/art/props.js#cable",
-   "status": "preview"
-  },
-  {
-   "id": "prop_pan",
-   "kind": "prop",
-   "source": "src/art/props.js#pan",
-   "status": "preview"
-  },
-  {
-   "id": "prop_glass",
-   "kind": "prop",
-   "source": "src/art/props.js#glass",
-   "status": "preview"
-  },
-  {
-   "id": "prop_drain",
-   "kind": "prop",
-   "source": "src/art/props.js#drain",
-   "status": "preview"
-  },
-  {
-   "id": "prop_scooter",
-   "kind": "prop",
-   "source": "src/art/props.js#scooter",
-   "status": "preview"
-  },
-  {
-   "id": "prop_car",
-   "kind": "prop",
-   "source": "src/art/props.js#car",
-   "status": "preview"
-  },
-  {
-   "id": "prop_cart",
-   "kind": "prop",
-   "source": "src/art/props.js#cart",
-   "status": "preview"
-  },
-  {
-   "id": "prop_beam",
-   "kind": "prop",
-   "source": "src/art/props.js#beam",
-   "status": "preview"
-  },
-  {
-   "id": "prop_step",
-   "kind": "prop",
-   "source": "src/art/props.js#step",
-   "status": "preview"
-  },
-  {
-   "id": "prop_fallBox",
-   "kind": "prop",
-   "source": "src/art/props.js#fallBox",
-   "status": "preview"
-  },
-  {
-   "id": "prop_speaker",
-   "kind": "prop",
-   "source": "src/art/props.js#speaker",
-   "status": "preview"
-  },
-  {
-   "id": "prop_chair",
-   "kind": "prop",
-   "source": "src/art/props.js#chair",
-   "status": "preview"
-  },
-  {
-   "id": "prop_workdesk",
-   "kind": "prop",
-   "source": "src/art/props.js#workdesk",
-   "status": "preview"
-  },
-  {
-   "id": "prop_bag",
-   "kind": "prop",
-   "source": "src/art/props.js#bag",
-   "status": "preview"
-  },
-  {
-   "id": "prop_haze",
-   "kind": "prop",
-   "source": "src/art/props.js#haze",
-   "status": "preview"
-  },
-  {
-   "id": "prop_cup",
-   "kind": "prop",
-   "source": "src/art/props.js#cup",
-   "status": "preview"
-  },
-  {
-   "id": "prop_shelf",
-   "kind": "prop",
-   "source": "src/art/props.js#shelf",
-   "status": "preview"
-  },
-  {
-   "id": "prop_fpBox",
-   "kind": "prop",
-   "source": "src/art/props.js#fpBox",
-   "status": "preview"
-  },
-  {
-   "id": "prop_fpHand",
-   "kind": "prop",
-   "source": "src/art/props.js#fpHand",
-   "status": "preview"
-  },
-  {
-   "id": "prop_exitDoor",
-   "kind": "prop",
-   "source": "src/art/props.js#exitDoor",
-   "status": "preview"
+   "id": "reception_wrap",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s265_wrap.webp"
+   ],
+   "sources": [
+    "Scenes/2.6.5_Wrap_PIC_thanks_at_desk.png"
+   ],
+   "usedBy": [
+    "2.6.5"
+   ]
   },
   {
    "id": "v_stop",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_stop",
-   "status": "preview"
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s243_pantry_urgent.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.3_Pantry_feedback_urgent_stop.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.2.2",
+    "2.2.9"
+   ]
   },
   {
    "id": "v_watchout",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_watchout",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_aside.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/A_correct_Stepping_aside.png"
+   ],
+   "usedBy": [
+    "2.2.3",
+    "2.2.9"
+   ]
   },
   {
    "id": "v_careful",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_careful",
-   "status": "preview"
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s242_pantry_calm.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.2_Pantry_feedback_calm_walk_carefully.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.2.4",
+    "2.2.9"
+   ]
   },
   {
    "id": "v_fire",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_fire",
-   "status": "preview"
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s247_corridor_fire.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.7_Corridor_fire_feedback_exit.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.2.5",
+    "2.2.9"
+   ]
   },
   {
    "id": "v_help",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_help",
-   "status": "preview"
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s237_street.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.7_Warning6_Street.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.2.6",
+    "2.2.9"
+   ]
   },
   {
    "id": "v_mind_step",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_mind_step",
-   "status": "preview"
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s244_door_step.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.4_Doorway_step_feedback.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.2.7"
+   ]
   },
   {
    "id": "v_mind_head",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#v_mind_head",
-   "status": "preview"
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s245_door_beam.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.5_Doorway_low_beam_feedback.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.2.9"
+   ]
   },
   {
-   "id": "a_road_stand",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_road_stand",
-   "status": "preview"
+   "id": "sit_road",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s232_road.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.2_Warning1_Road.png"
+   ],
+   "usedBy": [
+    "2.3.2"
+   ]
   },
   {
-   "id": "a_road_cross",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_road_cross",
-   "status": "preview"
+   "id": "sit_market",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s233_market.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.3_Warning2_Market.png"
+   ],
+   "usedBy": [
+    "2.3.3"
+   ]
   },
   {
-   "id": "a_road_run",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_road_run",
-   "status": "preview"
+   "id": "sit_kitchen",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s234_kitchen.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.4_Warning3_Kitchen.png"
+   ],
+   "usedBy": [
+    "2.3.4"
+   ]
   },
   {
-   "id": "a_road_phone",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_road_phone",
-   "status": "preview"
+   "id": "sit_work",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s235_workplace.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.5_Warning4_Workplace_Fire.png"
+   ],
+   "usedBy": [
+    "2.3.5"
+   ]
+  },
+  {
+   "id": "sit_home",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s236_home.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.6_Warning5_Home.png"
+   ],
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "sit_street",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s237_street.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.7_Warning6_Street.png"
+   ],
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "sit_stairs",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s238_stairs.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.8_Warning7_Stairs.png"
+   ],
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "sit_storage",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s239_storage.webp"
+   ],
+   "sources": [
+    "Scenes/2.3.9_Warning8_Storage.png"
+   ],
+   "usedBy": [
+    "2.3.9"
+   ]
   },
   {
    "id": "a_market_aside",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_market_aside",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_aside.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/A_correct_Stepping_aside.png"
+   ],
+   "usedBy": [
+    "2.3.3"
+   ]
   },
   {
    "id": "a_market_forward",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_market_forward",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_forward.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/B_wrong_Continuing_forward.png"
+   ],
+   "usedBy": [
+    "2.3.3"
+   ]
   },
   {
    "id": "a_market_towards",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_market_towards",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_towards.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/C_wrong_Walking_towards_cart.png"
+   ],
+   "usedBy": [
+    "2.3.3"
+   ]
   },
   {
    "id": "a_market_path",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_market_path",
-   "status": "preview"
-  },
-  {
-   "id": "a_kitchen_away",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_kitchen_away",
-   "status": "preview"
-  },
-  {
-   "id": "a_kitchen_touch",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_kitchen_touch",
-   "status": "preview"
-  },
-  {
-   "id": "a_kitchen_lift",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_kitchen_lift",
-   "status": "preview"
-  },
-  {
-   "id": "a_kitchen_lean",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_kitchen_lean",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_path.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/D_wrong_Standing_in_path.png"
+   ],
+   "usedBy": [
+    "2.3.3"
+   ]
   },
   {
    "id": "a_fire_exit",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_fire_exit",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_exit.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/A_correct_Leaving_by_safe_exit.png"
+   ],
+   "usedBy": [
+    "2.3.5"
+   ]
   },
   {
    "id": "a_fire_work",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_fire_work",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_work.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/B_wrong_Continuing_work.png"
+   ],
+   "usedBy": [
+    "2.3.5"
+   ]
   },
   {
    "id": "a_fire_bag",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_fire_bag",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_bag.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/C_wrong_Collecting_bag.png"
+   ],
+   "usedBy": [
+    "2.3.5"
+   ]
   },
   {
    "id": "a_fire_towards",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_fire_towards",
-   "status": "preview"
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_towards.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/D_wrong_Moving_towards_fire.png"
+   ],
+   "usedBy": [
+    "2.3.5"
+   ]
+  },
+  {
+   "id": "a_road_stand",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_road_stand (drawn in code)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_road_cross",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_road_cross (drawn in code)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_road_run",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_road_run (drawn in code)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_road_phone",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_road_phone (drawn in code)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_kitchen_away",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_kitchen_away (drawn in code)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_kitchen_touch",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_kitchen_touch (drawn in code)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_kitchen_lift",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_kitchen_lift (drawn in code)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_kitchen_lean",
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_kitchen_lean (drawn in code)",
+   "usedBy": [
+    "2.3.4"
+   ]
   },
   {
    "id": "a_home_bend",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_home_bend",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_home_bend (drawn in code)",
+   "usedBy": [
+    "2.3.6"
+   ]
   },
   {
    "id": "a_home_upright",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_home_upright",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_home_upright (drawn in code)",
+   "usedBy": [
+    "2.3.6"
+   ]
   },
   {
    "id": "a_home_jump",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_home_jump",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_home_jump (drawn in code)",
+   "usedBy": [
+    "2.3.6"
+   ]
   },
   {
    "id": "a_home_phone",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_home_phone",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_home_phone (drawn in code)",
+   "usedBy": [
+    "2.3.6"
+   ]
   },
   {
    "id": "a_help_offer",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_help_offer",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_help_offer (drawn in code)",
+   "usedBy": [
+    "2.3.7"
+   ]
   },
   {
    "id": "a_help_away",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_help_away",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_help_away (drawn in code)",
+   "usedBy": [
+    "2.3.7"
+   ]
   },
   {
    "id": "a_help_photo",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_help_photo",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_help_photo (drawn in code)",
+   "usedBy": [
+    "2.3.7"
+   ]
   },
   {
    "id": "a_help_phone",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_help_phone",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_help_phone (drawn in code)",
+   "usedBy": [
+    "2.3.7"
+   ]
   },
   {
    "id": "a_stairs_look",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_stairs_look",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_stairs_look (drawn in code)",
+   "usedBy": [
+    "2.3.8"
+   ]
   },
   {
    "id": "a_stairs_run",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_stairs_run",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_stairs_run (drawn in code)",
+   "usedBy": [
+    "2.3.8"
+   ]
   },
   {
    "id": "a_stairs_phone",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_stairs_phone",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_stairs_phone (drawn in code)",
+   "usedBy": [
+    "2.3.8"
+   ]
   },
   {
    "id": "a_stairs_blind",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_stairs_blind",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_stairs_blind (drawn in code)",
+   "usedBy": [
+    "2.3.8"
+   ]
   },
   {
    "id": "a_store_away",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_store_away",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_store_away (drawn in code)",
+   "usedBy": [
+    "2.3.9"
+   ]
   },
   {
    "id": "a_store_below",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_store_below",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_store_below (drawn in code)",
+   "usedBy": [
+    "2.3.9"
+   ]
   },
   {
    "id": "a_store_catch",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_store_catch",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_store_catch (drawn in code)",
+   "usedBy": [
+    "2.3.9"
+   ]
   },
   {
    "id": "a_store_towards",
-   "kind": "action-card",
-   "source": "src/content/scenes.js#a_store_towards",
-   "status": "preview"
+   "kind": "card",
+   "status": "preview",
+   "source": "src/content/scenes.js#a_store_towards (drawn in code)",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "urgency_intro",
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s215_desk.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.5_Desk_with_narrator.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.4.1"
+   ]
+  },
+  {
+   "id": "u_pantry",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s24_pantry_start.webp",
+    "assets/art/scenes/s242_pantry_calm.webp",
+    "assets/art/scenes/s243_pantry_urgent.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.2-2.4.3_Pantry_start.png",
+    "Scenes/2.4.2_Pantry_feedback_calm_walk_carefully.png",
+    "Scenes/2.4.3_Pantry_feedback_urgent_stop.png"
+   ],
+   "usedBy": [
+    "2.4.2",
+    "2.4.3"
+   ]
+  },
+  {
+   "id": "u_doorway",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s24_door_start.webp",
+    "assets/art/scenes/s244_door_step.webp",
+    "assets/art/scenes/s245_door_beam.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.4_Doorway_step_start.png",
+    "Scenes/2.4.4_Doorway_step_feedback.png",
+    "Scenes/2.4.5_Doorway_low_beam_feedback.png"
+   ],
+   "usedBy": [
+    "2.4.4",
+    "2.4.5"
+   ]
+  },
+  {
+   "id": "u_corridor",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s246_corridor_drill.webp",
+    "assets/art/scenes/s247_corridor_fire.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.6_Corridor_fire_drill_announcement.png",
+    "Scenes/2.4.7_Corridor_fire_feedback_exit.png"
+   ],
+   "usedBy": [
+    "2.4.6",
+    "2.4.7"
+   ]
+  },
+  {
+   "id": "u_cable",
+   "kind": "scene",
+   "status": "derived",
+   "files": [
+    "assets/art/scenes/s249_cable.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.9_Corridor_cable_step_around.png"
+   ],
+   "note": "crop of the supplied frame",
+   "usedBy": [
+    "2.4.9"
+   ]
+  },
+  {
+   "id": "u_shelf",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s2410_shelf_start.webp",
+    "assets/art/scenes/s2410_shelf_fb.webp"
+   ],
+   "sources": [
+    "Scenes/2.4.10_Storage_shelf_start.png",
+    "Scenes/2.4.10_Storage_shelf_feedback.png"
+   ],
+   "usedBy": [
+    "2.4.10"
+   ]
+  },
+  {
+   "id": "sp_shop",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s251_shop.webp",
+    "assets/art/scenes/s251_shop_out.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.1_Shop_broken_glass.png",
+    "Scenes/2.5.1_Shop_outcome_stopped.png"
+   ],
+   "usedBy": [
+    "2.5.1"
+   ]
+  },
+  {
+   "id": "sp_kitchen",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s252_kitchen.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.2_Kitchen_hot_pan.png"
+   ],
+   "usedBy": [
+    "2.5.2"
+   ]
+  },
+  {
+   "id": "sp_drain",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s253_drain.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.3_Footpath_open_drain.png"
+   ],
+   "usedBy": [
+    "2.5.3"
+   ]
+  },
+  {
+   "id": "sp_pantry",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s254_pantry.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.4_Pantry_slightly_wet.png"
+   ],
+   "usedBy": [
+    "2.5.4"
+   ]
+  },
+  {
+   "id": "sp_shelf",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s255_store.webp",
+    "assets/art/scenes/s255_store_out.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.5_Store_room_sliding_box.png",
+    "Scenes/2.5.5_Store_room_outcome.png"
+   ],
+   "usedBy": [
+    "2.5.5"
+   ]
+  },
+  {
+   "id": "sp_relay",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s256_relay.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.6_Corridor_pass_warning_on.png"
+   ],
+   "usedBy": [
+    "2.5.6"
+   ]
+  },
+  {
+   "id": "sp_scooter",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s257_scooter.webp",
+    "assets/art/scenes/s258_friend.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.7_Street_scooter_warn_friend.png",
+    "Scenes/2.5.8_Street_friend_asks_why.png"
+   ],
+   "usedBy": [
+    "2.5.7"
+   ]
+  },
+  {
+   "id": "sp_after",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s258_friend.webp"
+   ],
+   "sources": [
+    "Scenes/2.5.8_Street_friend_asks_why.png"
+   ],
+   "usedBy": [
+    "2.5.8"
+   ]
+  },
+  {
+   "id": "tone_small",
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/tone_calm.webp"
+   ],
+   "sources": [
+    "Cards/2.5.9_Tone_Cards/Calm_warning.png"
+   ],
+   "usedBy": []
+  },
+  {
+   "id": "tone_danger",
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/tone_urgent.webp"
+   ],
+   "sources": [
+    "Cards/2.5.9_Tone_Cards/Urgent_warning.png"
+   ],
+   "usedBy": []
+  },
+  {
+   "id": "art_ship_radio",
+   "kind": "scene",
+   "status": "supplied",
+   "files": [
+    "assets/art/scenes/s261_boat.webp"
+   ],
+   "sources": [
+    "Scenes/2.6.1_Boat_Mayday_reading.png"
+   ],
+   "usedBy": [
+    "2.6.1",
+    "2.6.2",
+    "2.6.3"
+   ]
+  },
+  {
+   "id": "cmp_trolley",
+   "kind": "card",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c264_trolley.webp"
+   ],
+   "sources": [
+    "Cards/2.6.4_Trolley_corner_small.png"
+   ],
+   "usedBy": [
+    "2.6.4"
+   ]
+  },
+  {
+   "id": "c2210_mywords",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c2210_mywords.webp"
+   ],
+   "sources": [
+    "Cards/2.2.10_My_Words_icon.png"
+   ]
+  },
+  {
+   "id": "clue_tone",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/clue_tone.webp"
+   ],
+   "sources": [
+    "Cards/2.4.8_Clue_Cards/1_Tone_loudspeaker.png"
+   ]
+  },
+  {
+   "id": "clue_repeat",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/clue_repeat.webp"
+   ],
+   "sources": [
+    "Cards/2.4.8_Clue_Cards/2_Repetition_arrows.png"
+   ]
+  },
+  {
+   "id": "clue_now",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/clue_now.webp"
+   ],
+   "sources": [
+    "Cards/2.4.8_Clue_Cards/3_Strong_words_NOW.png"
+   ]
+  },
+  {
+   "id": "lvl_a",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/lvl_a.webp"
+   ],
+   "sources": [
+    "Cards/2.4_Response_Buttons/A_Carry_on_carefully.png"
+   ]
+  },
+  {
+   "id": "lvl_b",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/lvl_b.webp"
+   ],
+   "sources": [
+    "Cards/2.4_Response_Buttons/B_Slow_down_or_step_aside.png"
+   ]
+  },
+  {
+   "id": "lvl_c",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/lvl_c.webp"
+   ],
+   "sources": [
+    "Cards/2.4_Response_Buttons/C_Act_immediately.png"
+   ]
+  },
+  {
+   "id": "why_clock",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/why_clock.webp"
+   ],
+   "sources": [
+    "Cards/2.6.3_Reason_Icons/1_Clock_little_time.png"
+   ]
+  },
+  {
+   "id": "why_ear",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/why_ear.webp"
+   ],
+   "sources": [
+    "Cards/2.6.3_Reason_Icons/2_Ear_easy_to_hear.png"
+   ]
+  },
+  {
+   "id": "why_globe",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/why_globe.webp"
+   ],
+   "sources": [
+    "Cards/2.6.3_Reason_Icons/3_Globe_international.png"
+   ]
+  },
+  {
+   "id": "sum_listen",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/sum_listen.webp"
+   ],
+   "sources": [
+    "Cards/2.6.5_Summary_Icons/1_Listen_ear.png"
+   ]
+  },
+  {
+   "id": "sum_understand",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/sum_understand.webp"
+   ],
+   "sources": [
+    "Cards/2.6.5_Summary_Icons/2_Understand_warning.png"
+   ]
+  },
+  {
+   "id": "sum_act",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/sum_act.webp"
+   ],
+   "sources": [
+    "Cards/2.6.5_Summary_Icons/3_Act_step_aside.png"
+   ]
+  },
+  {
+   "id": "walk_plate",
+   "kind": "layer",
+   "status": "derived",
+   "files": [
+    "assets/art/walk/plate.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.2_01_Corridor_background_right_corner.png"
+   ],
+   "note": "cut out of the supplied 2.1.2 frame for the walking activity",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "walk_hands",
+   "kind": "layer",
+   "status": "derived",
+   "files": [
+    "assets/art/walk/hands.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.2_01_Corridor_background_right_corner.png"
+   ],
+   "note": "cut out of the supplied 2.1.2 frame for the walking activity",
+   "usedBy": [
+    "2.1.2"
+   ]
+  },
+  {
+   "id": "walk_trolley",
+   "kind": "layer",
+   "status": "derived",
+   "files": [
+    "assets/art/walk/trolley.webp"
+   ],
+   "sources": [
+    "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png"
+   ],
+   "note": "cut out of the supplied 2.1.2 frame for the walking activity",
+   "usedBy": [
+    "2.1.2"
+   ]
   },
   {
    "id": "picto_palm",
    "kind": "pictogram",
-   "source": "src/art/icons.js#PICTO.palm",
-   "status": "preview"
+   "status": "preview",
+   "source": "src/art/icons.js#PICTO.palm (interface icon drawn in code)",
+   "usedBy": [
+    "2.2.2"
+   ]
   },
   {
    "id": "picto_eye",
    "kind": "pictogram",
-   "source": "src/art/icons.js#PICTO.eye",
-   "status": "preview"
+   "status": "preview",
+   "source": "src/art/icons.js#PICTO.eye (interface icon drawn in code)",
+   "usedBy": [
+    "2.2.3"
+   ]
   },
   {
    "id": "picto_triangle",
    "kind": "pictogram",
-   "source": "src/art/icons.js#PICTO.triangle",
-   "status": "preview"
+   "status": "preview",
+   "source": "src/art/icons.js#PICTO.triangle (interface icon drawn in code)",
+   "usedBy": [
+    "2.2.4"
+   ]
   },
   {
    "id": "picto_flame",
    "kind": "pictogram",
-   "source": "src/art/icons.js#PICTO.flame",
-   "status": "preview"
+   "status": "preview",
+   "source": "src/art/icons.js#PICTO.flame (interface icon drawn in code)",
+   "usedBy": [
+    "2.2.5"
+   ]
   },
   {
    "id": "picto_hand",
    "kind": "pictogram",
-   "source": "src/art/icons.js#PICTO.hand",
-   "status": "preview"
+   "status": "preview",
+   "source": "src/art/icons.js#PICTO.hand (interface icon drawn in code)",
+   "usedBy": [
+    "2.2.6"
+   ]
   },
   {
    "id": "picto_step",
    "kind": "pictogram",
-   "source": "src/art/icons.js#PICTO.step",
-   "status": "preview"
+   "status": "preview",
+   "source": "src/art/icons.js#PICTO.step (interface icon drawn in code)",
+   "usedBy": [
+    "2.2.7"
+   ]
+  }
+ ],
+ "artMissing": [
+  {
+   "id": "a_road_stand",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_road_cross",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_road_run",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_road_phone",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.2"
+   ]
+  },
+  {
+   "id": "a_kitchen_away",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_kitchen_touch",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_kitchen_lift",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_kitchen_lean",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.4"
+   ]
+  },
+  {
+   "id": "a_home_bend",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "a_home_upright",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "a_home_jump",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "a_home_phone",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.6"
+   ]
+  },
+  {
+   "id": "a_help_offer",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "a_help_away",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "a_help_photo",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "a_help_phone",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.7"
+   ]
+  },
+  {
+   "id": "a_stairs_look",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "a_stairs_run",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "a_stairs_phone",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "a_stairs_blind",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.8"
+   ]
+  },
+  {
+   "id": "a_store_away",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "a_store_below",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "a_store_catch",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "a_store_towards",
+   "kind": "card",
+   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
+   "usedBy": [
+    "2.3.9"
+   ]
+  },
+  {
+   "id": "v_stop",
+   "kind": "card",
+   "need": "Vocabulary picture for “Stop” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.2",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "v_watchout",
+   "kind": "card",
+   "need": "Vocabulary picture for “Watch out / Look out” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.3",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "v_careful",
+   "kind": "card",
+   "need": "Vocabulary picture for “Careful” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.4",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "v_fire",
+   "kind": "card",
+   "need": "Vocabulary picture for “Fire” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.5",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "v_help",
+   "kind": "card",
+   "need": "Vocabulary picture for “Help” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.6",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "v_mind_step",
+   "kind": "card",
+   "need": "Vocabulary picture for “Mind” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.7",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "v_mind_head",
+   "kind": "card",
+   "need": "Vocabulary picture for “Mind” (a crop of a supplied scene is used meanwhile)",
+   "usedBy": [
+    "2.2.7",
+    "2.2.9"
+   ]
+  },
+  {
+   "id": "sp_kitchen_outcome",
+   "kind": "scene",
+   "need": "2.5.2 safe outcome frame (hand pulled back from the hot pan)",
+   "usedBy": [
+    "2.5.2"
+   ]
+  },
+  {
+   "id": "sp_drain_outcome",
+   "kind": "scene",
+   "need": "2.5.3 safe outcome frame (walker stops before the open drain)",
+   "usedBy": [
+    "2.5.3"
+   ]
+  },
+  {
+   "id": "sp_pantry_outcome",
+   "kind": "scene",
+   "need": "2.5.4 safe outcome frame (colleague walks round the wet patch)",
+   "usedBy": [
+    "2.5.4"
+   ]
+  },
+  {
+   "id": "u_cable_start",
+   "kind": "scene",
+   "need": "2.4.9 start frame without the cable (the supplied frame is opened on a tight crop meanwhile)",
+   "usedBy": [
+    "2.4.9"
+   ]
+  },
+  {
+   "id": "videos",
+   "kind": "video",
+   "need": "The supplied Videos folder was empty",
+   "usedBy": []
   }
  ]
 }

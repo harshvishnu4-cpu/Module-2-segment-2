@@ -159,7 +159,8 @@ const HANDLERS = {
   urgency: async (t, info, log) => {
     await t.wait(() => [...document.querySelectorAll('.opt[data-choice]')].some(b => !b.disabled), 40000);
     const leak = await preAnswerLeak(t);
-    const hazard = await t.page.evaluate(() => { const g = document.querySelector('.scene [data-layer="hazard"]'); return g ? g.getAttribute('opacity') + '|' + g.getAttribute('transform') : ''; });
+    // what the picture shows before the first answer: which supplied frame is visible, and the camera view
+    const hazard = await t.page.evaluate(() => { const svg = document.querySelector('.scene svg.scene-svg'); if (!svg) return ''; const on = [...svg.querySelectorAll('image[data-frame]')].filter(i => +i.getAttribute('opacity') > 0); return on.map(i => i.dataset.frame + '@' + i.getAttribute('href')).join(',') + '|' + svg.getAttribute('viewBox'); });
     log.urgencyLeaks += leak.transcript || leak.caption ? 1 : 0;
     log.urgencyStart[info.id] = hazard + '|' + await t.page.evaluate(() => [...document.querySelectorAll('.opt[data-choice]')].map(b => b.dataset.choice).join(''));
     await t.page.click(`.opt[data-choice="${info.correctId}"]`);
@@ -231,7 +232,7 @@ async function linear() {
     check(G, 'Stage 2.3: no transcript, caption or replay before the first answer (8 rounds)', log.listenLeaks === 0 && log.listenOrders.length === 8);
     check(G, 'Stage 2.3: answer positions are shuffled, not always correct-first', log.listenOrders.some((o, i) => o.split(',')[0] !== ['stand_still', 'step_aside', 'hand_away', 'leave_exit', 'bend_under', 'offer_help', 'look_step', 'move_away'][i]), log.listenOrders.map(o => o.split(',')[0]).join(' '));
     check(G, 'Stage 2.4: no transcript or caption before the first answer (8 questions)', log.urgencyLeaks === 0 && Object.keys(log.urgencyStart).length === 8);
-    check(G, 'Stage 2.4: each pair starts identically with the hazard hidden', log.urgencyStart['2.4.2'] === log.urgencyStart['2.4.3'] && log.urgencyStart['2.4.4'] === log.urgencyStart['2.4.5'] && log.urgencyStart['2.4.6'] === log.urgencyStart['2.4.7'] && log.urgencyStart['2.4.2'].startsWith('0|'));
+    { const sameStart = log.urgencyStart['2.4.2'] === log.urgencyStart['2.4.3'] && log.urgencyStart['2.4.4'] === log.urgencyStart['2.4.5'] && log.urgencyStart['2.4.6'] === log.urgencyStart['2.4.7'] && ['2.4.2', '2.4.4', '2.4.6', '2.4.10'].every(id => /^start@[^,|]+\|/.test(log.urgencyStart[id] || '')); check(G, 'Stage 2.4: each pair opens on the same neutral start picture (no outcome frame before the answer)', sameStart, sameStart ? '' : JSON.stringify(log.urgencyStart)); }
     check(G, 'My Notes holds the three clues', s.notes.urgencyClues && s.notes.urgencyClues.clueIds.length === 3);
     check(G, 'tone screens keep the microphone locked until a tone is chosen', log.toneGate === true);
     check(G, 'recorded and practise-aloud modes are logged honestly', s.responses['2.5.2'].mode === 'recorded' && s.responses['2.5.3'].mode === 'aloud' && s.responses['2.1.4'].mode === 'recorded');
