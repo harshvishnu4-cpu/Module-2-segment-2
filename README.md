@@ -96,7 +96,7 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 | Where | What is shown |
 |---|---|
 | 2.1.1, 2.1.4, 2.1.5, 2.6.5 | Supplied scenes, cross-faded between the supplied key frames |
-| 2.1.2 walking game | A 3D corridor drawn with three.js in the colours of the supplied corridor picture, with the supplied hands, colleague and ending pictures: see below |
+| 2.1.2 walking game | A 3D corridor drawn with three.js in the colours of the supplied corridor picture, with the supplied hands-and-box picture and the colleague cut out of the supplied frames: see below |
 | 2.1.3 replay | Supplied overhead map with a moving marker and labels drawn over it |
 | 2.2 vocabulary cards | "Watch out" uses a supplied card. The other six backs (Stop, Careful, Fire, Help, Mind the step, Mind your head) are **crops of supplied Stage 2.3 / 2.4 scenes**, because no vocabulary pictures were supplied |
 | 2.3 situations | Eight supplied scenes. Action cards: supplied for the market (2.3.3) and fire (2.3.5) only |
@@ -108,10 +108,13 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 
 - The corridor is real geometry modelled on the supplied picture: window bays with the grounds outside, steel frames, pendant lamps, bollards, and a side passage on the right with the striped corner guard. Holding the button moves the camera down it at walking speed with a small step bob, so walls, lamps and bollards pass by with true perspective.
 - The side passage is placed for each attempt so that the trolley appears the specified 3.4 m ahead, whatever the random trigger time.
-- The trolley is a 3D object (deck, wheels that turn, three boxes) that rolls out of the passage and brakes. The colleague pushing it and the learner's hands holding the box are cut-outs from the supplied pictures. The ending cross-fades to the supplied "safe" or "near miss" picture.
+- The trolley is a 3D object (deck, wheels that turn, three boxes) that rolls out of the passage and brakes. The colleague pushing it is a cut-out from the supplied frames.
+- The learner's hands holding the box are the separately supplied transparent picture (`assets/art/supplied/hands_box.png`), fixed in front of the camera inside the scene.
+- **Both endings stay in the 3D scene.** After a safe stop the trolley rolls to its stopping place, the colleague changes to his "thumbs up" pose (cut from the supplied safe-ending frame), the learner lowers the box and the camera turns towards him. After a near miss the trolley brakes hard just ahead and rocks, its load shifts forward, and the camera flinches back; the colleague keeps his raised-hand pose. The trolley never reaches the learner in either ending.
 - **The corridor is my 3D reconstruction, not supplied artwork.** It follows the picture's layout and colours but an illustrator has not seen it.
 - Timing, distances and outcomes are unchanged: they live in `walk.js`, and the 3D view only draws them.
-- **Fallback.** With reduced motion on, on a browser without WebGL, or with `?walk=2d`, the activity runs on flat layers cut from the supplied corridor pictures instead (clean corridor, hands, trolley). The cut-outs are automatic and slightly rough in places.
+- **Fallback.** With reduced motion on, on a browser without WebGL, or with `?walk=2d`, the activity runs on flat layers cut from the supplied corridor pictures instead (clean corridor, trolley) with the same supplied hands picture, and ends on the supplied "safe" or "near miss" frame. The cut-outs are automatic and slightly rough in places.
+- The two colleague cut-outs are also automatic. They hold up at game size but are not clean enough for close-up use: the trouser hems and the handle below his hand are patched.
 
 **Still placeholder (drawn in code, different style from the supplied set):**
 
@@ -124,7 +127,7 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 - Vocabulary pictures for Stop, Careful, Fire, Help, Mind the step and Mind your head, if crops are not acceptable.
 - Outcome frames for 2.5.2 (hot pan), 2.5.3 (open drain) and 2.5.4 (wet floor). Those screens currently finish with a camera move on the single supplied picture.
 - A start frame for 2.4.9 without the cable in view. The screen currently opens on a crop of the supplied picture that leaves the cable out, and widens after the answer.
-- Layered files for the corridor (background, hands with box, trolley, colleague), and the colleague's "thumbs up" and "braking" poses as cut-outs, so the endings can stay in 3D instead of cutting to a flat picture.
+- Clean transparent cut-outs of the colleague, whole figure, in three poses (pushing with a raised hand, thumbs up, and a relieved pose for after a near miss), to replace the automatic cut-outs. The supplied near-miss frame shows him head-on behind the trolley, which does not fit a trolley coming from the side, so the near-miss ending reuses the raised-hand pose.
 
 **Reference images.** The three reference images named in the build spec are still not in `references/`, so the supplied set has not been compared with them:
 
@@ -165,7 +168,7 @@ To change the words of a line, edit its `text` in `LINES`. Screens read the text
 
 ### Artwork
 
-To update the supplied pictures, download the Drive `Assets/` folder and run:
+To update the supplied pictures, download the Drive `Assets/` folder and run the importer. The hands-and-box picture is not in the Drive folder; to change it, replace `assets/art/supplied/hands_box.png` (transparent PNG) first.
 
 ```bash
 node tools/import-art.mjs "/path/to/Assets"   # needs ffmpeg and cwebp on the PATH

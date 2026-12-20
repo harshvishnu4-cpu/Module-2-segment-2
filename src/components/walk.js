@@ -4,8 +4,8 @@
 //
 // View: a 3D corridor drawn with three.js (walk3d.js). The learner's camera really walks
 // down it and a 3D trolley rolls out of the side passage; the hands holding the box and the
-// colleague are cut-outs from the supplied illustrations, and the two endings are the
-// supplied ending frames.
+// colleague are supplied illustrations placed in the scene, and both endings play out in the
+// same scene (thumbs up after a safe stop, a hard brake after a near miss).
 //
 // Fallback: with reduced motion on, without WebGL, or with ?walk=2d, the same activity runs
 // on the flat illustrated layers built by tools/import-art.mjs (clean corridor, hands, trolley).
@@ -22,7 +22,8 @@ const SLIDE = 500;        // px the trolley travels from behind the wall to its 
 const ZOOM0 = 1.03, ZOOM_PER_M = 0.026, ZOOM_MAX = 0.25;
 
 function stageMarkup(frames) {
-  const { hands, trolley, plate, wallEdge } = WALK_ART;
+  const { hands, handsBox, trolley, plate, wallEdge } = WALK_ART;
+  const hb = handsBox ? [AW / 2 - 536, AH - 404, 1072, Math.round(1072 / handsBox.aspect)] : null;   // the supplied hands picture, bottom centre
   const img = (id, href, [x, y, w, hh], extra = '') => `<image id="${id}" href="${href}" x="${x}" y="${y}" width="${w}" height="${hh}" ${extra}/>`;
   const full = [0, 0, AW, AH];
   return `<svg class="scene-svg" viewBox="0 0 ${AW} ${AH}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="First-person view of a workplace corridor with a corner on the right. You are carrying a box.">
@@ -33,7 +34,7 @@ function stageMarkup(frames) {
       ${img('wkSafe', frames.safe, full, 'opacity="0"')}
       ${img('wkNear', frames.nearMiss, full, 'opacity="0"')}
     </g>
-    ${img('wkHands', hands.file, hands.box)}
+    ${hb ? img('wkHands', handsBox.file, hb) : img('wkHands', hands.file, hands.box)}
   </svg>`;
 }
 
@@ -97,8 +98,7 @@ export function walk(ctx) {
   function draw() {
     if (view3d) {
       // 3D: the camera walks; the hands and box ride in front of it with a small step bob
-      view3d.update(sim);
-      handsEl.setAttribute('transform', `translate(${(Math.sin(sim.bob * 3.7) * -3).toFixed(2)},${(Math.sin(sim.bob * 7.4 + 0.9) * -5 + 55).toFixed(2)})`);   // held a little lower, to keep the way ahead in view
+      view3d.update(sim);            // the camera walks; the hands and box ride in front of it inside the scene
       return;
     }
     const z = ctx.reduced ? 1 : ZOOM0 + Math.min(ZOOM_MAX, sim.dist * ZOOM_PER_M);
@@ -156,14 +156,19 @@ export function walk(ctx) {
     if (outcome === 'safe') {
       // the trolley finishes rolling out and stops well short of you
       sim.settle = { from: sim.slide ?? 1, ms: 900 }; sim.settleT = 0;
+    } else if (view3d) {
+      // near miss, in the scene: the trolley brakes hard just ahead and rocks; the learner flinches back
+      sim.settle = { from: sim.slide ?? 1, ms: 320 }; sim.settleT = 0;
+      view3d.end('nearMiss');
     } else {
-      // near miss: the supplied ending frame — the trolley has braked just in front of you
+      // near miss on the flat view: the supplied ending frame — the trolley has braked just in front of you
       fade(endEl.nearMiss, 1, 200); fade(handsEl, 0, 200);
     }
     await sim.warnPromise;
     await ctx.wait(350);
     if (my !== sim) return;
-    if (outcome === 'safe') { fade(endEl.safe, 1, 400); fade(handsEl, 0, 400); await ctx.wait(ctx.reduced ? 0 : 420); if (my !== sim) return; fade(trolleyEl, 0, 0); }
+    if (outcome === 'safe' && view3d) view3d.end('safe');     // in the scene: thumbs up, and you look across at him
+    else if (outcome === 'safe') { fade(endEl.safe, 1, 400); fade(handsEl, 0, 400); await ctx.wait(ctx.reduced ? 0 : 420); if (my !== sim) return; fade(trolleyEl, 0, 0); }
     await ctx.say(outcome === 'safe' ? screen.audio.safe : screen.audio.nearMiss);
     if (my !== sim) return;
     sim.state = 'RESOLVED';
@@ -233,6 +238,7 @@ export function walk(ctx) {
     if (gone || !sim) { v.dispose(); return; }
     view3d = v;
     q('wkPlate').setAttribute('opacity', 0); trolleyEl.style.display = 'none';
+    if (view3d.hasHands) handsEl.style.display = 'none';       // the hands are drawn inside the 3D scene
     world.removeAttribute('transform');
     svgHost.classList.add('is-3d'); ctx.el.dataset.walkRenderer = '3d';
     view3d.setLayout(sim.dOpen); draw();

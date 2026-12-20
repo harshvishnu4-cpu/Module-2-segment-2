@@ -291,6 +291,10 @@ async function walk() {
     const near = await ds();
     check(G, 'holding through the warning gives a near miss that stops short (no contact)', near.walkOutcome === 'nearMiss' && +near.walkGap > 2.2, `gap ${near.walkGap} m`);
     check(G, 'near miss is saved as the branch', (await t.st()).trolleyOutcome === 'nearMiss');
+    await sleep(900);
+    const endNear = await t.page.evaluate(() => { const v = window.__walk.view3d, o = id => +getComputedStyle(document.querySelector('#' + id)).opacity; return v ? { ...v.state(), flat: o('wkSafe') + o('wkNear'), canvas: !!document.querySelector('canvas.walk3d'), hands: v.hasHands && getComputedStyle(document.querySelector('#wkHands')).display === 'none' } : null; });
+    check(G, '3D view: the near-miss ending stays in the scene (no flat ending picture; trolley still ahead, not touching)', !!endNear && endNear.ending === 'nearMiss' && endNear.flat === 0 && endNear.canvas && endNear.trolleyVisible && endNear.cameraZ - endNear.trolleyZ > 2.2, endNear ? `${(endNear.cameraZ - endNear.trolleyZ).toFixed(2)} m apart` : 'no 3D view');
+    check(G, '3D view: the supplied hands-and-box picture is drawn inside the scene', !!endNear && endNear.hands);
     await t.nextVisible(); await t.shot('walk_nearmiss');
     // Try again → safe; first outcome is kept
     await t.clickText('Try again'); await sleep(300);
@@ -322,6 +326,9 @@ async function walk() {
     await t.wait(() => document.querySelector('#stBody').dataset.walkState === 'RESOLVED', 20000);
     const again = await ds(); const s = await t.st();
     check(G, 'replay can end safely; the first saved branch is not overwritten', again.walkOutcome === 'safe' && s.trolleyOutcome === 'nearMiss' && s.responses['2.1.2'].lastReplayOutcome === 'safe', JSON.stringify({ replays: s.responses['2.1.2'].replays }));
+    await sleep(1100);
+    const endSafe = await t.page.evaluate(() => { const v = window.__walk.view3d, o = id => +getComputedStyle(document.querySelector('#' + id)).opacity; return v ? { ...v.state(), flat: o('wkSafe') + o('wkNear') } : null; });
+    check(G, '3D view: the safe ending stays in the scene and the colleague changes to the thumbs-up pose', !!endSafe && endSafe.ending === 'safe' && endSafe.flat === 0 && endSafe.pose === 1 && endSafe.cameraYaw < 0 && !endSafe.animating);
     await t.shot('walk_safe');
     // reload while walking → clean READY state, no stuck movement
     await t.clickText('Try again'); await sleep(200); await t.page.click('.hold-btn'); await sleep(700);

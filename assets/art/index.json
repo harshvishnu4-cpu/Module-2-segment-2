@@ -275,6 +275,14 @@
     "colleague": {
       "derivedFrom": "Scenes/2.1.2_02_Trolley_warning_Watch_out_Stop.png",
       "file": "assets/art/walk/colleague.webp"
+    },
+    "colleagueSafe": {
+      "derivedFrom": "Scenes/2.1.2_03_Safe_ending_thumbs_up.png",
+      "file": "assets/art/walk/colleague_safe.webp"
+    },
+    "handsBox": {
+      "source": "assets/art/supplied/hands_box.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/walk/hands_box.webp"
     }
   }
 }

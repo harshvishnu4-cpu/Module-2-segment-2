@@ -3,10 +3,14 @@
 // A real corridor is built from geometry in the colours of the supplied illustration: window
 // bays on the left with the grounds outside, steel frames, pendant lamps, bollards, and a side
 // passage on the right. The learner's camera walks through it. The trolley is a 3D object that
-// rolls out of the side passage; the colleague pushing it is the illustrated cut-out.
+// rolls out of the side passage; the colleague pushing it is the illustrated cut-out, and the
+// learner's hands holding the box ride in front of the camera.
+//
+// The endings stay in this scene: after a safe stop the colleague changes to his "thumbs up"
+// pose and the camera turns towards him; after a near miss the trolley brakes hard and rocks.
 //
 // This module only draws. All timing, distances and outcomes stay in walk.js, which calls
-// setLayout() once per attempt and update() whenever the simulation changes.
+// setLayout() once per attempt, update() whenever the simulation changes and end() once.
 
 let threeModule = null;
 const loadThree = () => (threeModule ||= import('../../vendor/three/three.module.js'));
@@ -227,11 +231,13 @@ export async function createWalk3D(host, art) {
     box(right, 0.26, 0.05, 0.26, X - 0.02, 0.025, z2 + 0.02, lam(PAL.bollardDark));
     trolley.position.z = -(dOpen + OPENING / 2);
     trolley.visible = false;
+    resetEnd(); cur = { dist: 0, bob: 0, slide: null }; apply();
   }
 
   // ---------- trolley (3D) with the illustrated colleague ----------
   const trolley = new T.Group(); trolley.visible = false; scene.add(trolley);
-  const wheels = [];
+  const wheels = [], stack = [];
+  let person = null, personSafe = null;
   {
     const DECK_Y = 0.11;
     box(trolley, 0.96, 0.05, 0.6, 0, DECK_Y + 0.025, 0, lam(PAL.deck), 0x6b7078);
@@ -244,19 +250,44 @@ export async function createWalk3D(host, art) {
     const card = lam(PAL.card), tape = lam(PAL.tape);
     let y = DECK_Y + 0.05;
     for (const [w, h, d, rot, dx] of [[0.8, 0.3, 0.52, 0.03, -0.04], [0.62, 0.26, 0.46, -0.07, -0.06], [0.44, 0.18, 0.36, 0.1, -0.1]]) {
-      const b = box(trolley, w, h, d, dx, y + h / 2, 0, card, PAL.cardDark); b.rotation.y = rot;
+      const b = box(trolley, w, h, d, dx, y + h / 2, 0, card, PAL.cardDark); b.rotation.y = rot; b.userData.x0 = dx; stack.push(b);
       const t1 = new T.Mesh(boxGeo(0.1, 0.006, d + 0.004), tape); t1.position.y = h / 2 + 0.002; b.add(t1);
       const t2 = new T.Mesh(boxGeo(0.1, h * 0.42, 0.006), tape); t2.position.set(0, h * 0.29, d / 2 + 0.002); b.add(t2);
       y += h;
     }
     const sh = new T.Mesh(keep(new T.PlaneGeometry(2.3, 1.0)), keep(new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }))); sh.rotation.x = -Math.PI / 2; sh.position.set(0.35, 0.004, 0); trolley.add(sh);
-    // the colleague: illustrated cut-out standing at the handle end of the deck
-    const c = art.colleague, ppm = c.pxPerMetre, [cw, ch] = c.size;
-    const tex = keep(new T.TextureLoader().load(c.file, () => requestRender())); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const person = new T.Mesh(keep(new T.PlaneGeometry(cw / ppm, ch / ppm)), keep(new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, side: T.DoubleSide })));
+    // the colleague: illustrated cut-outs standing at the handle end of the deck (two poses)
     const gripX = 0.5;                                                     // where the handle meets the deck
-    person.position.set(gripX + (cw / 2 - c.grip[0]) / ppm, (c.feetY - ch / 2) / ppm, 0.02);
-    trolley.add(person);
+    const cutout = (c, z) => {
+      const ppm = c.pxPerMetre, [cw, ch] = c.size;
+      const tex = keep(new T.TextureLoader().load(c.file, () => requestRender())); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      const m = new T.Mesh(keep(new T.PlaneGeometry(cw / ppm, ch / ppm)), keep(new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, side: T.DoubleSide })));
+      m.position.set(gripX + (cw / 2 - c.grip[0]) / ppm, (c.feetY - ch / 2) / ppm, z);
+      trolley.add(m); return m;
+    };
+    person = cutout(art.colleague, 0.02);
+    if (art.colleagueSafe) { personSafe = cutout(art.colleagueSafe, 0.024); personSafe.visible = false; }
+  }
+
+  // ---------- the learner's hands holding the box: fixed in front of the camera ----------
+  scene.add(camera);
+  let hands = null;
+  const HANDS_D = 0.6, HANDS_WIDTH = 0.56;                                  // distance from the eye; share of the picture width
+  if (art.handsBox) {
+    const tex = keep(new T.TextureLoader().load(art.handsBox.file, () => requestRender())); tex.colorSpace = T.SRGBColorSpace;
+    hands = new T.Mesh(keep(new T.PlaneGeometry(1, 1 / art.handsBox.aspect)), keep(new T.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false })));
+    hands.renderOrder = 10; camera.add(hands);
+  }
+  const handsHome = { x: 0, y: 0, s: 1, drop: 0 };
+  function placeHands(w, h) {
+    if (!hands) return;
+    const t = Math.tan(camera.fov * Math.PI / 360), visH = 2 * t * HANDS_D / SHIFT * 1, visW = visH * w / h;   // visible size at that distance
+    const bottom = -t * HANDS_D;                                           // the lens shift keeps the bottom of the full frame
+    handsHome.s = visW * HANDS_WIDTH;
+    const hh = handsHome.s / art.handsBox.aspect;
+    handsHome.y = bottom - hh * 0.2 + hh / 2;                             // the wrists run off the bottom of the picture
+    handsHome.drop = visH * 0.13;                                          // how far the box is lowered at the end, to look over it
+    hands.scale.set(handsHome.s, handsHome.s, 1);
   }
 
   // ---------- drawing ----------
@@ -267,34 +298,75 @@ export async function createWalk3D(host, art) {
     renderer.setSize(w, h, false);
     camera.aspect = w / (h * SHIFT);
     camera.setViewOffset(w, h * SHIFT, 0, h * (SHIFT - 1), w, h);
-    camera.updateProjectionMatrix(); needsRender = true;
+    camera.updateProjectionMatrix(); placeHands(w, h); apply();
   }
   const ro = new ResizeObserver(resize); ro.observe(host);
-  const loop = () => { if (disposed) return; raf = requestAnimationFrame(loop); if (needsRender) { needsRender = false; renderer.render(scene, camera); } };
 
-  // sim: { dist, bob, slide } — slide is null until the warning, then 0 → 1 as the trolley rolls out
-  function update(sim, { still = false } = {}) {
-    const bob = still ? 0 : Math.sin(sim.bob * 7.4) * 0.022, sway = still ? 0 : Math.sin(sim.bob * 3.7) * 0.016;
-    camera.position.set(sway, EYE + bob, -sim.dist);
-    camera.rotation.set(0, 0, still ? 0 : -sway * 0.25);
-    if (sim.slide == null) trolley.visible = false;
+  // what walk.js last told us, plus the ending animation's own values
+  let cur = { dist: 0, bob: 0, slide: null };
+  const fx = { yaw: 0, recoil: 0, shake: 0, jolt: 0, shift: 0, pose: 0, lower: 0 };
+  let tweens = [], ending = null;
+  const tween = (ms, fn) => { tweens.push({ t0: performance.now(), ms, fn }); needsRender = true; };
+  const easeOut = k => 1 - Math.pow(1 - k, 3), easeInOut = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+  function apply() {
+    const bob = Math.sin(cur.bob * 7.4) * 0.022, sway = Math.sin(cur.bob * 3.7) * 0.016;
+    camera.position.set(sway + fx.shake, EYE + bob, -cur.dist + fx.recoil);
+    camera.rotation.set(0, fx.yaw, -sway * 0.25);
+    if (hands) {
+      hands.position.set(handsHome.x - sway * 0.25, handsHome.y + Math.sin(cur.bob * 7.4 + 0.9) * 0.006 - fx.lower * handsHome.drop, -HANDS_D);
+      hands.rotation.z = sway * 0.5;
+    }
+    if (cur.slide == null) trolley.visible = false;
     else {
       trolley.visible = true;
-      const x = TROLLEY_HIDDEN_X + (TROLLEY_STOP_X - TROLLEY_HIDDEN_X) * sim.slide;
+      const x = TROLLEY_HIDDEN_X + (TROLLEY_STOP_X - TROLLEY_HIDDEN_X) * cur.slide;
       trolley.position.x = x;
+      trolley.rotation.z = fx.jolt;
       for (const w of wheels) w.rotation.z = -(TROLLEY_HIDDEN_X - x) / 0.055;
+      // a hard stop shifts the load forward a little
+      stack.forEach((b, i) => { b.position.x = b.userData.x0 - fx.shift * [0, 0.035, 0.085][i]; b.rotation.z = i === 2 ? fx.shift * 0.07 : 0; });
+      if (personSafe) { person.material.opacity = 1 - fx.pose; person.visible = fx.pose < 1; personSafe.material.opacity = fx.pose; personSafe.visible = fx.pose > 0; }
     }
     needsRender = true;
   }
+  const loop = () => {
+    if (disposed) return; raf = requestAnimationFrame(loop);
+    if (tweens.length) {
+      const now = performance.now();
+      tweens = tweens.filter(t => { const k = Math.min(1, (now - t.t0) / t.ms); t.fn(k); return k < 1; });
+      apply();
+    }
+    if (needsRender) { needsRender = false; renderer.render(scene, camera); }
+  };
+
+  // sim: { dist, bob, slide } — slide is null until the warning, then 0 → 1 as the trolley rolls out
+  function update(sim) { cur = { dist: sim.dist, bob: sim.bob, slide: sim.slide }; apply(); }
+
+  // The ending, played in the scene. 'safe': thumbs up, and the learner looks across at the colleague.
+  // 'nearMiss': the trolley brakes hard just ahead; the learner flinches back. Nothing touches.
+  function end(outcome) {
+    ending = outcome;
+    const ahead = Math.max(1.5, camera.position.z - trolley.position.z);
+    const look = -Math.atan2(TROLLEY_STOP_X + 0.45, ahead);
+    if (outcome === 'safe') {
+      tween(900, k => { fx.yaw = look * 0.38 * easeInOut(k); fx.lower = easeInOut(k); });
+      if (personSafe) tween(380, k => { fx.pose = k; });
+    } else {
+      tween(520, k => { fx.jolt = Math.sin(k * Math.PI * 3) * (1 - k) * 0.045; fx.shift = easeOut(Math.min(1, k * 2.2)); fx.recoil = 0.14 * easeOut(Math.min(1, k * 1.6)); fx.shake = Math.sin(k * 38) * (1 - k) * 0.012; });
+      tween(700, k => { fx.yaw = look * 0.3 * easeInOut(k); fx.lower = easeOut(k); });
+    }
+  }
+  function resetEnd() { tweens = []; ending = null; fx.yaw = fx.recoil = fx.shake = fx.jolt = fx.shift = fx.pose = fx.lower = 0; }
 
   host.prepend(canvas);
   resize();
   raf = requestAnimationFrame(loop);
 
   return {
-    canvas, setLayout, update, requestRender,
+    canvas, setLayout, update, end, requestRender, hasHands: !!hands,
     // for automated checks: where the camera and trolley are, and a synchronous draw
-    state: () => ({ cameraZ: camera.position.z, trolleyVisible: trolley.visible, trolleyX: trolley.position.x, trolleyZ: trolley.position.z }),
+    state: () => ({ cameraZ: camera.position.z, cameraYaw: camera.rotation.y, trolleyVisible: trolley.visible, trolleyX: trolley.position.x, trolleyZ: trolley.position.z, ending, pose: fx.pose, animating: tweens.length > 0 }),
     renderNow() { renderer.render(scene, camera); needsRender = false; },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();

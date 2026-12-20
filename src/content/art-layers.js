@@ -41,6 +41,23 @@ export const WALK_ART = {
     ],
     "pxPerMetre": 225
   },
+  "colleagueSafe": {
+    "file": "assets/art/walk/colleague_safe.webp",
+    "size": [
+      242,
+      503
+    ],
+    "feetY": 502,
+    "grip": [
+      93,
+      438
+    ],
+    "pxPerMetre": 296
+  },
+  "handsBox": {
+    "file": "assets/art/walk/hands_box.webp",
+    "aspect": 2.6331
+  },
   "plate": "assets/art/walk/plate.webp"
 };
 export const CARD_BG = {
