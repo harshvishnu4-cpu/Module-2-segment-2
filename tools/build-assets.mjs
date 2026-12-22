@@ -109,7 +109,11 @@ for (const [id, spec] of Object.entries(SCENES)) {
 }
 for (const [id, e] of Object.entries(artIndex.cards)) if (!usedFiles.has(e.file)) art.push({ id, kind: 'icon', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source] });
 for (const [id, e] of Object.entries(artIndex.walk || {})) art.push({ id: `walk_${id}`, kind: 'layer', status: !existsSync(join(ROOT, e.file)) ? 'missing' : e.source ? 'supplied' : 'derived', files: [e.file], sources: [e.source || e.derivedFrom], note: e.source ? 'supplied on its own for the walking activity' : 'cut out of the supplied 2.1.2 frame for the walking activity', usedBy: ['2.1.2'] });
-for (const w of WORDS) art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: 'preview', source: `src/art/icons.js#PICTO.${w.pictogram} (interface icon drawn in code)`, usedBy: [w.screenId] });
+for (const w of WORDS) {
+  const e = (artIndex.words || {})[w.pictogram];
+  if (e) art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source], note: 'supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code', usedBy: ['2.2.1', w.screenId, '2.2.8', '2.2.10'] });
+  else art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: 'preview', source: `src/art/icons.js#PICTO.${w.pictogram} (interface icon drawn in code)`, usedBy: ['2.2.1', w.screenId, '2.2.8', '2.2.10'] });
+}
 // Needed by the design but not in the supplied set.
 const artMissing = [
   ...Object.entries(SCENES).filter(([k, v]) => k.startsWith('a_') && !v.frames).map(([k]) => ({ id: k, kind: 'card', need: 'Stage 2.3 action card (square, same style as the market and fire cards)', usedBy: usedBy(k) })),

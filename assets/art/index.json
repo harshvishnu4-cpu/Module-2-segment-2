@@ -284,5 +284,31 @@
       "source": "assets/art/supplied/hands_box.png (supplied separately, not in the Drive folder)",
       "file": "assets/art/walk/hands_box.webp"
     }
+  },
+  "words": {
+    "palm": {
+      "source": "assets/art/supplied/words/stop.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/words/palm.webp"
+    },
+    "eye": {
+      "source": "assets/art/supplied/words/look-out.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/words/eye.webp"
+    },
+    "triangle": {
+      "source": "assets/art/supplied/words/careful.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/words/triangle.webp"
+    },
+    "flame": {
+      "source": "assets/art/supplied/words/fire.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/words/flame.webp"
+    },
+    "hand": {
+      "source": "assets/art/supplied/words/help.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/words/hand.webp"
+    },
+    "step": {
+      "source": "assets/art/supplied/words/mind-your-step.png (supplied separately, not in the Drive folder)",
+      "file": "assets/art/words/step.webp"
+    }
   }
 }

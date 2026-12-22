@@ -1,4 +1,5 @@
 // UI icons and pictograms (inline SVG, no external requests).
+import { WORD_ART } from '../content/art-layers.js';
 const S = (body, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" ${extra}>${body}</svg>`;
 
 export const ICON = {
@@ -42,13 +43,54 @@ export const ICON = {
 
 // Stage / pictogram art (colour, used large). No text that could act as an answer cue.
 const P = (body, vb = '0 0 120 120') => `<svg viewBox="${vb}" aria-hidden="true" focusable="false">${body}</svg>`;
+// Vocabulary pictograms. The supplied transparent pictures (WORD_ART, built by tools/import-art.mjs)
+// are used when present; the outlined drawings below are the fallback for a missing picture.
+const INK = '#2B3140';
+// Several shapes drawn as one outlined silhouette: ink underlay, then the fill on top.
+const union = (shapes, fill, ink = INK, w = 7) =>
+  `<g fill="${ink}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${shapes}</g><g fill="${fill}">${shapes}</g>`;
+// A thick rounded line with an ink outline (arms, handles).
+const limb = (d, w, fill, o = 2.2) =>
+  [`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + o * 2}" stroke-linecap="round" stroke-linejoin="round"/>`,
+   `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`];
+const disc = (tint, ring) => `<circle cx="60" cy="60" r="56" fill="${tint}"/><circle cx="60" cy="60" r="50.5" fill="none" stroke="${ring}" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>`;
+
+const HAND = '<rect x="43.5" y="37" width="10" height="36" rx="5"/><rect x="55" y="31" width="10" height="42" rx="5"/><rect x="66.5" y="35" width="10" height="38" rx="5"/><rect x="78" y="45" width="9" height="30" rx="4.5"/><path d="M43.5 62h43.5v12c0 12-9 19-22 19s-21.5-8-21.5-19z"/><rect x="31" y="57" width="10.5" height="27" rx="5.25" transform="rotate(-32 36 71)"/>';
+const OCT = 'M77.6 17.5L102.5 42.4V77.6L77.6 102.5H42.4L17.5 77.6V42.4L42.4 17.5z';
+const OCT_IN = 'M75.1 23.5L96.5 44.9V75.1L75.1 96.5H44.9L23.5 75.1V44.9L44.9 23.5z';
+
+const arm = limb('M72 82L91 43', 12, '#2F6BE0');
+const TORSO = 'M28 101V90c0-14 11-22 26-22s24 8 24 22v11z';
+
+const stripes = [32, 46, 60, 74].map(x => `<path d="M${x} 29l6-13h7l-6 13z"/>`).join('');
+
+const DRAWN = {
+  // STOP: stop-sign shape with a raised palm (no lettering).
+  palm: P(`${disc('#FDE3E1', '#F2B8B3')}<path d="${OCT}" fill="#D8433B"/><path d="M42.4 102.5L17.5 77.6V62H102.5V77.6L77.6 102.5z" fill="#BC352F"/><path d="${OCT_IN}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="${OCT}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>${union(HAND, '#fff', '#7E1F1B', 3.5)}<path d="M50 81c5 4 14 5 22 1" fill="none" stroke="#E9B9B5" stroke-width="2.5" stroke-linecap="round"/>`),
+
+  // WATCH OUT / LOOK OUT: a wide-open eye.
+  eye: P(`${disc('#FDF0D5', '#EFD49B')}<path d="M13 63C27 41 44 32 60 32s33 9 47 31C93 85 76 93 60 93S27 85 13 63z" fill="#fff" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="60" cy="62" r="18.5" fill="#E8921E" stroke="${INK}" stroke-width="3.5"/><circle cx="60" cy="62" r="12.5" fill="#C46F0B"/><circle cx="60" cy="62" r="7.5" fill="${INK}"/><circle cx="66.5" cy="55.5" r="3.6" fill="#fff"/><circle cx="54" cy="68" r="1.7" fill="#fff" opacity=".8"/><path d="M13 63C27 41 44 32 60 32s33 9 47 31" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><g stroke="${INK}" stroke-width="4.5" stroke-linecap="round"><path d="M34 36l-5-9M60 24V13M86 36l5-9"/></g>`),
+
+  // CAREFUL: caution triangle.
+  triangle: P(`${disc('#FDF0D5', '#EFD49B')}<ellipse cx="60" cy="101" rx="36" ry="4.5" fill="#E9CF9A"/><path d="M60 26l37 64H23z" fill="${INK}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M60 26l37 64H23z" fill="#FFC93C" stroke="#FFC93C" stroke-width="5" stroke-linejoin="round"/><path d="M60 26l37 64H60z" fill="#F4AE22" stroke="#F4AE22" stroke-width="5" stroke-linejoin="round"/><path d="M56 31L27 82" stroke="#FFE9AC" stroke-width="3.5" stroke-linecap="round"/><rect x="55.2" y="45" width="9.6" height="26" rx="4.8" fill="${INK}"/><circle cx="60" cy="81" r="5.6" fill="${INK}"/>`),
+
+  // FIRE: three-tone flame with sparks.
+  flame: P(`${disc('#FDE3E1', '#F2B8B3')}<ellipse cx="60" cy="101" rx="26" ry="4" fill="#F0BDB7"/><path d="M61 13c3 17 28 27 28 55a29 29 0 0 1-58 0c0-12 5-21 12-27 1 8 4 13 9 14-3-16 1-31 9-42z" fill="#E5482B" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><path d="M61 42c2 11 18 17 18 32a19 19 0 0 1-38 0c0-7 3-12 7-16 1 5 3 8 6 9-2-9 1-18 7-25z" fill="#F7901E"/><path d="M60 67c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 2-7 4-9 0 3 1 4 3 5-1-5 0-9 2-13z" fill="#FFD84A"/><g fill="#F7901E" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M27 30c2 4 5 5 5 9a5 5 0 0 1-10 0c0-4 4-5 5-9z"/><path d="M95 26c1.5 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z"/></g>`),
+
+  // HELP: a person waving one arm and calling out.
+  hand: P(`${disc('#DCEBFB', '#B4D0F3')}${arm[0]}<path d="${TORSO}" fill="${INK}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>${arm[1]}<path d="${TORSO}" fill="#2F6BE0"/><path d="M54 68c-6 0-11 1.5-15 4 3 6 9 9 15 9s12-3 15-9c-4-2.5-9-4-15-4z" fill="#1F4FB8"/><circle cx="93" cy="35" r="9" fill="#F2B98A" stroke="${INK}" stroke-width="3.5"/><path d="M47 66v6c0 4 3 6 7 6s7-2 7-6v-6z" fill="#E3A374" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="54" cy="47" r="16" fill="#F2B98A" stroke="${INK}" stroke-width="3.5"/><path d="M38.5 44C38 32 46 27.5 55 27.5S71 33 69.5 44C65 40 59 37 51 38c-5 .6-9 3-12.5 6z" fill="#3A2A22" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="48" cy="48" r="2" fill="${INK}"/><circle cx="60" cy="48" r="2" fill="${INK}"/><ellipse cx="54" cy="56" rx="3.6" ry="3.2" fill="#7A2B22"/><g fill="none" stroke="#1F4FB8" stroke-width="3.5" stroke-linecap="round"><path d="M106 25c3 6 3 12 1 18M79 23c-3 4-4 9-3 14"/><path d="M26 44l-8-3M27 55h-9M30 34l-6-6"/></g>`),
+
+  // MIND: a step with marked edges and a low beam (mind your step / mind your head).
+  step: P(`${disc('#DDF3EC', '#AEDFCF')}<path d="M23 96V85h36V67h40v29z" fill="#2FA587" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><path d="M59 96V85" stroke="#1F8168" stroke-width="3"/><path d="M25.5 93.5h71" stroke="#1F8168" stroke-width="3" stroke-linecap="round"/><g fill="#FFC93C" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"><rect x="21" y="81.5" width="40" height="7" rx="2"/><rect x="57" y="63.5" width="44" height="7" rx="2"/></g><rect x="27" y="16" width="66" height="13" rx="3" fill="#FFC93C"/><g fill="${INK}">${stripes}</g><rect x="27" y="16" width="66" height="13" rx="3" fill="none" stroke="${INK}" stroke-width="3.5"/><rect x="61" y="35" width="17" height="9" rx="2.5" fill="#3E4C6B" stroke="${INK}" stroke-width="3"/>${union('<path d="M63 60V44h13v6c8 0 17 3 17 9v1z"/>', '#A36A3C', INK, 4)}<path d="M76 50c-3 0-5 1-6 3" fill="none" stroke="#6E4424" stroke-width="2.2" stroke-linecap="round"/><path d="M61.5 61.5h32.5" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`)
+};
+// A supplied picture on the word's tinted disc (the picture may overlap the disc edge).
+const TINT = { palm: ['#FDE3E1', '#F2B8B3'], eye: ['#FDF0D5', '#EFD49B'], triangle: ['#FDF0D5', '#EFD49B'], flame: ['#FDE3E1', '#F2B8B3'], hand: ['#DCEBFB', '#B4D0F3'], step: ['#DDF3EC', '#AEDFCF'] };
+const word = key => WORD_ART?.[key]
+  ? P(`${disc(...TINT[key])}<image href="${WORD_ART[key]}" x="9" y="9" width="102" height="102" preserveAspectRatio="xMidYMid meet"/>`)
+  : DRAWN[key];
+
 export const PICTO = {
-  palm: P('<circle cx="60" cy="60" r="54" fill="#FDE3E1"/><g fill="#C93C37"><rect x="38" y="34" width="12" height="44" rx="6"/><rect x="52" y="24" width="12" height="54" rx="6"/><rect x="66" y="28" width="12" height="50" rx="6"/><rect x="80" y="40" width="11" height="40" rx="5.500"/><path d="M38 66h53v10c0 14-10 24-26 24S38 90 38 78z"/><rect x="24" y="58" width="12" height="30" rx="6" transform="rotate(-28 30 73)"/></g>'),
-  eye: P('<circle cx="60" cy="60" r="54" fill="#FDF0D5"/><path d="M16 62c12-20 28-30 44-30s32 10 44 30c-12 20-28 30-44 30S28 82 16 62z" fill="#fff" stroke="#D97706" stroke-width="6"/><circle cx="60" cy="62" r="16" fill="#D97706"/><circle cx="60" cy="62" r="7" fill="#243746"/><g fill="#D97706"><rect x="90" y="14" width="8" height="22" rx="4"/><circle cx="94" cy="44" r="4.500"/></g>'),
-  triangle: P('<circle cx="60" cy="60" r="54" fill="#FDF0D5"/><path d="M60 22l40 70H20z" fill="#F5B83D" stroke="#B45F06" stroke-width="6" stroke-linejoin="round"/><rect x="56" y="46" width="8" height="24" rx="4" fill="#243746"/><circle cx="60" cy="80" r="5" fill="#243746"/>'),
-  flame: P('<circle cx="60" cy="60" r="54" fill="#FDE3E1"/><path d="M60 18c4 16 26 24 26 48a26 26 0 0 1-52 0c0-10 5-17 10-22 1 8 5 11 9 11-2-14 1-27 7-37z" fill="#E4572E"/><path d="M60 58c2 8 12 10 12 22a12 12 0 0 1-24 0c0-6 3-9 6-12 0 4 2 6 4 6-1-6 0-11 2-16z" fill="#F9C74F"/>'),
-  hand: P('<circle cx="60" cy="60" r="54" fill="#DCEBFB"/><circle cx="52" cy="38" r="11" fill="#2563EB"/><path d="M34 96V70c0-10 8-16 18-16s18 6 18 16v26z" fill="#2563EB"/><path d="M68 62l16-30" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/><circle cx="86" cy="26" r="8" fill="#2563EB"/><g stroke="#2563EB" stroke-width="4" stroke-linecap="round"><path d="M98 14l6-6M102 26h8M92 10V2"/></g>'),
-  step: P('<circle cx="60" cy="60" r="54" fill="#DDF3EC"/><path d="M22 92h30V74h24V56h24" fill="none" stroke="#16866B" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="22" width="80" height="12" rx="4" fill="#16866B"/><g stroke="#16866B" stroke-width="4" stroke-linecap="round"><path d="M36 40v8M60 40v8M84 40v8"/></g>'),
+  palm: word('palm'), eye: word('eye'), triangle: word('triangle'), flame: word('flame'), hand: word('hand'), step: word('step'),
   // stage icons
   box: P('<circle cx="60" cy="60" r="54" fill="#FBEBD3"/><path d="M26 46l34-16 34 16v36L60 98 26 82z" fill="#C99A63"/><path d="M26 46l34 16 34-16M60 62v36" stroke="#8F6A3D" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M43 38l34 16v12" stroke="#EBD8B4" stroke-width="7" fill="none"/>'),
   cards: P('<circle cx="60" cy="60" r="54" fill="#E3E8FB"/><rect x="28" y="34" width="40" height="54" rx="8" fill="#fff" stroke="#3557C5" stroke-width="5" transform="rotate(-10 48 61)"/><rect x="52" y="32" width="40" height="54" rx="8" fill="#3557C5" transform="rotate(8 72 59)"/><path d="M64 52h18M64 62h12" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(8 72 59)"/>'),

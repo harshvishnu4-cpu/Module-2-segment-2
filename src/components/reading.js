@@ -9,7 +9,7 @@ import { READING } from '../content/segment2.js';
 import { ICON } from '../art/icons.js';
 
 // ---- shared reading card -----------------------------------------------------------
-function passagePanel(ctx, { art = true } = {}) {
+function passagePanel(ctx) {
   let reading = false;
   const label = h('span', { text: 'Read aloud' }), ico = h('span', { class: 'btn-ico', html: ICON.sound });
   const readBtn = h('button', { class: 'btn ghost', type: 'button', 'aria-pressed': 'false' }, ico, label);
@@ -20,10 +20,9 @@ function passagePanel(ctx, { art = true } = {}) {
     await ctx.say(ctx.screen.audio.readAloud || 's261_passage');
     setReading(false);
   });
-  const passage = h('div', { class: 'passage', tabindex: '0', role: 'region', 'aria-label': 'Reading passage' }, READING.text.map(t => h('p', { text: t })));
+  const passage = h('div', { class: 'passage fit-in', tabindex: '0', role: 'region', 'aria-label': 'Reading passage' }, READING.text.map(t => h('p', { text: t })));
   const panel = h('section', { class: 'box passage-box' },
     h('div', { class: 'read-top' }, h('h2', { text: READING.title }), readBtn),
-    art ? h('div', { class: 'ship', html: sceneMarkup(sceneSpec('art_ship_radio'), { title: 'A sailor on a boat in a storm calls “Mayday, Mayday, Mayday” on the radio.' }) }) : null,
     passage,
     READING.approved ? null : h('p', { class: 'draft-tag', text: ctx.ui.draftNotice }));
   return { panel, passage, readBtn };
@@ -32,7 +31,7 @@ function passagePanel(ctx, { art = true } = {}) {
 // Reading stays available during the questions: open beside them on wide screens,
 // behind a "Read again" toggle on narrow screens.
 function readAgain(ctx) {
-  const { panel } = passagePanel(ctx, { art: false });
+  const { panel } = passagePanel(ctx);
   const d = h('details', { class: 'read-again' }, h('summary', { html: `${ICON.book}<span>Read again</span>` }), panel);
   d.open = !(window.matchMedia && window.matchMedia('(max-width: 900px)').matches);
   return d;
@@ -52,8 +51,11 @@ export function reading(ctx) {
   const go = h('button', { class: 'btn primary', type: 'button', text: 'Read the passage' });
   const step = h('p', { class: 'act-hint', text: 'Before you read' });
   const info = h('p', { class: 'note', text: 'There is no right or wrong answer here. This is not scored.' });
-  const side = h('section', { class: 'box col predict' }, step, h('label', { class: 'predict-q', for: 'predictText', text: READING.prediction }), area, info, h('div', { class: 'row' }, go));
-  ctx.el.append(h('div', { class: 'lay w60' }, panel, side));
+  // The picture sits with the question, so the passage card holds only the text (as in the reference reading card).
+  const ship = h('div', { class: 'ship', html: sceneMarkup(sceneSpec('art_ship_radio'), { title: 'A sailor on a boat in a storm calls “Mayday, Mayday, Mayday” on the radio.' }) });
+  const shipSvg = ship.querySelector('svg'); if (shipSvg) shipSvg.setAttribute('preserveAspectRatio', 'xMidYMin slice');   // a shallower frame crops the bottom of the picture; it never leaves bars
+  const side = h('section', { class: 'box col predict fit-in' }, ship, step, h('label', { class: 'predict-q', for: 'predictText', text: READING.prediction }), area, info, h('div', { class: 'row' }, go));
+  ctx.el.append(h('div', { class: 'lay lay-read fill' }, panel, side));
 
   function reveal(focus) {
     passage.hidden = false; readBtn.hidden = false; hold.remove();
@@ -81,7 +83,7 @@ export function mcq(ctx) {
   const opts = {};
   const row = h('div', { class: 'opts', role: 'group', 'aria-label': screen.instruction }, screen.choices.map(c => (opts[c.id] = h('button', { class: 'opt', type: 'button', disabled: true, 'data-choice': c.id, onclick: () => choose(c.id) },
     h('span', { class: 'badge', text: c.id }), h('span', { text: c.label }), h('span', { class: 'mark' })))));
-  ctx.el.append(h('div', { class: 'lay' }, readAgain(ctx), h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Choose one answer.' }), row)));
+  ctx.el.append(h('div', { class: 'lay fill-cq fit-in' }, readAgain(ctx), h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Choose one answer.' }), row)));
   const setOpts = on => { for (const [id, b] of Object.entries(opts)) b.disabled = !on || tried.has(id); };
   const showRight = () => { opts[screen.correctId].classList.add('good'); opts[screen.correctId].querySelector('.mark').innerHTML = ICON.check; for (const [k, b] of Object.entries(opts)) if (k !== screen.correctId) b.classList.add('dim'); };
 
@@ -125,8 +127,8 @@ export function reasonSort(ctx) {
   const check = h('button', { class: 'btn primary', type: 'button', text: 'Check', disabled: true, onclick: () => doCheck() });
   const count = h('span', { class: 'note', 'aria-live': 'polite' });
   const box = h('div', { class: 'sort-box', role: 'group', 'aria-label': `${screen.boxLabel} Answer box, ${SLOTS} places.` }, h('h3', { text: screen.boxLabel }), slotsEl);
-  ctx.el.append(h('div', { class: 'lay' }, readAgain(ctx),
-    h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Drag a card into the box, or tap it. Tap a card in the box to take it out.' }), box, bankEl, h('div', { class: 'row' }, check, count))));
+  ctx.el.append(h('div', { class: 'lay fill-cq fit-in' }, readAgain(ctx),
+    h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Drag a card into the box, or tap it. Tap a card in the box to take it out.' }), box, bankEl, h('div', { class: 'row act-row' }, count, check))));
 
   function chip(id, where) {
     const c = byId[id], inSlot = where === 'slot';

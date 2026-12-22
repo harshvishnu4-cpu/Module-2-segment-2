@@ -48,7 +48,7 @@ const SCRIPTS = {
 export function story(ctx) {
   const { screen } = ctx;
   const host = h('div', { class: 'scene' }, h('div', { class: 'scene-host' }));
-  const wrap = h('div', { class: 'story' }, host);
+  const wrap = h('div', { class: 'story' }, h('div', { class: 'scene-fit' }, host));
   let icons = [];
   if (screen.script === 'wrap') {
     const defs = [['sum_listen', 'Listen'], ['sum_understand', 'Understand'], ['sum_act', 'Act']];

@@ -1,7 +1,10 @@
-// Voice recorder widget.
-// idle → permission → recording (timer + Stop) → review (play / record again / use)
-// → component feedback + model → compare. A clearly labelled "Practise aloud without
-// recording" path is always available; it never pretends a recording was made.
+// Voice recorder widget, laid out like the course's "Your Turn" answer screen:
+// one wide picture with an answer bar on its bottom edge (status text, timer, round mic),
+// and a row under it: a note on the left, the action buttons on the right.
+// idle → permission → recording (timer, mic shows a moving wave) → review (listen / use)
+// → component feedback + model → compare. The mic also records again. A clearly labelled
+// "Practise aloud without recording" path is always available; it never pretends a
+// recording was made.
 import { Recorder, MIC_MESSAGES, recordingSupport } from '../engine/recording.js';
 import { h } from '../engine/dom.js';
 import { ICON } from '../art/icons.js';
@@ -9,15 +12,24 @@ import { UI } from '../content/segment2.js';
 
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the microphone and speak.', onSubmit, onStart }) {
+export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the mic and speak.', onSubmit, onStart }) {
   const rec = new Recorder();
   let state = 'idle', attempts = 0, url = null, mode = null, locked = false, compare = null, modelReplays = 0, busy = false;
-  const el = h('div', { class: 'rec' });
+  // the answer bar (sits on the picture) and the row under the picture
+  const text = h('span', { class: 'ans-text', 'aria-live': 'off' });
+  const time = h('span', { class: 'ans-time rec-timer', role: 'timer', hidden: true });
+  const mic = h('button', { class: 'ans-mic rec-mic', type: 'button', html: `<span class="mic-ico">${ICON.mic}</span><span class="mic-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span>` });
+  const bar = h('div', { class: 'ans-bar' }, text, time, mic);
+  const frame = h('div', { class: 'q2-frame' }, bar);          // the caller puts its picture in here, before the bar
+  const extra = h('div', { class: 'row-extra' });               // the caller's own controls (tone choice, replay, next)
+  const note = h('div', { class: 'row-note' });
+  const acts = h('div', { class: 'row-acts' });
+  const el = h('div', { class: 'q2-scene rec' }, h('figure', { class: 'q2-pic' }, frame), h('div', { class: 'row-btns' }, extra, note, acts));
   ctx.onCleanup(() => rec.dispose());
 
-  const status = text => h('p', { class: 'rec-status', text });
   const btn = (label, icon, onclick, cls = 'ghost', attrs = {}) => h('button', { class: 'btn ' + cls, type: 'button', onclick, html: `${icon || ''}<span>${label}</span>`, ...attrs });
-  const aloudLink = () => h('button', { class: 'link-btn', type: 'button', onclick: () => { mode = 'aloud'; set('aloud'); }, text: UI.practiseAloud });
+  const limitNote = () => h('p', { text: `Up to ${maxSeconds} seconds. Your recording stays on this device.` });
+  mic.addEventListener('click', () => { if (state === 'recording') rec.stop(); else startRecording(); });
 
   function set(next, extra = {}) { state = next; render(extra); }
 
@@ -29,7 +41,7 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the microph
     try {
       await rec.start({
         maxMs: maxSeconds * 1000,
-        onTick: (ms, max) => { const t = el.querySelector('.rec-timer span'); const b = el.querySelector('.rec-bar i'); if (t) t.textContent = `${mmss(ms)} / ${mmss(max)}`; if (b) b.style.width = Math.min(100, (ms / max) * 100) + '%'; },
+        onTick: (ms, max) => { time.textContent = `${mmss(ms)} / ${mmss(max)}`; },
         onStop: res => { if (!ctx.alive()) return; if (res.empty) { set('error', { kind: 'busy' }); return; } url = res.url; mode = 'recorded'; set('review'); ctx.announce('Recording stopped. Listen, record again or use this recording.'); }
       });
       if (!ctx.alive()) { rec.dispose(); return; }
@@ -53,62 +65,58 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the microph
   async function playModel() { if (!compare) return; modelReplays++; if (compare.onReplay) compare.onReplay(modelReplays); for (const id of compare.lines) { const r = await ctx.say(id); if (r.cancelled) break; } }
 
   function render(extra = {}) {
-    el.innerHTML = '';
     el.dataset.state = state;
+    note.innerHTML = ''; acts.innerHTML = '';
+    bar.classList.toggle('on', state === 'recording');
+    time.hidden = state !== 'recording';
+    const unsupported = recordingSupport() !== 'ok';
+    // the mic: record, stop, or record again
+    const again = state === 'review' || state === 'compare' || state === 'error' || state === 'aloud';
+    mic.disabled = unsupported || state === 'permission' || state === 'working' || (state === 'idle' && locked) || (state === 'error' && extra.kind === 'unsupported');
+    const micLabel = state === 'recording' ? 'Stop recording' : again ? 'Record again' : 'Start recording';
+    mic.setAttribute('aria-label', micLabel); mic.title = micLabel;
+    mic.setAttribute('aria-pressed', String(state === 'recording'));
+    if (again && state !== 'aloud') mic.dataset.act = 'again'; else delete mic.dataset.act;
+    const say = t => { text.textContent = t; };
     if (state === 'idle') {
-      const unsupported = recordingSupport() !== 'ok';
-      el.append(
-        h('button', { class: 'rec-mic', type: 'button', 'aria-label': 'Start recording', disabled: locked || unsupported, onclick: startRecording, html: ICON.mic }),
-        h('p', { class: 'rec-label', text: unsupported ? 'Recording is not available here.' : locked ? 'Listen first…' : prompt }),
-        h('p', { class: 'note', text: `Up to ${maxSeconds} seconds. Your recording stays on this device.` }),
-        aloudLink());
-      if (locked) el.querySelector('.link-btn').disabled = true;
+      say(unsupported ? 'Recording is not available here.' : locked ? 'Listen first…' : prompt);
+      note.append(limitNote());
+      acts.append(btn(UI.practiseAloud, '', () => { mode = 'aloud'; set('aloud'); }, 'ghost', { 'data-act': 'aloud-link', disabled: locked }));
     } else if (state === 'permission') {
-      el.append(h('button', { class: 'rec-mic', type: 'button', disabled: true, 'aria-label': 'Waiting for the microphone', html: ICON.mic }), status('Waiting for the microphone… Choose “Allow” if your browser asks.'));
+      say('Waiting for the microphone… Choose “Allow” if your browser asks.');
+      note.append(limitNote());
     } else if (state === 'recording') {
-      el.append(
-        h('button', { class: 'rec-mic stop', type: 'button', 'aria-label': 'Stop recording', onclick: () => rec.stop(), html: ICON.stop }),
-        h('div', { class: 'rec-timer', role: 'timer' }, h('i'), h('span', { text: `0:00 / ${mmss(maxSeconds * 1000)}` })),
-        h('div', { class: 'rec-bar' }, h('i')),
-        h('p', { class: 'rec-label', text: 'Recording… Tap to stop.' }));
-      el.querySelector('.rec-mic').focus({ preventScroll: true });
+      say('Recording… Tap the mic to stop.');
+      time.textContent = `0:00 / ${mmss(maxSeconds * 1000)}`;
+      note.append(limitNote());
+      mic.focus({ preventScroll: true });
     } else if (state === 'review') {
-      el.append(
-        h('p', { class: 'rec-label', text: 'Your recording is ready.' }),
-        h('div', { class: 'rec-row' },
-          btn('Listen', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }),
-          btn('Record again', ICON.redo, startRecording, 'ghost', { 'data-act': 'again' }),
-          btn('Use this recording', ICON.check, submit, 'primary', { 'data-act': 'submit' })));
-      el.querySelector('[data-act="submit"]').focus({ preventScroll: true });
+      say('Your recording is ready.');
+      note.append(h('p', { text: 'Listen to it, or tap the mic to record again.' }));
+      acts.append(btn('Listen', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }), btn('Use this recording', '', submit, 'primary', { 'data-act': 'submit' }));
+      acts.querySelector('[data-act="submit"]').focus({ preventScroll: true });
     } else if (state === 'aloud') {
-      el.append(
-        h('p', { class: 'rec-label', text: 'Say your answer aloud now.' }),
-        h('p', { class: 'note', text: 'Nothing is recorded in this mode. You will compare with the example yourself.' }),
-        h('div', { class: 'rec-row' },
-          btn(UI.saidIt, ICON.check, submit, 'primary', { 'data-act': 'said' }),
-          btn('Use the microphone instead', ICON.mic, () => { mode = null; set('idle'); }, 'ghost')));
+      say('Say your answer aloud now.');
+      note.append(h('p', { text: 'Nothing is recorded in this mode. You will compare with the example yourself.' }));
+      acts.append(btn('Use the microphone instead', '', () => { mode = null; set('idle'); }, 'ghost'), btn(UI.saidIt, '', submit, 'primary', { 'data-act': 'said' }));
     } else if (state === 'working') {
-      el.append(h('div', { class: 'scene-chip', style: 'position:static' }, h('span', { class: 'bars' }, h('i'), h('i'), h('i'), h('i')), 'Listen…'));
+      text.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>Listen…';
     } else if (state === 'compare') {
-      el.append(
-        h('div', { class: 'transcript model', html: `<small>${compare.label || 'Example'}</small>${compare.html}` }),
-        h('p', { class: 'rec-status', text: mode === 'aloud' ? 'Say it again and compare with the example.' : UI.compare }),
-        h('div', { class: 'rec-row' },
-          url && mode === 'recorded' ? btn('My recording', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }) : null,
-          btn('Example', ICON.sound, playModel, 'ghost', { 'data-act': 'play-model' }),
-          btn(mode === 'aloud' ? 'Try with the microphone' : 'Record again', ICON.redo, startRecording, 'ghost', { 'data-act': 'again' })));
+      say(mode === 'aloud' ? 'Say it again and compare with the example.' : UI.compare);
+      note.append(h('div', { class: 'transcript model', html: `<small>${compare.label || 'Example'}</small>${compare.html}` }));
+      acts.append(
+        url && mode === 'recorded' ? btn('My recording', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }) : null,
+        btn('Example', ICON.sound, playModel, 'ghost', { 'data-act': 'play-model' }));
     } else if (state === 'error') {
-      el.append(
-        h('p', { class: 'note warn', role: 'alert', text: MIC_MESSAGES[extra.kind] || MIC_MESSAGES.unsupported }),
-        h('div', { class: 'rec-row' },
-          extra.kind !== 'unsupported' ? btn('Try the microphone again', ICON.mic, startRecording, 'ghost', { 'data-act': 'again' }) : null,
-          btn(UI.practiseAloud, ICON.bubble, () => { mode = 'aloud'; set('aloud'); }, 'primary', { 'data-act': 'aloud' })));
+      say(extra.kind === 'unsupported' ? 'Recording is not available here.' : 'The microphone did not start. Tap the mic to try again.');
+      note.append(h('p', { class: 'note warn', role: 'alert', text: MIC_MESSAGES[extra.kind] || MIC_MESSAGES.unsupported }));
+      acts.append(btn(UI.practiseAloud, '', () => { mode = 'aloud'; set('aloud'); }, 'primary', { 'data-act': 'aloud' }));
     }
   }
   render();
 
   return {
-    el,
+    el, frame, extra,
     get state() { return state; },
     get attempts() { return attempts; },
     get modelReplays() { return modelReplays; },

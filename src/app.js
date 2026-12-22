@@ -26,6 +26,43 @@ const ui = {
   mute: $('#muteBtn'), menu: $('#menuBtn'), prev: $('#prevPart'), next: $('#nextPart'), cap: $('#cap'), live: $('#live')
 };
 
+// ---------------------------------------------------------------------------
+// Fit: one screen, one window (desktop), the way the course's other segments do it.
+// The stage fills the window. Its content is drawn at the window's zoom (1 on a laptop, larger on a
+// big monitor) and is made smaller, step by step, only while it would run past the stage. Phones and
+// narrow or very short windows keep the normal page flow and scroll.
+// ---------------------------------------------------------------------------
+const Fit = {
+  mq: window.matchMedia('(min-width: 901px) and (min-height: 560px)'),
+  raf: 0, MIN: 0.7, INNER: 0.84,
+  uz() { const z = Math.min(innerWidth / 1280, innerHeight / 720); return z < 1.08 ? 1 : Math.min(1.6, Math.round(z * 100) / 100); },
+  run() {
+    const host = ui.body, on = this.mq.matches && !ui.stage.hidden;
+    const b = document.body.classList;
+    if (b.contains('fit') !== on) b.toggle('fit', on);
+    const kids = [...host.children];
+    const set = z => { host.style.setProperty('--fz', Math.min(1, z)); for (const k of kids) { const v = z === 1 ? '' : String(z); if (k.style.zoom !== v) k.style.zoom = v; } };   // --fz keeps buttons at a 40 px touch height when the content is drawn smaller
+    if (!on) { set(1); if (b.contains('fit-scroll')) b.remove('fit-scroll'); return; }
+    let z = this.uz();
+    document.documentElement.style.setProperty('--uz', z);
+    if (b.contains('fit-scroll')) b.remove('fit-scroll');
+    set(z);
+    const clipped = () => host.scrollHeight > host.clientHeight + 2;
+    // boxes that hold their own height (.fit-in: the passage, the say card) count as clipped too, down to INNER
+    const inner = () => [...host.querySelectorAll('.fit-in')].some(e => e.offsetParent && e.scrollHeight > e.clientHeight + 2);
+    while (z > this.MIN && (clipped() || (z > this.INNER && inner()))) { z = Math.max(this.MIN, Math.round((z - 0.04) * 100) / 100); set(z); }
+    if (clipped()) b.add('fit-scroll');           // still too tall at the smallest size: the stage scrolls
+  },
+  later() { cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.run()); },
+  watch() {
+    addEventListener('resize', () => this.later());
+    document.addEventListener('fullscreenchange', () => this.later());
+    new ResizeObserver(() => this.later()).observe(ui.body);
+    new MutationObserver(() => this.later()).observe(ui.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'data-state'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.later());
+  }
+};
+
 let current = null;          // { screen, scope, cleanup[] }
 let selectedStage = null;
 let modalReturnFocus = null;
@@ -133,6 +170,7 @@ function showHome() {
   document.body.classList.remove('in-stage');
   hideFb();
   ui.stage.hidden = true; ui.home.hidden = false;
+  Fit.run();
   document.title = `${SEGMENT.segmentLabel} · ${SEGMENT.title}`;
   selectedStage = null;
   renderHome();
@@ -147,10 +185,10 @@ function showFb({ kind = 'good', title = '', text = '', html = '' }) {
   ui.fbMsg.innerHTML = `${title ? `<span class="fb-title">${esc(title)}</span>` : ''}<span class="fb-text">${html || esc(text)}</span>`;
   ui.fb.hidden = false;
   document.body.classList.add('fb-on');
-  requestAnimationFrame(() => document.body.style.setProperty('--fbLift', (ui.fb.offsetHeight + 8) + 'px'));
+  requestAnimationFrame(() => { document.body.style.setProperty('--fbLift', (ui.fb.offsetHeight + 10) + 'px'); Fit.later(); });
   announce([title, text].filter(Boolean).join('. '));
 }
-function hideFb() { ui.fb.hidden = true; ui.fbNext.hidden = true; document.body.classList.remove('fb-on'); }
+function hideFb() { ui.fb.hidden = true; ui.fbNext.hidden = true; document.body.classList.remove('fb-on'); Fit.later(); }
 
 // ---------------------------------------------------------------------------
 // Screen lifecycle
@@ -227,7 +265,7 @@ function openScreen(id) {
       if (ui.fb.hidden) showFb({ kind: 'info', title: opts.title || 'Ready', text: opts.text || 'Continue when you are ready.' });
       ui.fbNext.textContent = screen.final ? `Continue to ${SEGMENT.nextSegment}` : opts.label || 'Continue';
       ui.fbNext.hidden = false;
-      requestAnimationFrame(() => document.body.style.setProperty('--fbLift', (ui.fb.offsetHeight + 8) + 'px'));
+      requestAnimationFrame(() => { document.body.style.setProperty('--fbLift', (ui.fb.offsetHeight + 10) + 'px'); Fit.later(); });
       if (!opts.noFocus) setTimeout(() => { if (scope.alive && !ui.fbNext.hidden && ui.modal.hidden) ui.fbNext.focus({ preventScroll: true }); }, 60);
     },
     goNext, goTo: openScreen, goHome: showHome
@@ -243,6 +281,7 @@ function openScreen(id) {
   } catch (e) { console.error(e); ui.body.append(h('p', { class: 'note warn', text: 'Something went wrong on this screen. Use the arrows to move on.' })); setNext(true); }
   ui.name.tabIndex = -1; ui.name.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  Fit.run();
 }
 
 function setNext(on) { ui.next.disabled = !on; ui.next.classList.toggle('ready', !!on); }
@@ -355,7 +394,7 @@ function init() {
   ui.menu.innerHTML = ICON.menu; ui.prev.innerHTML = ICON.back; ui.next.innerHTML = ICON.next;
   ui.modalClose.innerHTML = ICON.close; $('#soundGateIco').innerHTML = ICON.sound;
   $('#crumb').textContent = `${SEGMENT.module} · ${SEGMENT.segmentLabel}`;
-  syncFs(); applySettings();
+  syncFs(); applySettings(); Fit.watch();
 
   ui.back.addEventListener('click', showHome);
   ui.prev.addEventListener('click', () => { if (current) { const p = prevOf(current.screen); if (p) openScreen(p); } });

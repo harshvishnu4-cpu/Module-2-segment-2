@@ -75,7 +75,7 @@ async function speakOnce(t, useMic) {
     await t.wait(() => document.querySelector('.rec').dataset.state === 'review', 15000);
     await t.page.click('[data-act="submit"]');
   } else {
-    await t.page.click('.rec .link-btn');
+    await t.page.click('.rec [data-act="aloud-link"]');
     await t.page.click('[data-act="said"]');
   }
 }
@@ -116,6 +116,12 @@ const HANDLERS = {
   },
   vocabHub: async (t, info, log) => {
     const order = [4, 1, 5, 0, 3, 2];                        // learner-chosen (non-linear) order
+    await t.wait(() => document.querySelectorAll('.hub-grid .vcard').length === 6);
+    log.wordIcons = await t.page.evaluate(() => Promise.all([...document.querySelectorAll('.hub-grid .vcard')].map(card => new Promise(done => {
+      const href = card.querySelector('svg image')?.getAttribute('href');
+      if (!href) return done({ href: null, w: 0 });
+      const im = new Image(); im.onload = () => done({ href, w: im.naturalWidth }); im.onerror = () => done({ href, w: 0 }); im.src = href;
+    }))));
     for (const i of order) {
       await t.wait(() => document.querySelectorAll('.hub-grid .vcard').length === 6);
       await t.page.evaluate(i => document.querySelectorAll('.hub-grid .vcard')[i].click(), i);
@@ -226,6 +232,7 @@ async function linear() {
     check(G, 'trolley: warning after 3–6 s of walking', log.walkHeldSeconds >= 2.9 && log.walkHeldSeconds <= 6.6, `${log.walkHeldSeconds.toFixed(2)} s`);
     check(G, 'trolley: prompt release gives the safe ending with a gap', log.walkOutcome === 'safe' && log.walkGap > 2.2 && s.trolleyOutcome === 'safe', `gap ${log.walkGap} m`);
     check(G, 'vocabulary card shows its back only after the audio', log.cardFlippedEarly === false);
+    check(G, 'Vocabulary hub: all six cards show a supplied word picture, and each picture loads', (log.wordIcons || []).length === 6 && log.wordIcons.every(i => i.href && i.href.startsWith('assets/art/words/') && i.w >= 256) && new Set(log.wordIcons.map(i => i.href)).size === 6, JSON.stringify((log.wordIcons || []).map(i => `${i.href}:${i.w}`)));
     check(G, 'My Words holds exactly six entries', Object.keys(s.vocabulary).length === 6);
     check(G, 'six words exposed and six spoken', s.exposedWordIds.length === 6 && s.spokenWordIds.length === 6);
     check(G, 'matching game: no transcript or caption before the answer', !log.matchLeak.transcript && !log.matchLeak.caption);
@@ -378,9 +385,9 @@ async function mic() {
   t = await open({ init: () => { delete window.MediaRecorder; } });
   try {
     await t.fresh(`${BASE}?debug=1&screen=2.5.2`);
-    await t.wait(() => { const l = document.querySelector('.rec .link-btn'); return l && !l.disabled; });
+    await t.wait(() => { const l = document.querySelector('.rec [data-act="aloud-link"]'); return l && !l.disabled; });
     check(G, 'MediaRecorder unsupported → microphone disabled with an explanation', await t.page.evaluate(() => document.querySelector('.rec-mic').disabled && /not available/i.test(document.querySelector('.rec').innerText)));
-    await t.page.click('.rec .link-btn'); await t.page.click('[data-act="said"]'); await t.nextVisible();
+    await t.page.click('.rec [data-act="aloud-link"]'); await t.page.click('[data-act="said"]'); await t.nextVisible();
     check(G, 'unsupported browser can still finish with practise-aloud', (await t.st()).responses['2.5.2'].mode === 'aloud');
   } catch (e) { check(G, 'unsupported-recorder test finished', false, e.message); }
   await t.browser.close();
@@ -459,7 +466,7 @@ async function layout() {
         const clipped = await t.page.evaluate(() => [...document.querySelectorAll('#stBody button, #stBody .transcript, #instrText')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible').map(e => e.tagName + '.' + e.className).slice(0, 2));
         const small = await t.page.evaluate(() => [...document.querySelectorAll('#stBody button:not([hidden])')].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && r.width > 0 && (r.height < 40 || r.width < 40) && !e.closest('.said-list'); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 2));
         const squashed = await t.page.evaluate(() => [...document.querySelectorAll('#stBody .lay > *')].filter(e => e.offsetParent && e.getBoundingClientRect().width < Math.min(280, window.innerWidth * 0.6)).map(e => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'px').slice(0, 2));
-        const cut = await t.page.evaluate(() => [...document.querySelectorAll('#stBody .speaker-txt, #stBody .opt, #stBody .chip, #stBody .meaning, #stBody .rec-label')].filter(e => { if (!e.offsetParent) return false; const r = e.getBoundingClientRect(), pr = e.parentElement.closest('.box, .lay, #stBody').getBoundingClientRect(); return r.right > pr.right + 2 || r.left < pr.left - 2; }).map(e => e.className).slice(0, 2));
+        const cut = await t.page.evaluate(() => [...document.querySelectorAll('#stBody .speaker-txt, #stBody .opt, #stBody .chip, #stBody .meaning, #stBody .ans-text, #stBody .row-note')].filter(e => { if (!e.offsetParent) return false; const r = e.getBoundingClientRect(), pr = e.parentElement.closest('.box, .lay, #stBody').getBoundingClientRect(); return r.right > pr.right + 2 || r.left < pr.left - 2; }).map(e => e.className).slice(0, 2));
         if (of.scroll || of.wide.length || clipped.length || small.length || squashed.length || cut.length) bad.push(`${id} ${JSON.stringify({ ...of, clipped, small, squashed, cut })}`);
         if (shotsDir && ['2.1.2', '2.1.4', '2.2.1', '2.2.7', '2.2.8', '2.2.9', '2.3.2', '2.3.10', '2.4.3', '2.4.8', '2.5.4', '2.5.6', '2.6.1', '2.6.3', '2.6.4', '2.6.5'].includes(id)) await t.shot(`${name}_${id}`);
       }
