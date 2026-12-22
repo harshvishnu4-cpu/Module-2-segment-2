@@ -67,7 +67,7 @@ export function example(ctx) {
   const { screen } = ctx;
   const sceneEl = h('div', { class: 'scene' }, h('div', { class: 'scene-host' }));
   const again = h('button', { class: 'btn ghost', type: 'button', html: `${ICON.redo}<span>Watch again</span>`, hidden: true });
-  ctx.el.append(h('div', { class: 'story' }, sceneEl, h('div', { class: 'story-row' }, again)));
+  ctx.el.append(h('div', { class: 'story' }, h('div', { class: 'scene-fit' }, sceneEl), h('div', { class: 'story-row' }, again)));
   const script = SCRIPTS[screen.script];
   let active = null, runId = 0;
   async function run() {
@@ -100,8 +100,6 @@ export function speak(ctx) {
   const { screen, store } = ctx;
   const script = SCRIPTS[screen.script] || {};
   const sceneEl = h('div', { class: 'scene' }, h('div', { class: 'scene-host' }));
-  const right = h('section', { class: 'box col' });
-  ctx.el.append(h('div', { class: 'lay' }, h('div', { class: 'col' }, sceneEl), right));
   const sc = ctx.makeScene(sceneEl.firstChild, screen.visual, { title: screen.title });
   const api = { sc, wait: ctx.wait, tone: null };
   let tone = null;
@@ -111,8 +109,7 @@ export function speak(ctx) {
   if (screen.tone) {
     const mk = (id, label) => h('button', { class: 'opt tone-btn', type: 'button', 'data-tone': id, 'aria-pressed': 'false', text: label, onclick: () => pickTone(id) });
     toneRow = h('div', { class: 'tone-row', role: 'group', 'aria-label': 'Choose your tone' }, mk('calm', 'Calm'), mk('urgent', 'Urgent'));
-    right.append(h('p', { class: 'act-hint', text: 'First choose how you will say it.' }), toneRow);
-  } else right.append(h('p', { class: 'act-hint', text: 'Record your answer.' }));
+  }
 
   function pickTone(id) {
     if (rec.attempts > 0) return;           // tone is fixed once the learner has spoken
@@ -144,7 +141,7 @@ export function speak(ctx) {
           if (fbBubble) fbBubble.remove();
         }
         // 2) model response, shown only after the attempt
-        const b = bubble(sceneEl, modelText, 'you right', 'right:5%;bottom:9%');
+        const b = bubble(sceneEl, modelText, 'you right', 'right:5%;bottom:26%');
         await ctx.say(screen.audio.model);
         // 3) safe resolution
         if (script.resolve) await script.resolve(api);
@@ -160,7 +157,9 @@ export function speak(ctx) {
       queueMicrotask(wireRelay);
     }
   });
-  right.append(rec.el);
+  rec.frame.prepend(sceneEl);
+  if (toneRow) rec.extra.append(h('span', { class: 'opt-note', text: 'First choose your tone' }), toneRow);
+  ctx.el.append(rec.el);
 
   // 2.5.6: reflective self-check for the two parts of a relayed warning (no speech recognition).
   const relayCheck = () => screen.relay ? `<div class="col" style="margin-top:10px;font-size:.95rem;font-weight:500"><label class="switch"><input type="checkbox" data-relay="danger"><span>I said what the danger is (wet floor).</span></label><label class="switch"><input type="checkbox" data-relay="location"><span>I said where it is (near the store room).</span></label></div>` : '';

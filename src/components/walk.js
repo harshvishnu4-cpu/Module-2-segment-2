@@ -55,9 +55,11 @@ export function walk(ctx) {
   tapToggle.checked = !!ctx.settings.tapToWalk;
   const status = h('p', { class: 'walk-status', role: 'status' });
   const againBtn = h('button', { class: 'btn ghost', type: 'button', html: `${ICON.redo}<span>Try again</span>`, hidden: true });
-  ctx.el.append(h('div', { class: 'story' }, svgHost,
-    h('div', { class: 'walk-ctl' }, holdBtn, h('label', { class: 'switch' }, tapToggle, h('span', { text: 'Tap to walk / tap to stop' })), againBtn),
-    status, h('p', { class: 'note center', html: 'Keyboard: hold <span class="kbd">Space</span> to walk, release to stop.' })));
+  // The status line sits on the picture (top centre, clear of the hands); one row of controls goes under it.
+  svgHost.append(status);
+  ctx.el.append(h('div', { class: 'story' }, h('div', { class: 'scene-fit' }, svgHost),
+    h('div', { class: 'walk-ctl' }, holdBtn, h('label', { class: 'switch' }, tapToggle, h('span', { text: 'Tap to walk / tap to stop' })), againBtn,
+      h('p', { class: 'note walk-keys', html: 'Keyboard: hold <span class="kbd">Space</span> to walk, release to stop.' }))));
 
   let sim, raf = 0, last = 0, keyDown = false, attemptNo = 0;
   const tapMode = () => tapToggle.checked;

@@ -6,9 +6,9 @@
   "audioMissing": 0,
   "ambience": 8,
   "art": 97,
-  "artSupplied": 54,
+  "artSupplied": 60,
   "artDerived": 13,
-  "artPreview": 30,
+  "artPreview": 24,
   "artMissing": 36,
   "actionCards23": 32
  },
@@ -2759,55 +2759,109 @@
   {
    "id": "picto_palm",
    "kind": "pictogram",
-   "status": "preview",
-   "source": "src/art/icons.js#PICTO.palm (interface icon drawn in code)",
+   "status": "supplied",
+   "files": [
+    "assets/art/words/palm.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/words/stop.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code",
    "usedBy": [
-    "2.2.2"
+    "2.2.1",
+    "2.2.2",
+    "2.2.8",
+    "2.2.10"
    ]
   },
   {
    "id": "picto_eye",
    "kind": "pictogram",
-   "status": "preview",
-   "source": "src/art/icons.js#PICTO.eye (interface icon drawn in code)",
+   "status": "supplied",
+   "files": [
+    "assets/art/words/eye.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/words/look-out.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code",
    "usedBy": [
-    "2.2.3"
+    "2.2.1",
+    "2.2.3",
+    "2.2.8",
+    "2.2.10"
    ]
   },
   {
    "id": "picto_triangle",
    "kind": "pictogram",
-   "status": "preview",
-   "source": "src/art/icons.js#PICTO.triangle (interface icon drawn in code)",
+   "status": "supplied",
+   "files": [
+    "assets/art/words/triangle.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/words/careful.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code",
    "usedBy": [
-    "2.2.4"
+    "2.2.1",
+    "2.2.4",
+    "2.2.8",
+    "2.2.10"
    ]
   },
   {
    "id": "picto_flame",
    "kind": "pictogram",
-   "status": "preview",
-   "source": "src/art/icons.js#PICTO.flame (interface icon drawn in code)",
+   "status": "supplied",
+   "files": [
+    "assets/art/words/flame.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/words/fire.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code",
    "usedBy": [
-    "2.2.5"
+    "2.2.1",
+    "2.2.5",
+    "2.2.8",
+    "2.2.10"
    ]
   },
   {
    "id": "picto_hand",
    "kind": "pictogram",
-   "status": "preview",
-   "source": "src/art/icons.js#PICTO.hand (interface icon drawn in code)",
+   "status": "supplied",
+   "files": [
+    "assets/art/words/hand.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/words/help.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code",
    "usedBy": [
-    "2.2.6"
+    "2.2.1",
+    "2.2.6",
+    "2.2.8",
+    "2.2.10"
    ]
   },
   {
    "id": "picto_step",
    "kind": "pictogram",
-   "status": "preview",
-   "source": "src/art/icons.js#PICTO.step (interface icon drawn in code)",
+   "status": "supplied",
+   "files": [
+    "assets/art/words/step.webp"
+   ],
+   "sources": [
+    "assets/art/supplied/words/mind-your-step.png (supplied separately, not in the Drive folder)"
+   ],
+   "note": "supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code",
    "usedBy": [
-    "2.2.7"
+    "2.2.1",
+    "2.2.7",
+    "2.2.8",
+    "2.2.10"
    ]
   }
  ],

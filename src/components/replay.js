@@ -30,9 +30,7 @@ export function replayRecord(ctx) {
   const chip = h('div', { class: 'scene-chip', text: outcome === 'nearMiss' ? 'Replay: the trolley braked close to you' : 'Replay: you stopped at a safe distance' });
   sceneEl.append(chip);
   const transcriptHost = h('div', {});
-  const right = h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Record your answer.' }));
   const replayBtn = h('button', { class: 'btn ghost', type: 'button', html: `${ICON.redo}<span>Replay the scene</span>` });
-  ctx.el.append(h('div', { class: 'lay' }, h('div', { class: 'col' }, sceneEl, h('div', { class: 'row center' }, replayBtn), transcriptHost), right));
   const svg = sceneEl.querySelector('svg');
   const q = s => svg.querySelector(s);
   const fade = (el, o, ms = 300) => { el.style.transition = ctx.reduced ? 'none' : `opacity ${ms}ms, transform ${ms}ms`; el.setAttribute('opacity', o); el.style.opacity = o; };
@@ -88,7 +86,9 @@ export function replayRecord(ctx) {
       });
     }
   });
-  right.append(rec.el);
+  rec.frame.prepend(sceneEl);
+  rec.extra.append(replayBtn, transcriptHost);
+  ctx.el.append(rec.el);
 
   async function intro() {
     rec.lock(true);

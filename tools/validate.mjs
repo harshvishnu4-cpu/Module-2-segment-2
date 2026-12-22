@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage } from '../src/content/segment2.js';
 import { SCENES, cardFile } from '../src/content/scenes.js';
-import { WALK_ART } from '../src/content/art-layers.js';
+import { WALK_ART, WORD_ART } from '../src/content/art-layers.js';
 import { BACKGROUNDS } from '../src/art/backgrounds.js';
 import { PROPS } from '../src/art/props.js';
 import { CHARS, POSES } from '../src/art/figure.js';
@@ -127,6 +127,7 @@ for (const s of SCREENS.filter(x => x.type === 'urgency')) { const spec = SCENES
 ok(WALK_ART && ['plate'].every(k => existsSync(join(root, WALK_ART[k]))) && existsSync(join(root, WALK_ART.hands.file)) && existsSync(join(root, WALK_ART.trolley.file)), 'walking activity layers are missing (run: node tools/import-art.mjs <Assets folder>)');
 ok(WALK_ART && WALK_ART.colleague && existsSync(join(root, WALK_ART.colleague.file)) && WALK_ART.colleague.pxPerMetre > 0, '3D walking view: colleague cut-out is missing (run: node tools/import-art.mjs <Assets folder>)');
 ok(WALK_ART && WALK_ART.colleagueSafe && existsSync(join(root, WALK_ART.colleagueSafe.file)), '3D walking view: the "thumbs up" colleague cut-out is missing (run: node tools/import-art.mjs <Assets folder>)');
+for (const w of WORDS) { const f = WORD_ART && WORD_ART[w.pictogram]; if (f) { ok(existsSync(join(root, f)), `word ${w.id}: supplied icon ${f} is missing`); ok(PICTO[w.pictogram].includes(f), `word ${w.id}: the card icon does not use the supplied picture`); } else warns.push(`word ${w.id}: no supplied icon, the code-drawn one is used`); }
 ok(WALK_ART && WALK_ART.handsBox && existsSync(join(root, WALK_ART.handsBox.file)) && existsSync(join(root, 'assets/art/supplied/hands_box.png')), '3D walking view: the supplied hands-and-box picture is missing (assets/art/supplied/hands_box.png)');
 for (const f of ['vendor/three/three.module.js', 'vendor/three/three.core.js', 'vendor/three/LICENSE']) ok(existsSync(join(root, f)), `3D walking view: ${f} is missing (three.js is bundled, not loaded from a CDN)`);
 ok(!/https?:\/\//.test(readFileSync(join(root, 'src/components/walk3d.js'), 'utf8')), 'walk3d.js: remote reference found');

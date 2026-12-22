@@ -82,8 +82,8 @@ export function vocabSay(ctx) {
   let cur = Math.max(0, rounds.findIndex(r => !done(r)));
   if (rounds.every(done)) cur = 0;
   const strip = h('div', { class: 'said-list' });
-  const left = h('div', { class: 'col' }), right = h('section', { class: 'box col' });
-  ctx.el.append(h('div', { class: 'col' }, strip, h('div', { class: 'lay even' }, left, right)));
+  const host = h('div', { class: 'say-host' });
+  ctx.el.append(h('div', { class: 'col say-wrap fill' }, strip, host));
   let introDone = !!store.response(screen.id).introHeard;
 
   function renderStrip() {
@@ -101,12 +101,12 @@ export function vocabSay(ctx) {
     ctx.stopVoice();
     renderStrip();
     const r = rounds[cur], w = wordOf(r.wordId);
-    left.innerHTML = ''; right.innerHTML = '';
+    host.innerHTML = '';
     const btns = w.audio.map(a => {
       const b = speakerBtn(`Listen to the example: ${ctx.line(a).text}`, () => playAll(ctx, [a], b));
       return h('div', { class: 'speaker' }, b, h('div', { class: 'speaker-txt' }, h('b', { text: ctx.line(a).text }), h('span', { text: 'Listen to the example' })));
     });
-    left.append(h('div', { class: 'box col', style: 'align-items:center;text-align:center' }, h('span', { style: 'width:min(46%,190px)', html: PICTO[w.pictogram] }), h('b', { style: 'font-size:clamp(24px,2.6vw,38px);color:var(--ink);letter-spacing:-.02em;line-height:1.1', text: w.word }), h('div', { class: 'row center' }, btns)));
+    const card = [h('span', { class: 'say-pic', html: PICTO[w.pictogram] }), h('b', { class: 'say-word', text: w.word }), h('div', { class: 'row center' }, btns)];
     const nextBtn = h('button', { class: 'btn primary', type: 'button', hidden: true });
     const rec = createRecorder(ctx, {
       maxSeconds: screen.recorder.maxSeconds, prompt: `Say: ${w.say}`,
@@ -124,7 +124,10 @@ export function vocabSay(ctx) {
         else { nextBtn.hidden = false; nextBtn.textContent = 'Next word'; nextBtn.onclick = () => { cur = remaining; ctx.clearFeedback(); renderRound(); }; }
       }
     });
-    right.append(h('p', { class: 'act-hint', text: `Word ${cur + 1} of 6. Listen, then say it. There is no score.` }), rec.el, h('div', { class: 'row center' }, nextBtn));
+    rec.frame.classList.add('card', 'fit-in');
+    rec.frame.prepend(h('p', { class: 'act-hint say-hint', text: `Word ${cur + 1} of 6. Listen, then say it. There is no score.` }), ...card);
+    rec.extra.append(nextBtn);
+    host.append(rec.el);
     (async () => {
       rec.lock(true);
       if (!introDone) { const res = await ctx.say(screen.audio.intro); introDone = true; if (res.ok) store.saveResponse(screen.id, { introHeard: true }); }

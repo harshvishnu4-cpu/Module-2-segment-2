@@ -86,3 +86,12 @@ export const CARD_BG = {
   "sum_understand": "#dcc6fc",
   "sum_act": "#dbc5f5"
 };
+// Vocabulary-word icons, keyed by WORDS[].pictogram. A missing key falls back to the code-drawn icon.
+export const WORD_ART = {
+  "palm": "assets/art/words/palm.webp",
+  "eye": "assets/art/words/eye.webp",
+  "triangle": "assets/art/words/triangle.webp",
+  "flame": "assets/art/words/flame.webp",
+  "hand": "assets/art/words/hand.webp",
+  "step": "assets/art/words/step.webp"
+};

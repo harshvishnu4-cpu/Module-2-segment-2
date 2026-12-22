@@ -1,12 +1,12 @@
 # QA record — Module 2 / Segment 2: Watch Out!
 
-This file lists the tests that were actually run, their results, and what was not tested. Dated 20 December 2026.
+This file lists the tests that were actually run, their results, and what was not tested. Dated 22 December 2026.
 
 ## Summary
 
-- **This record is for the build with the supplied illustration set and the three.js walking game.** Every result below comes from the complete `npm test` run made after the 3D walking game was added, unless a line says otherwise.
-- **Data validation:** 1,767 checks passed, 0 failed.
-- **Browser smoke tests:** 77 checks passed, 0 failed, across six suites, in headless Google Chrome with WebGL available.
+- **This record is for the build with the supplied illustration set, the three.js walking game with its 3D endings, the six supplied word icons, and the layout matched to the reference site** (fit-to-window stage, answer bar with the microphone on the picture, reference type scale, buttons and feedback bar). Every result below comes from the complete `npm test` run made on 22 December 2026 after the layout change, unless a line says otherwise.
+- **Data validation:** 1,781 checks passed, 0 failed.
+- **Browser smoke tests:** 81 checks passed, 0 failed, across six suites, in headless Google Chrome with WebGL available.
 - **All 49 screens** were played in order from a clean start, without debug mode, to the end state.
 - **Not verified by a person:** nobody has listened to the audio or used a real microphone, phone or screen reader. Details under [Not tested](#not-tested).
 - **Release blockers remain:** unapproved reading passage, synthetic voices, artwork that is partly placeholder and not signed off. See the README.
@@ -32,7 +32,7 @@ npm test             # validation, then all six browser suites (about 15–20 mi
 
 ## 1. Data validation (`npm run validate`)
 
-Result: **1,767 checks passed.**
+Result: **1,781 checks passed.**
 
 | Check | Result |
 |---|---|
@@ -49,7 +49,8 @@ Result: **1,767 checks passed.**
 | Every scene, background, prop, character, pose, pictogram and icon reference resolves; 32 action cards | Pass |
 | Every supplied picture a scene names exists on disk; every camera crop lies inside the picture; the three walking-game layers exist | Pass |
 | Every Stage 2.4 scene with an outcome frame opens on its neutral start frame | Pass |
-| 3D walking game: the colleague cut-out exists; three.js is bundled in `vendor/three/` with its licence; `walk3d.js` has no remote reference | Pass |
+| 3D walking game: both colleague cut-outs (pushing, thumbs up) and the supplied hands-and-box picture exist; three.js is bundled in `vendor/three/` with its licence; `walk3d.js` has no remote reference | Pass |
+| Word icons: each of the six supplied pictures exists and is the picture its card shows | Pass |
 | Manifest: 115 voice entries match the script text and exist on disk; 8 ambience files; font file; three reference images listed | Pass |
 | No remote resource references in `index.html`, `styles.css`, `app.js` | Pass |
 
@@ -57,7 +58,7 @@ The validator also reports, as information: reading R-A3 is 128 words and **not 
 
 ## 2. Browser smoke tests (`node tools/smoke-test.mjs`)
 
-### linear — full learner run (30 checks, all pass)
+### linear — full learner run (31 checks, all pass)
 
 Clean storage, no debug mode. The test presses Start and completes every screen the way a learner must: holds Space to walk and releases on the warning, opens the six cards in a non-linear order, records or practises aloud, answers every question, places the three reasons, listens to both comparison clips, and presses Continue on the final screen.
 
@@ -67,8 +68,9 @@ Clean storage, no debug mode. The test presses Start and completes every screen 
 | All 49 unique screen IDs visited, in content order (cards in the learner's order: 2.2.6, 2.2.3, 2.2.7, 2.2.2, 2.2.5, 2.2.4) | Pass |
 | 49 screens saved complete; six stages complete | Pass |
 | Trolley: no trigger while standing still for 2 s | Pass |
-| Trolley: warning after 3–6 s of walking (4.31 s in the recorded run) | Pass |
+| Trolley: warning after 3–6 s of walking (3.82 s in the recorded run) | Pass |
 | Trolley: prompt release gives the safe ending with a gap (4.13 m) | Pass |
+| Vocabulary hub: all six cards show a supplied word picture, six different files, and each loads at 512 px | Pass |
 | Vocabulary card shows its back only after its audio | Pass |
 | My Words holds exactly six entries; six words exposed and six spoken | Pass |
 | Matching game: no transcript or caption before the answer | Pass |
@@ -88,27 +90,32 @@ Clean storage, no debug mode. The test presses Start and completes every screen 
 | My Words opens six entries with Listen buttons; closing returns to the same screen | Pass |
 | No horizontal overflow on any screen at 1440 × 900 | Pass |
 
-### walk — trolley behaviour and the 3D view (17 checks, all pass)
+### walk — trolley behaviour and the 3D view (20 checks, all pass)
 
 | Check | Result |
 |---|---|
-| 3D view starts: the page reports the three.js renderer and the WebGL canvas holds a varied picture (239 distinct colours in a 160 × 90 sample) | Pass |
+| 3D view starts: the page reports the three.js renderer and the WebGL canvas holds a varied picture (326 distinct colours in a 160 × 90 sample) | Pass |
 | 3D view: after 1.5 s of walking the camera is 1.87 m down the corridor; the trolley is hidden before the warning | Pass |
 | Release before the warning pauses movement and the countdown (1.5 s walk, 2.6 s pause, still no warning) | Pass |
 | Warning arrives at 3 s cumulative walking (1.52 s after resuming) | Pass |
 | Holding through the warning gives a near miss that stops short: gap 2.41 m, no contact | Pass |
 | 3D view: during the warning the trolley is visible, moves out of the side passage (2.88 m → 1.55 m from the centre line in 0.4 s) and stays ahead of the camera (3.55 m) | Pass |
 | Near miss is saved as the branch | Pass |
+| 3D view: the near-miss ending stays in the scene: no flat ending picture is shown, and the trolley is still ahead of the camera and not touching (2.55 m apart) | Pass |
+| 3D view: the supplied hands-and-box picture is drawn inside the scene | Pass |
 | 3D view: Try again puts the camera back at the start and hides the trolley | Pass |
 | Pointer hold walks; window blur stops walking | Pass |
 | Pointer cancel stops walking | Pass |
 | Tap-to-walk toggle starts and stops walking (mouse and emulated touch) | Pass |
 | Try again can end safely; the first saved branch is not overwritten | Pass |
+| 3D view: the safe ending stays in the scene and the colleague changes to the thumbs-up pose | Pass |
 | Reload mid-walk returns to a clean, stationary start | Pass |
 | Top-down replay (2.1.3) follows the saved branch, near miss and safe | Pass |
 | Fallback (`?walk=2d`): the flat illustrated view runs the same activity to a safe ending, with no WebGL canvas | Pass |
 
 ### mic — recording (9 checks, all pass)
+
+These checks now drive the answer bar: the round microphone button on the picture starts and stops a recording, and the buttons in the row under the picture play it back, submit it or switch to practise-aloud.
 
 | Check | Result |
 |---|---|
@@ -127,9 +134,24 @@ Chrome launched with `--autoplay-policy=document-user-activation-required`: the 
 
 ### layout — four viewport sizes (4 checks, all pass)
 
-All 49 screens plus home, in their answered state, at 1920 × 1080, 1366 × 768, 820 × 1180 and 390 × 844. Automated checks per screen: no horizontal scroll, no element past the viewport edge, no squashed columns, no clipped button or transcript text, no button under 40 px.
+All 49 screens plus home, in their answered state, at 1920 × 1080, 1366 × 768, 820 × 1180 and 390 × 844. Automated checks per screen: no horizontal scroll, no element past the viewport edge, no squashed columns, no clipped button or transcript text, no button under 40 px. The clipped-text check now also covers the answer bar and the note under the picture.
 
-Screenshot review of the 3D walking game (2.1.2), looked at by me: ready, walking, the trolley appearing, the safe stop after the trolley has rolled out, the near miss, and both ending pictures at 1440 × 900; the safe stop at 390 × 844 (2× pixel density), 820 × 1180 and 1920 × 1080; and the flat fallback at 1440 × 900.
+Screenshot review after the layout was matched to the reference site (22 December 2026), looked at by me, not by a designer:
+
+- **1440 × 900:** 2.1.1, 2.1.2, 2.1.3, 2.1.5, 2.2.1, 2.2.2, 2.2.8, 2.2.9, 2.2.10, 2.3.1, 2.3.2, 2.3.10, 2.4.1, 2.4.2, 2.4.8, 2.4.10, 2.5.1, 2.5.2, 2.5.9 and 2.6.1 – 2.6.5.
+- **Microphone states at 1440 × 900** (fake microphone): tone choice, ready, recording, recording ready and compare on 2.5.4; recording and compare on 2.1.3; recording ready on 2.2.8; practise-aloud on 2.5.2.
+- **1366 × 768:** 2.1.2, 2.2.1, 2.2.8, 2.3.4, 2.3.10, 2.4.10, 2.5.4, 2.6.1 (before and after reading), 2.6.2, 2.6.3, 2.6.4.
+- **1920 × 1080:** 2.1.2, 2.2.8, 2.3.4, 2.4.2, 2.5.4, 2.6.1, 2.6.3.
+- **820 × 1180 and 390 × 844:** 2.1.2, 2.1.3, 2.2.8, 2.4.2, 2.5.4, 2.6.1, each before answering.
+- **Side by side with the reference** at 1440 × 900 and 1920 × 1080: its picture-and-options screen, reading card, sign gallery and microphone screen against ours.
+
+Fit to the window, measured by script on all 49 screens in their answered state at 1366 × 768 during this work: every screen fitted without the stage scrolling. That sweep was made before the last changes to the reading screens and was not repeated on all 49 afterwards; the reading screens were re-measured at all three desktop sizes (drawn at 88 – 100 % at 1366 × 768, 97 – 109 % at 1440 × 900 and 126 – 150 % at 1920 × 1080, never scrolling).
+
+Not looked at after this change: the other screens at each size, the microphone error state, reduced motion, and any screen with a long wrong-answer feedback line.
+
+Screenshot review of the 3D walking game (2.1.2), made before the layout change, looked at by me: ready, walking, the trolley appearing, the safe ending (trolley rolled out, colleague with his thumb up, box lowered) and the near-miss ending (trolley braking close in front) at 1440 × 900; the safe ending at 390 × 844 (2× pixel density), 820 × 1180 and 1920 × 1080; and the flat fallback with its supplied ending picture at 1440 × 900.
+
+Screenshot review of the word icons, looked at by me: card hub (2.2.1), say round (2.2.8), summary (2.2.10) and My Words at 1440 × 900; hub and say round at 820 × 1180; hub, say round and summary at 390 × 844. The code-drawn fallback icons were reviewed on the same screens before the supplied pictures were wired in; the fallback path is not covered by an automated test.
 
 Screenshot review after the artwork swap, made before the 3D walking game was added (looked at by me, not by a designer). The 2.1.2 entries in this list refer to the flat version:
 
@@ -186,6 +208,18 @@ Each stage was driven in the browser before the next was started, then committed
 | Walking-game layers | First cut-outs carried pieces of wall with the hands and trolley, and left an orange smear where the hands were painted out | Cut-out rules tightened in `tools/import-art.mjs`; a few rough pixels remain along the left hand |
 | 3D walking game, first render | Field of view too wide, lamp glows piling up into a white blob at the far end, dull walls, trees filling the windows | Narrower lens, glow on the nearest lamps only, brighter light, outside view repainted with more sky |
 | 3D walking game, probe of the simulation | **After a safe stop the trolley never finished rolling out**: the settle animation divided seconds by milliseconds, so it advanced about 0.1 % of the way. The fault was already in the flat version, hidden by the cross-fade to the ending picture | Units corrected; the trolley now reaches its stopping place in 0.9 s in both views |
+| 3D endings, screenshots | The held box covered the trolley and the colleague once the camera turned towards them | The hands picture is drawn smaller and lower, and is lowered further during both endings; the turn is gentler |
+| 3D endings, colleague cut-out | The automatic thumbs-up cut-out kept a patch of shaded wall behind his head; the first fixes then removed part of his shirt and detached his arm | Background removal limited to the region behind the head; the trolley handle below his hand is redrawn. Rough edges remain (see the README) |
+| Word icons at 390 px | The green "explored" tick sat on top of the card picture | Smaller tick, moved into the card corner, on phone-width cards |
+| Layout match, 1440 × 900 | Reading screen 2.6.1 was shrunk to about 62 % to fit the picture and the passage in one card, so the text was too small to read | The picture moved beside the question; the passage card holds only the text and is drawn at full size |
+| Layout match, 1366 × 768 | On 2.6.1 the button under the question was cut off at the bottom of its card | The picture gives up height first, so the question, text box and button stay in view |
+| Layout match, 1366 × 768 | Say round 2.2.8: the hint, picture, word and speaker button did not fit above the answer bar and overlapped it | On desktop the picture sits beside the word, so the card is shallower |
+| Layout match | Walking game 2.1.2: the picture was small because the status line and keyboard hint each took a row under it | Status line placed on the picture; controls and keyboard hint in one row |
+| Layout match | Reading questions 2.6.2 and 2.6.3 capped the passage card at a fixed height and left the rest of the stage empty | The passage card can use the full stage height |
+| Layout match | The page was 10 px taller than the window on every screen (a collapsed margin), so a desktop window could scroll slightly | Fixed on the page body |
+| Layout match, 1920 × 1080 | Tone screens: the privacy note under the picture was squeezed into three short lines | The note keeps a minimum width; the practise-aloud button drops to a second line when there is no room |
+| First complete `npm test` run after the layout match (79 passed, 2 failed) | At 1366 × 768 the **Read aloud** button on 2.6.2 and 2.6.3 was 37 px tall, because those screens are drawn at 88 % to fit | Buttons keep a height of at least 40 px on screen when a screen is drawn smaller. The layout suite then passed at all four sizes, and the complete run was repeated |
+| Same run | The walk suite stopped at its last check (the flat fallback view) with "Target closed": the browser tab had closed. The 19 checks before it had passed | **Cause not found.** The walk suite passed when run again on its own, and the repeated complete run passed. It may be a fault in headless Chrome after many 3D views in one tab, but that is a guess and was not investigated further |
 | Test driver | The Stage 2.4 pair check read a code-drawn hazard layer that no longer exists | The check now compares the visible picture and camera view of each pair |
 | Stage 2.6 screenshots | Reading text in a five-line scroll window; sort cards hidden under the feedback sheet; final-scene icons touching the sheet | Passage flows with the page; cards in two columns; scene height reduced |
 | access suite | **Space did not walk when focus was on the stage heading** (where focus lands on entering the screen) | Space now walks from anywhere except another control or an open dialog |
@@ -234,6 +268,8 @@ Each stage was driven in the browser before the next was started, then committed
 - **LMS integration.** The four callbacks were counted in the page; no real LMS received them.
 - **Timing against the target durations** (7 / 8 / 14 / 6 / 16 / 7 minutes) and learner testing.
 - **Colour contrast measurement.** Colours follow the reference site; ratios were not measured.
+- **The layout match against the reference by a designer.** I measured the reference site and compared screenshots; sizes were not compared pixel by pixel, and nobody else has reviewed the result. Window sizes other than the five listed, browser zoom, and a real projector or large display were not checked.
+- **Word-icon placement and fallback.** The six word icons came as a folder with no instructions; putting them on the vocabulary card fronts was my reading of the file names and has not been confirmed. The code-drawn fallback (used when a picture is missing) was only seen in screenshots, not tested automatically.
 - **Art direction.** Nobody has checked the supplied pictures against the three reference images (still missing), or judged the crops used for six vocabulary cards, the speaker-badge positions or the walking-game cut-outs. The 24 code-drawn action cards do not match the supplied style.
 - **The 3D walking game on real hardware.** It ran in headless desktop Chrome only. Frame rate, smoothness, battery use and behaviour on phones, tablets, integrated graphics, or when the browser loses the WebGL context were not measured or tested. The automatic switch to the flat view when WebGL is missing was not exercised by disabling WebGL; only the `?walk=2d` and reduced-motion routes to the same code were.
 - **The 3D corridor as artwork.** It is my reconstruction of the supplied picture and has not been reviewed by an illustrator.
