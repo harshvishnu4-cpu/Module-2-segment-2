@@ -30,7 +30,9 @@ export function replayRecord(ctx) {
   const chip = h('div', { class: 'scene-chip', text: outcome === 'nearMiss' ? 'Replay: the trolley braked close to you' : 'Replay: you stopped at a safe distance' });
   sceneEl.append(chip);
   const transcriptHost = h('div', {});
-  const replayBtn = h('button', { class: 'btn ghost', type: 'button', html: `${ICON.redo}<span>Replay the scene</span>` });
+  // round replay button in the picture's top corner, like the course's other pictures
+  const replayBtn = h('button', { class: 'pic-replay', type: 'button', title: 'Replay the scene', 'aria-label': 'Replay the scene', html: ICON.redo });
+  sceneEl.append(replayBtn); sceneEl.classList.add('has-replay');
   const svg = sceneEl.querySelector('svg');
   const q = s => svg.querySelector(s);
   const fade = (el, o, ms = 300) => { el.style.transition = ctx.reduced ? 'none' : `opacity ${ms}ms, transform ${ms}ms`; el.setAttribute('opacity', o); el.style.opacity = o; };
@@ -64,7 +66,7 @@ export function replayRecord(ctx) {
   }
 
   const rec = createRecorder(ctx, {
-    maxSeconds: screen.recorder.maxSeconds, prompt: 'Tap the microphone and answer.',
+    maxSeconds: screen.recorder.maxSeconds, prompt: 'Tap to answer',
     onSubmit: async res => {
       if (!res.repeat) {
         // Replay the original warning, then reveal its words.
@@ -72,6 +74,7 @@ export function replayRecord(ctx) {
         await ctx.say(screen.audio.replay);
         fade(q('#waves'), 0);
         transcriptHost.innerHTML = '';
+        if (!transcriptHost.isConnected) rec.extra.append(transcriptHost);
         transcriptHost.append(h('div', { class: 'transcript', html: `<small>The warning</small>${markWords(ctx.line(screen.audio.replay).text, ['Watch out', 'Stop'])}` }));
         const fbLine = ctx.line(screen.audio.feedback).text;
         ctx.feedback({ kind: 'good', text: fbLine });
@@ -87,7 +90,6 @@ export function replayRecord(ctx) {
     }
   });
   rec.frame.prepend(sceneEl);
-  rec.extra.append(replayBtn, transcriptHost);
   ctx.el.append(rec.el);
 
   async function intro() {
