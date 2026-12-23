@@ -129,6 +129,9 @@ ok(WALK_ART && WALK_ART.colleague && existsSync(join(root, WALK_ART.colleague.fi
 ok(WALK_ART && WALK_ART.colleagueSafe && existsSync(join(root, WALK_ART.colleagueSafe.file)), '3D walking view: the "thumbs up" colleague cut-out is missing (run: node tools/import-art.mjs <Assets folder>)');
 for (const w of WORDS) { const f = WORD_ART && WORD_ART[w.pictogram]; if (f) { ok(existsSync(join(root, f)), `word ${w.id}: supplied icon ${f} is missing`); ok(PICTO[w.pictogram].includes(f), `word ${w.id}: the card icon does not use the supplied picture`); } else warns.push(`word ${w.id}: no supplied icon, the code-drawn one is used`); }
 ok(WALK_ART && WALK_ART.handsBox && existsSync(join(root, WALK_ART.handsBox.file)) && existsSync(join(root, 'assets/art/supplied/hands_box.png')), '3D walking view: the supplied hands-and-box picture is missing (assets/art/supplied/hands_box.png)');
+// microphone: the designed icon file exists and is the one the recorder draws
+ok(existsSync(join(root, 'assets/ui/mic.svg')), 'microphone icon assets/ui/mic.svg is missing');
+ok(readFileSync(join(root, 'src/components/recorder.js'), 'utf8').includes('assets/ui/mic.svg'), 'recorder does not use the designed microphone icon (assets/ui/mic.svg)');
 for (const f of ['vendor/three/three.module.js', 'vendor/three/three.core.js', 'vendor/three/LICENSE']) ok(existsSync(join(root, f)), `3D walking view: ${f} is missing (three.js is bundled, not loaded from a CDN)`);
 ok(!/https?:\/\//.test(readFileSync(join(root, 'src/components/walk3d.js'), 'utf8')), 'walk3d.js: remote reference found');
 for (const k of ['main', 'warning', 'safe', 'nearMiss']) ok(!!SCENES.corridor_corner.frames[k], `2.1.2: corridor frame "${k}" missing`);

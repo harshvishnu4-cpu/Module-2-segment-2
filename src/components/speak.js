@@ -122,7 +122,7 @@ export function speak(ctx) {
 
   const rec = createRecorder(ctx, {
     maxSeconds: screen.recorder.maxSeconds,
-    prompt: 'Tap the microphone and speak.',
+    prompt: 'Tap to speak',
     onSubmit: async res => {
       const modelText = ctx.line(screen.audio.model).text;
       if (!res.repeat) {
@@ -177,7 +177,7 @@ export function speak(ctx) {
     }
     if (script.afterPre) await script.afterPre(api);
     await ctx.say(screen.audio.intro);
-    if (!screen.tone) rec.lock(false);
+    if (!screen.tone) rec.lock(false); else if (!tone) rec.lock(true, 'Choose your tone first');
   }
   ctx.setListen(async () => { for (const item of screen.audio.pre || []) await sayAs(ctx, sc, item); await ctx.say(screen.audio.intro); });
   intro();

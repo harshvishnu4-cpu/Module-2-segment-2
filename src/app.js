@@ -23,7 +23,7 @@ const ui = {
   fb: $('#fb'), fbIco: $('#fbIco'), fbMsg: $('#fbMsg'), fbNext: $('#fbNext'),
   gate: $('#soundGate'), gateBtn: $('#soundGateBtn'),
   modal: $('#modal'), modalCard: $('#modal .modal-card'), modalTitle: $('#modalTitle'), modalBody: $('#modalBody'), modalBtns: $('#modalBtns'), modalClose: $('#modalClose'),
-  mute: $('#muteBtn'), menu: $('#menuBtn'), prev: $('#prevPart'), next: $('#nextPart'), cap: $('#cap'), live: $('#live')
+  menu: $('#menuBtn'), prev: $('#prevPart'), next: $('#nextPart'), cap: $('#cap'), live: $('#live')
 };
 
 // ---------------------------------------------------------------------------
@@ -41,7 +41,7 @@ const Fit = {
     const b = document.body.classList;
     if (b.contains('fit') !== on) b.toggle('fit', on);
     const kids = [...host.children];
-    const set = z => { host.style.setProperty('--fz', Math.min(1, z)); for (const k of kids) { const v = z === 1 ? '' : String(z); if (k.style.zoom !== v) k.style.zoom = v; } };   // --fz keeps buttons at a 40 px touch height when the content is drawn smaller
+    const set = z => { host.style.setProperty('--fz', Math.min(1, z)); host.style.setProperty('--tz', z); for (const k of kids) { const v = z === 1 ? '' : String(z); if (k.style.zoom !== v) k.style.zoom = v; } };   // --fz keeps buttons at a 40 px touch height when the content is drawn smaller
     if (!on) { set(1); if (b.contains('fit-scroll')) b.remove('fit-scroll'); return; }
     let z = this.uz();
     document.documentElement.style.setProperty('--uz', z);
@@ -100,11 +100,6 @@ function reducedMotion() { return store.state.settings.reducedMotion || (window.
 function applySettings() {
   const s = store.state.settings;
   document.body.classList.toggle('reduced', reducedMotion());
-  ui.mute.classList.toggle('off', s.muted);
-  ui.mute.innerHTML = s.muted ? ICON.soundOff : ICON.sound;
-  ui.mute.setAttribute('aria-pressed', String(s.muted));
-  const lbl = s.muted ? 'Sound off · tap to turn it on' : 'Sound on · tap to turn it off';
-  ui.mute.title = lbl; ui.mute.setAttribute('aria-label', lbl);
   ui.cc.setAttribute('aria-pressed', String(s.captions));
   ui.cc.title = s.captions ? 'Captions on' : 'Captions off';
   audio.applyVolume();
@@ -338,6 +333,7 @@ function openMenu() {
     h('button', { class: 'menu-item', type: 'button', onclick: openWords, html: `${ICON.words}<span>My Words<small>${Object.keys(st.vocabulary).length} saved</small></span>` }),
     h('button', { class: 'menu-item', type: 'button', onclick: openNotes, html: `${ICON.notes}<span>My Notes<small>${Object.keys(st.notes).length ? 'Three clues saved' : 'Nothing saved yet'}</small></span>` }),
     h('div', {},
+      (() => { const inp = h('input', { type: 'checkbox', 'aria-label': 'Sound', onchange: e => { store.setSetting('muted', !e.target.checked); applySettings(); } }); inp.checked = !s.muted; return h('div', { class: 'set-row' }, h('div', {}, 'Sound', h('small', { text: 'Voices, warnings and background sound.' })), h('label', { class: 'switch' }, inp)); })(),
       toggle('captions', 'Captions', 'Show the words for story and example audio.'),
       toggle('transcriptSupport', 'Transcript support for listening tasks', 'Lets you show the words before you answer. Saved as supported practice.'),
       toggle('reducedMotion', 'Reduce motion', 'Show scenes with little or no animation.'),
@@ -402,7 +398,6 @@ function init() {
   ui.fbNext.addEventListener('click', goNext);
   ui.listen.addEventListener('click', () => { audio.unlock(); current && current.listen && current.listen(); });
   ui.cc.addEventListener('click', () => { store.setSetting('captions', !store.state.settings.captions); applySettings(); });
-  ui.mute.addEventListener('click', () => { store.setSetting('muted', !store.state.settings.muted); applySettings(); });
   ui.menu.addEventListener('click', openMenu);
   ui.modalClose.addEventListener('click', closeModal);
   ui.modal.addEventListener('click', e => { if (e.target === ui.modal) closeModal(); });

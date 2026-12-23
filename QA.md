@@ -1,11 +1,11 @@
 # QA record — Module 2 / Segment 2: Watch Out!
 
-This file lists the tests that were actually run, their results, and what was not tested. Dated 22 December 2026.
+This file lists the tests that were actually run, their results, and what was not tested. Dated 23 December 2026.
 
 ## Summary
 
-- **This record is for the build with the supplied illustration set, the three.js walking game with its 3D endings, the six supplied word icons, and the layout matched to the reference site** (fit-to-window stage, answer bar with the microphone on the picture, reference type scale, buttons and feedback bar). Every result below comes from the complete `npm test` run made on 22 December 2026 after the layout change, unless a line says otherwise.
-- **Data validation:** 1,781 checks passed, 0 failed.
+- **This record is for the build with the supplied illustration set, the three.js walking game with its 3D endings, the six supplied word icons, the microphone bar from the Figma component, and the layout matched to the course's Module 1 / Segment 1 build** (larger stage name and instruction bar, plain answer cards, the hint and other choices in a tip on the picture above the answer bar, replay button on the picture, white information bar, one floating menu button). Every result below comes from the complete `npm test` run made on 23 December 2026 after that layout change, unless a line says otherwise.
+- **Data validation:** 1,783 checks passed, 0 failed.
 - **Browser smoke tests:** 81 checks passed, 0 failed, across six suites, in headless Google Chrome with WebGL available.
 - **All 49 screens** were played in order from a clean start, without debug mode, to the end state.
 - **Not verified by a person:** nobody has listened to the audio or used a real microphone, phone or screen reader. Details under [Not tested](#not-tested).
@@ -32,7 +32,7 @@ npm test             # validation, then all six browser suites (about 15–20 mi
 
 ## 1. Data validation (`npm run validate`)
 
-Result: **1,781 checks passed.**
+Result: **1,783 checks passed.**
 
 | Check | Result |
 |---|---|
@@ -51,6 +51,7 @@ Result: **1,781 checks passed.**
 | Every Stage 2.4 scene with an outcome frame opens on its neutral start frame | Pass |
 | 3D walking game: both colleague cut-outs (pushing, thumbs up) and the supplied hands-and-box picture exist; three.js is bundled in `vendor/three/` with its licence; `walk3d.js` has no remote reference | Pass |
 | Word icons: each of the six supplied pictures exists and is the picture its card shows | Pass |
+| Microphone: the icon exported from the Figma component exists and is the one the recorder draws | Pass |
 | Manifest: 115 voice entries match the script text and exist on disk; 8 ambience files; font file; three reference images listed | Pass |
 | No remote resource references in `index.html`, `styles.css`, `app.js` | Pass |
 
@@ -115,7 +116,7 @@ Clean storage, no debug mode. The test presses Start and completes every screen 
 
 ### mic — recording (9 checks, all pass)
 
-These checks now drive the answer bar: the round microphone button on the picture starts and stops a recording, and the buttons in the row under the picture play it back, submit it or switch to practise-aloud.
+These checks now drive the answer bar: the round microphone button on the picture starts and stops a recording, and the small buttons in the tip above the bar play it back, submit it or switch to practise-aloud.
 
 | Check | Result |
 |---|---|
@@ -134,7 +135,33 @@ Chrome launched with `--autoplay-policy=document-user-activation-required`: the 
 
 ### layout — four viewport sizes (4 checks, all pass)
 
-All 49 screens plus home, in their answered state, at 1920 × 1080, 1366 × 768, 820 × 1180 and 390 × 844. Automated checks per screen: no horizontal scroll, no element past the viewport edge, no squashed columns, no clipped button or transcript text, no button under 40 px. The clipped-text check now also covers the answer bar and the note under the picture.
+All 49 screens plus home, in their answered state, at 1920 × 1080, 1366 × 768, 820 × 1180 and 390 × 844. Automated checks per screen: no horizontal scroll, no element past the viewport edge, no squashed columns, no clipped button or transcript text, no button under 40 px. The clipped-text check also covers the answer bar, the tip above it and the note under the picture.
+
+Screenshot review after the layout was matched to the Module 1 / Segment 1 build (23 December 2026), looked at by me, not by a designer:
+
+- **The reference itself:** its home page and all 21 of its parts at 1440 × 900, plus its wrong-answer, right-answer, recording and "skipped" feedback states. Sizes, colours and spacing were read from the live page by script at 1440 × 900 only.
+- **1440 × 900:** home page (one stage done) and the menu; 2.1.3, 2.2.8, 2.4.2 and 2.5.2 before answering; 2.6.2 answered, with the feedback bar. Microphone states with the fake microphone: tone choice, recording, recording ready and compare on 2.5.4; compare on 2.1.3; recording ready and compare on 2.2.8; practise-aloud on 2.5.2.
+- **1920 × 1080:** 2.2.8, 2.4.2 and 2.5.4 before answering. **1366 × 768:** 2.1.3 and 2.5.4 before answering; 2.2.8 and 2.6.3 answered.
+- **820 × 1180:** 2.5.4 before answering (after the tip was moved under the picture). **390 × 844:** 2.1.3 and 2.4.2 before answering, after the phone fixes; 2.2.8 before them.
+- **Fit to the window, by script:** all 49 screens in their answered state at 1366 × 768. None scrolls; 2.6.2 is drawn at 96 % and 2.6.3 at 92 %, every other screen at full size. This sweep was made before the last small changes (bar wording on tone screens, tablet and phone rules, the replay label's width) and was not repeated after them.
+- Not looked at after this change: the other screens at each size, the microphone error state, the relay self-check on 2.5.6, reduced motion, tablet and phone views of the answered states, and the home page at any size other than 1440 × 900.
+
+Screenshot review after the type sizes were corrected (23 December 2026, before the layout pass above), looked at by me:
+
+- **1920 × 1080:** 2.2.1, 2.2.2, 2.4.2, 2.4.10, 2.5.1 (with the example words in the speech bubble), 2.5.4, 2.6.1, 2.6.3.
+- **1440 × 900:** 2.2.1, 2.2.9, 2.3.4, 2.4.10, 2.5.1 (with the bubble words), 2.5.4, 2.6.1, 2.6.4.
+- **390 × 844:** 2.2.1, 2.2.2, 2.4.2, 2.4.10, 2.5.1 (with the bubble words), 2.6.3. Those six phone screenshots, apart from 2.5.1, were taken before the phone sizes of the card labels and the feedback text were reduced; the result of that last change was not looked at.
+- Not looked at after this change: 1366 × 768, 820 × 1180, and the other screens at each size.
+
+Stress run after this change: every screen was opened six times (twice each at 1920 × 1080, 1440 × 900 and 1366 × 768; 294 page loads) with no page crash.
+
+Screenshot review of the microphone bar from the Figma component (23 December 2026), compared by eye with the Figma render, looked at by me:
+
+- **1440 × 900** (fake microphone): empty, recording and recording-ready on 2.5.4; empty on 2.1.3; empty on the say card of 2.2.8.
+- **1920 × 1080:** 2.5.2 empty (microphone disabled while the scene plays). **1366 × 768:** 2.2.8 empty.
+- **820 × 1180 and 390 × 844:** 2.5.2 and 2.2.8 empty; 2.1.3 at 820 × 1180.
+
+Not looked at with the new bar: the compare, practise-aloud and error states, and the other recording screens (2.1.4, 2.5.3, 2.5.5 – 2.5.8), which use the same component. The automated suites exercised those states without a visual check.
 
 Screenshot review after the layout was matched to the reference site (22 December 2026), looked at by me, not by a designer:
 
@@ -200,6 +227,10 @@ Each stage was driven in the browser before the next was started, then committed
 
 | Found in | Defect | Fix |
 |---|---|---|
+| Module 1 / Segment 1 layout pass, 820 × 1180 screenshot | The tip above the answer bar wrapped to two lines and covered the lower half of the picture; the stage name was cut off with "…" | On tablets and phones the tip sits under the picture; the stage name is smaller there and takes two lines on a phone |
+| Module 1 / Segment 1 layout pass, 390 × 844 screenshots | The replay label ran past the picture's edge; answers wrapped to two lines at the larger option size | The label wraps inside the picture; answers use the smaller text size on phones |
+| Module 1 / Segment 1 layout pass, 1440 × 900 screenshot | On tone screens the empty bar still said "Listen first…" after the narration had ended | The bar says "Choose your tone first" until a tone is picked |
+| Module 1 / Segment 1 layout pass, capture script | One screenshot run did not exit after saving its pictures (my capture script, not the app); I stopped it and the repeat finished normally. Cause not found | None |
 | Stage 2.2 screenshots | Card detail: the flip card collapsed to nothing | Card sized by CSS; `display: block` on the flip container |
 | Stage 2.2 screenshots | Tick icon oversized in the say-the-word strip | CSS specificity corrected |
 | Stage 2.3 screenshots | Safe-action picture cropped the figure's feet; figure on the stairs scene cut at the head | Safe scene widened to 16:9; figure scaled |
@@ -218,6 +249,11 @@ Each stage was driven in the browser before the next was started, then committed
 | Layout match | Reading questions 2.6.2 and 2.6.3 capped the passage card at a fixed height and left the rest of the stage empty | The passage card can use the full stage height |
 | Layout match | The page was 10 px taller than the window on every screen (a collapsed margin), so a desktop window could scroll slightly | Fixed on the page body |
 | Layout match, 1920 × 1080 | Tone screens: the privacy note under the picture was squeezed into three short lines | The note keeps a minimum width; the practise-aloud button drops to a second line when there is no room |
+| Reported by the reviewer, confirmed at 1920 × 1080 | **Text too big and uneven.** Inside the stage, text was enlarged twice on larger windows (by window width and by the fit-to-window zoom): the title was 52 px, the instruction 44 px and button text 36 px at 1920 × 1080, next to a 24 px placeholder. About 20 sizes were also set outside the type scale | Text in the stage is enlarged once (title about 35 px, instruction 30 px, body 24 px at 1920 × 1080); every size on a screen now comes from the nine-step scale; text in a drawn speech bubble follows the size of its picture |
+| Type fix, 390 × 844 | On phones the vocabulary card labels (“WATCH OUT / LOOK OUT”) broke over four lines and the feedback text took three lines | Smaller card labels and feedback text on phone widths |
+| Type fix, screenshots | One screenshot run stopped with “LifecycleWatcher disposed” while opening a screen; the same run passed when repeated | **Cause not found.** A stress run of 294 page loads showed no crash. Together with the earlier “Target closed” this may be a fault in headless Chrome or in my screenshot script, but that is a guess |
+| Microphone bar, 1440 × 900 | With the instruction moved under the picture, the note on the tone screens wrapped to three lines and the picture changed size between states | Instruction and time limit are one paragraph (two lines at most at that size) |
+| Microphone bar, 820 × 1180 | On tablets the picture was narrower than its frame, so the answer bar hung over empty space at both sides | The picture always fills its frame on recording screens |
 | First complete `npm test` run after the layout match (79 passed, 2 failed) | At 1366 × 768 the **Read aloud** button on 2.6.2 and 2.6.3 was 37 px tall, because those screens are drawn at 88 % to fit | Buttons keep a height of at least 40 px on screen when a screen is drawn smaller. The layout suite then passed at all four sizes, and the complete run was repeated |
 | Same run | The walk suite stopped at its last check (the flat fallback view) with "Target closed": the browser tab had closed. The 19 checks before it had passed | **Cause not found.** The walk suite passed when run again on its own, and the repeated complete run passed. It may be a fault in headless Chrome after many 3D views in one tab, but that is a guess and was not investigated further |
 | Test driver | The Stage 2.4 pair check read a code-drawn hazard layer that no longer exists | The check now compares the visible picture and camera view of each pair |
@@ -268,6 +304,9 @@ Each stage was driven in the browser before the next was started, then committed
 - **LMS integration.** The four callbacks were counted in the page; no real LMS received them.
 - **Timing against the target durations** (7 / 8 / 14 / 6 / 16 / 7 minutes) and learner testing.
 - **Colour contrast measurement.** Colours follow the reference site; ratios were not measured.
+- **The microphone bar against the Figma file by a designer.** I compared screenshots with the Figma render by eye. The design shows only the empty state; the recording, ready and disabled looks, the grey bar on the white say card, were my choices and have not been confirmed. Since then the placeholder wording has changed from the Figma text (“Your audio…”) to the reference site's style (“Tap to speak”); that is also my choice between two sources that disagree.
+- **The reference's phone and tablet layouts.** The Module 1 / Segment 1 build was captured and measured at 1440 × 900 only. Our narrow-screen rules (tip under the picture, smaller answers) are my own choices, not copies of it.
+- **Placeholder contrast and the new tip by a person.** The grey placeholder in the answer bar is about 3 : 1 on white by my calculation, not by measurement, and nobody has judged whether the tip hides anything important on the nine recording pictures it sits on; I looked at all nine at 1440 × 900 before answering, not in every state.
 - **The layout match against the reference by a designer.** I measured the reference site and compared screenshots; sizes were not compared pixel by pixel, and nobody else has reviewed the result. Window sizes other than the five listed, browser zoom, and a real projector or large display were not checked.
 - **Word-icon placement and fallback.** The six word icons came as a folder with no instructions; putting them on the vocabulary card fronts was my reading of the file names and has not been confirmed. The code-drawn fallback (used when a picture is missing) was only seen in screenshots, not tested automatically.
 - **Art direction.** Nobody has checked the supplied pictures against the three reference images (still missing), or judged the crops used for six vocabulary cards, the speaker-badge positions or the walking-game cut-outs. The 24 code-drawn action cards do not match the supplied style.

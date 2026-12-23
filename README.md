@@ -74,6 +74,7 @@ assets/art/                supplied illustrations (scenes/, cards/), the walking
                            pictures supplied on their own (supplied/); index.json maps
                            source file → output
 assets/audio/              preview voice files and ambience loops
+assets/ui/mic.svg          microphone icon exported from the Figma component
 assets/manifest.json       every audio and art asset with its status
                            (supplied / derived / preview / missing)
 references/                expected location of the three art reference images (empty)
@@ -81,28 +82,48 @@ tools/                     server, art importer, asset builder, validator, smoke
 QA.md                      what was tested, results and limits
 ```
 
-The visual design (dark navy frame, light rounded panel, Outfit typeface, roadmap home page, stage header with progress dots, instruction bar, option cards, bottom feedback bar, floating buttons) follows `segment-5-reading.vercel.app`. The Outfit font file is bundled locally under the SIL Open Font License.
+The visual design (dark navy frame, light rounded panel, Outfit typeface, roadmap home page, stage header with progress dots, instruction bar, option cards, bottom feedback bar, one floating menu button) follows the course's Module 1 / Segment 1 build at `module-1-segment-1.vercel.app`. An earlier pass followed `segment-5-reading.vercel.app`, which belongs to the same design family; where the two differ, the Module 1 / Segment 1 build wins. The Outfit font file is bundled locally under the SIL Open Font License.
 
 ### Layout rules taken from the reference site
 
-These were measured on the reference as it stood on 22 December 2026 (its build `202612161105`). If the reference changes again, these are the places to update.
+These were measured on `module-1-segment-1.vercel.app` as it stood on 23 December 2026, at 1440 × 900. If the reference changes, these are the places to update.
 
 | Rule | Where it lives |
 |---|---|
-| **One screen, one window.** On a desktop window (wider than 900 px and at least 560 px tall) the stage fills the window and nothing scrolls. Pictures take the height that is left. Everything else is drawn at the window's zoom (1 at 1366 × 768, 1.13 at 1440 × 900, 1.5 at 1920 × 1080) and is made smaller in steps of 0.04 only when it would not fit. Tablets and phones flow and scroll as before. | `Fit` in [src/app.js](src/app.js); the `body.fit` rules in [src/styles.css](src/styles.css) |
-| **Type scale and colours.** Nine sizes (`--fs-13` … `--fs-64`) that grow with the window width; weights 500 / 600 / 700; ink `#0E1A40`, grey `#5B6275`. | top of [src/styles.css](src/styles.css) |
-| **Spacing.** Stage padding 14 px top, 120 px sides, 78 px bottom; instruction bar 14 × 22 px with 20 px under it; 18 px between the two columns; 18 px corner radius. | `.stage-view`, `.instr`, `.lay` |
-| **Buttons.** Pills, 10 × 22 px padding, navy for the main action, light grey for the others, grey text when disabled. In an answer card the action sits at the bottom right, with a count or note at the left. | `.btn`, `.box.col > .row:last-child`, `.act-row` |
-| **Microphone.** One wide picture with a white answer bar on its bottom edge and a round navy microphone button at the right end of the bar. While recording, the button shows a moving wave and the bar shows the time. Under the picture, one row: a note at the left, buttons at the right. | [src/components/recorder.js](src/components/recorder.js); `.q2-pic`, `.ans-bar`, `.ans-mic`, `.row-btns` |
-| **Feedback.** A slim full-width bar at the bottom: green for correct, amber for try again, blue for information, with a round white icon. | `.fb` |
+| **One screen, one window.** On a desktop window (wider than 900 px and at least 560 px tall) the stage fills the window and nothing scrolls. Pictures take the height that is left. Everything else is drawn at the window's zoom (1 at 1366 × 768, 1.13 at 1440 × 900, 1.5 at 1920 × 1080) and is made smaller in steps of 0.04 only when it would not fit. Tablets and phones flow and scroll. | `Fit` in [src/app.js](src/app.js); the `body.fit` rules in [src/styles.css](src/styles.css) |
+| **Home page.** Grey module line, heavy segment title (52 px at 1440 × 900), stages on a vertical line with the chosen stage as a white card around its text, and on the right the stage name (67 px), one line about it, two number tiles and the Start pill. | `.crumb`, `.map-title`, `.rm-step`, `.rm-txt`, `.ov-title`, `.ov-short` |
+| **Stage header.** Back button, progress dots, then the stage name at 33 px × the window zoom (37 px at 1440 × 900). Listen, captions and full-screen buttons at the right. | `.stage-head`, `.st-title h1` |
+| **Instruction bar.** White, blue left edge, 22 px text × the window zoom (25 px at 1440 × 900), weight 650, with a blue ring while the narrator speaks. | `.instr` |
+| **Type scale and colours.** Nine sizes (`--fs-13` … `--fs-64`); ink `#0E1A40`, grey `#5B6275`. Text is enlarged **once**: on the home page and in the feedback bar the sizes grow with the window width; inside the stage they are fixed and the fit-to-window zoom enlarges them. | top of [src/styles.css](src/styles.css); `body.fit .stage-view` |
+| **Cards and options.** White cards, 18 px corners, 16 px padding. An answer is a white card with a 2 px light border and 22 px semi-bold text; the hint above the answers is small grey text. Correct turns green with a dark green border, a wrong pick turns grey. | `.box`, `.act-hint`, `.opt` |
+| **Buttons.** Pills, 11 × 24 px padding, weight 650, navy for the main action, light grey for the others, grey text when disabled. In an answer card the action sits at the bottom right. | `.btn`, `.box.col > .row:last-child`, `.act-row` |
+| **Microphone screens.** One wide picture (22 px corners) with the answer bar on its bottom edge. The empty bar says what to do in grey (“Tap to speak”, “Tap to answer”, “Listen first…”). Just above the bar, on the picture, a small white tip holds a one-line hint and the other choices as small outlined pills (the main one filled navy). A round replay button sits in the picture's top-left corner. Longer content (the example words, a microphone problem, the tone choice) goes in a row under the picture, which is only there when it has something in it. | [src/components/recorder.js](src/components/recorder.js); `.q2-pic`, `.ans-bar`, `.ans-tip`, `.pic-replay`, `.row-btns` |
+| **Feedback.** A full-width bar at the bottom: green for correct, amber for try again, white for information, a round icon at the left and the Continue pill at the right. | `.fb` |
+| **Floating buttons.** One menu button at the bottom left. Sound on / off is a switch in that menu. | `.jump-fab`; `openMenu` in [src/app.js](src/app.js) |
+
+### Microphone bar (Figma component)
+
+The answer bar and microphone button keep the shape of the Figma component *Group 1* (node `289:2970` in the *Communication design* file): a white pill 1172 × 107 and a navy (`#0F1B41`) microphone button 108.4 across with a white ring, flush with the right end of the bar. The microphone icon is the exported file [assets/ui/mic.svg](assets/ui/mic.svg), used as drawn.
+
+- **One component, every recording screen.** All recording goes through `createRecorder`, so the bar and the tip appear on 2.1.3, 2.1.4, the six say rounds of 2.2.8 and the seven Stage 2.5 speaking screens (2.5.2 – 2.5.8).
+- **Sized to its box.** Every measurement is a share of the bar height, and the bar height is 8 % of the width of the picture or card it sits in (between 52 and 76 px). To change the size, edit `--bh` on `.ans-bar, .ans-tip` in [src/styles.css](src/styles.css).
+- **Where the Figma design and the reference site disagree, and what I chose:**
+  - Placeholder text. The Figma bar says “Your audio…”; the reference bar says what to do (“Tap to speak”). The app now follows the reference, because the latest request was to follow it and because the old instruction row under the picture is gone. The placeholder is a mid grey (`#8A90A0`, about 3 : 1 on white), darker than either design, so it can be read.
+  - Recording (gradient button with a moving wave, timer in the bar), recording ready and disabled (grey button) keep the look they had before; neither design shows our states.
+  - On the white say card (2.2.8) a white bar would not be visible, so the bar is light grey there and the tip is plain text and pills inside the card, above the bar.
+  - On tablets and phones the tip sits under the picture instead of on it. On a narrow picture it would cover most of the scene.
 
 Where this app differs from the reference on purpose:
 
-- The feedback bar keeps a **Continue** button. The reference moves on by itself; here the learner chooses when, because the feedback line is also spoken.
-- The answer bar has no text box. The reference lets the learner type an answer; these screens are speaking practice, so the bar shows the prompt and the recording state instead.
-- Pictures keep their 16 : 9 shape and are centred. The reference crops its pictures to fill the full width; ours carry speech bubbles and speaker badges that are placed by position, so they are not cropped.
-- On the walking game (2.1.2) the status line sits on the picture and the controls sit in one row under it, so the picture can use the height.
-- On the reading screen (2.6.1) the picture sits beside the question, and the passage card holds only the text, like the reference's reading card.
+- **Previous / next arrows stay** at the bottom right. The reference has none; here they are the review navigation the build spec asks for (go back, or move on from a screen that is already complete).
+- **Captions button instead of Pause** in the header. The reference has Pause, Listen and Full screen; this app needs a captions switch within reach and has no global pause.
+- **Answer letters stay** on the urgency and reading questions (A, B, C), as plain grey letters. The reference's answers carry no letter; the build spec names these answers by letter.
+- **A wrong pick keeps a small icon** as well as turning grey, and a correct one keeps its tick, so the result is not shown by colour alone.
+- The feedback bar keeps a **Continue** button on every screen. The learner chooses when to move on, because the feedback line is also spoken.
+- The answer bar has no text box and there is no “Type instead” or “Skip for now”. These screens are speaking practice; the other choice offered is “Practise aloud without recording”.
+- No narrator character, clock or “Clue” button. Those belong to the reference's own content.
+- Pictures keep their 16 : 9 shape and are centred, because speech bubbles and speaker badges are placed on them by position.
+- Stage 2.5 tone screens keep the Calm / Urgent choice in a row under the picture.
 
 ## Preview versus production
 
@@ -236,8 +257,9 @@ Delivery: a DOM event `watchout:<name>` on `window`; a call to `window.WatchOutH
 ## Known limits
 
 - Tested in one browser only (see above).
-- The fit-to-window layout was checked at 1366 × 768, 1440 × 900 and 1920 × 1080. At 1366 × 768 the two reading-question screens are drawn at 88 % so the whole passage fits; on shorter desktop windows screens are drawn smaller still (down to 70 %) before the stage starts to scroll. Other window shapes, browser zoom levels and real projectors were not checked.
-- The reference site was copied by measurement, not from its source design files. Sizes are close to it but were not compared pixel by pixel.
+- Sizes were matched to the reference at 1440 × 900. On larger windows the reference enlarges some text twice (by window width and by its zoom); this app enlarges text once, so on a 1920 × 1080 window body text here is somewhat smaller than on the reference. This was kept on purpose after the text was reported as too big.
+- The fit-to-window layout was checked at 1366 × 768, 1440 × 900 and 1920 × 1080. At 1366 × 768 the two reading-question screens are drawn a little smaller (2.6.2 at 96 %, 2.6.3 at 92 %) so the whole passage fits; on shorter desktop windows screens are drawn smaller still (down to 70 %) before the stage starts to scroll. Other window shapes, browser zoom levels and real projectors were not checked.
+- The reference site was copied by measurement, not from its source design files. Sizes are close to it but were not compared pixel by pixel, and the reference was measured at 1440 × 900 only (its phone and tablet layouts were not looked at).
 - The 3D walking game needs WebGL. It was run in desktop Chrome only; frame rate on phones and older laptops has not been measured. Without WebGL the flat version is used automatically.
 - The supplied pictures show different lead characters from scene to scene (for example the learner's hands in 2.1.2, a man in Stage 2.4, a woman in Stage 2.3). I used them as supplied and did not try to reconcile them.
 - The six word icons arrived as a separate folder (`warning-images/`) with no note on where to use them; I placed them on the vocabulary card fronts because the six file names match the six words. They are drawn in a bolder, sticker-like style than the Drive scenes, and the worker on the Help icon (hard hat, blue overalls) is not one of the scene characters. Nobody has confirmed the placement or the style match.

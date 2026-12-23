@@ -1,6 +1,8 @@
 // Voice recorder widget, laid out like the course's "Your Turn" answer screen:
-// one wide picture with an answer bar on its bottom edge (status text, timer, round mic),
-// and a row under it: a note on the left, the action buttons on the right.
+// one wide picture with an answer bar on its bottom edge (status text, timer, round mic) and,
+// just above the bar on the picture, a small tip with a short hint and the secondary buttons.
+// Longer content (the example words, a microphone problem, the caller's own controls) goes in
+// a row under the picture, which is only there when it has something in it.
 // idle → permission → recording (timer, mic shows a moving wave) → review (listen / use)
 // → component feedback + model → compare. The mic also records again. A clearly labelled
 // "Practise aloud without recording" path is always available; it never pretends a
@@ -12,23 +14,26 @@ import { UI } from '../content/segment2.js';
 
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the mic and speak.', onSubmit, onStart }) {
+export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', onSubmit, onStart }) {
   const rec = new Recorder();
-  let state = 'idle', attempts = 0, url = null, mode = null, locked = false, compare = null, modelReplays = 0, busy = false;
+  let state = 'idle', attempts = 0, url = null, mode = null, locked = false, lockText = '', compare = null, modelReplays = 0, busy = false;
   // the answer bar (sits on the picture) and the row under the picture
   const text = h('span', { class: 'ans-text', 'aria-live': 'off' });
   const time = h('span', { class: 'ans-time rec-timer', role: 'timer', hidden: true });
-  const mic = h('button', { class: 'ans-mic rec-mic', type: 'button', html: `<span class="mic-ico">${ICON.mic}</span><span class="mic-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span>` });
+  // the microphone icon is the designed asset (assets/ui/mic.svg, 25.182 × 34.5646), used as drawn
+  const mic = h('button', { class: 'ans-mic rec-mic', type: 'button', html: `<span class="mic-ico"><img src="assets/ui/mic.svg" alt="" width="25.182" height="34.5646" decoding="async"></span><span class="mic-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span>` });
   const bar = h('div', { class: 'ans-bar' }, text, time, mic);
-  const frame = h('div', { class: 'q2-frame' }, bar);          // the caller puts its picture in here, before the bar
-  const extra = h('div', { class: 'row-extra' });               // the caller's own controls (tone choice, replay, next)
+  const hint = h('p', { class: 'tip-text' });                   // one short line
+  const acts = h('div', { class: 'row-acts' });                 // secondary buttons, as small pills
+  const tip = h('div', { class: 'ans-tip' }, hint, acts);
+  const frame = h('div', { class: 'q2-frame' }, tip, bar);     // the caller puts its picture in here, before the tip and the bar
+  const extra = h('div', { class: 'row-extra' });               // the caller's own controls (tone choice, next word)
   const note = h('div', { class: 'row-note' });
-  const acts = h('div', { class: 'row-acts' });
-  const el = h('div', { class: 'q2-scene rec' }, h('figure', { class: 'q2-pic' }, frame), h('div', { class: 'row-btns' }, extra, note, acts));
+  const el = h('div', { class: 'q2-scene rec' }, h('figure', { class: 'q2-pic' }, frame), h('div', { class: 'row-btns' }, extra, note));
   ctx.onCleanup(() => rec.dispose());
 
   const btn = (label, icon, onclick, cls = 'ghost', attrs = {}) => h('button', { class: 'btn ' + cls, type: 'button', onclick, html: `${icon || ''}<span>${label}</span>`, ...attrs });
-  const limitNote = () => h('p', { text: `Up to ${maxSeconds} seconds. Your recording stays on this device.` });
+  const limit = `Up to ${maxSeconds} seconds. Your recording stays on this device.`;
   mic.addEventListener('click', () => { if (state === 'recording') rec.stop(); else startRecording(); });
 
   function set(next, extra = {}) { state = next; render(extra); }
@@ -66,7 +71,7 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the mic and
 
   function render(extra = {}) {
     el.dataset.state = state;
-    note.innerHTML = ''; acts.innerHTML = '';
+    note.innerHTML = ''; acts.innerHTML = ''; hint.textContent = '';
     bar.classList.toggle('on', state === 'recording');
     time.hidden = state !== 'recording';
     const unsupported = recordingSupport() !== 'ok';
@@ -78,26 +83,28 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the mic and
     mic.setAttribute('aria-pressed', String(state === 'recording'));
     if (again && state !== 'aloud') mic.dataset.act = 'again'; else delete mic.dataset.act;
     const say = t => { text.textContent = t; };
+    // an empty answer bar says what to do, in grey; the tip above it carries the short hint and the other choices
+    text.classList.toggle('ph', state === 'idle' && !unsupported);
     if (state === 'idle') {
-      say(unsupported ? 'Recording is not available here.' : locked ? 'Listen first…' : prompt);
-      note.append(limitNote());
+      say(unsupported ? 'Recording is not available here.' : locked ? (lockText || 'Listen first…') : prompt);
+      hint.textContent = limit;
       acts.append(btn(UI.practiseAloud, '', () => { mode = 'aloud'; set('aloud'); }, 'ghost', { 'data-act': 'aloud-link', disabled: locked }));
     } else if (state === 'permission') {
-      say('Waiting for the microphone… Choose “Allow” if your browser asks.');
-      note.append(limitNote());
+      say('Waiting for the microphone…');
+      hint.textContent = 'Choose “Allow” if your browser asks.';
     } else if (state === 'recording') {
       say('Recording… Tap the mic to stop.');
       time.textContent = `0:00 / ${mmss(maxSeconds * 1000)}`;
-      note.append(limitNote());
+      hint.textContent = limit;
       mic.focus({ preventScroll: true });
     } else if (state === 'review') {
       say('Your recording is ready.');
-      note.append(h('p', { text: 'Listen to it, or tap the mic to record again.' }));
+      hint.textContent = 'Tap the mic to record again.';
       acts.append(btn('Listen', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }), btn('Use this recording', '', submit, 'primary', { 'data-act': 'submit' }));
       acts.querySelector('[data-act="submit"]').focus({ preventScroll: true });
     } else if (state === 'aloud') {
       say('Say your answer aloud now.');
-      note.append(h('p', { text: 'Nothing is recorded in this mode. You will compare with the example yourself.' }));
+      hint.textContent = 'Nothing is recorded in this mode.';
       acts.append(btn('Use the microphone instead', '', () => { mode = null; set('idle'); }, 'ghost'), btn(UI.saidIt, '', submit, 'primary', { 'data-act': 'said' }));
     } else if (state === 'working') {
       text.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>Listen…';
@@ -112,6 +119,8 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the mic and
       note.append(h('p', { class: 'note warn', role: 'alert', text: MIC_MESSAGES[extra.kind] || MIC_MESSAGES.unsupported }));
       acts.append(btn(UI.practiseAloud, '', () => { mode = 'aloud'; set('aloud'); }, 'primary', { 'data-act': 'aloud' }));
     }
+    hint.hidden = !hint.textContent;
+    tip.hidden = hint.hidden && !acts.childElementCount;
   }
   render();
 
@@ -121,7 +130,7 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap the mic and
     get attempts() { return attempts; },
     get modelReplays() { return modelReplays; },
     // Disable input while narration / scene animation is running.
-    lock(v) { locked = !!v; if (state === 'idle') render(); },
+    lock(v, why = '') { locked = !!v; lockText = why; if (state === 'idle') render(); },   // why: what the learner has to do first
     // Reveal the post-attempt compare panel (model transcript + replay buttons).
     setCompare(c) { compare = c; if (state === 'working' && !busy) set('compare'); },
     reset() { compare = null; url = null; mode = null; attempts = 0; set('idle'); }
