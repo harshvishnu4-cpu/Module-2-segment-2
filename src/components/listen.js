@@ -48,7 +48,7 @@ export function listen(ctx) {
   const tried = new Set(resp.wrongIds || []);
 
   const sceneEl = h('div', { class: 'scene' }, h('div', { class: 'scene-host' }));
-  const chip = h('div', { class: 'scene-chip', text: `Warning ${screen.round} of ${screen.of}` });
+  const chip = h('div', { class: 'scene-chip', hidden: true });   // used for "Safe action" only: the round number is in the instruction bar
   sceneEl.append(chip);
   ctx.makeScene(sceneEl.firstChild, screen.visual, { title: screen.title });
   const speaker = speakerBtn('Play the warning', () => replay());
@@ -132,7 +132,7 @@ export function listen(ctx) {
       const w16 = Math.min(1920, Math.max(vw, vh * 16 / 9));
       sc2.setView([Math.max(0, Math.min(1920 - w16, vx - (w16 - vw) / 2)), vy, w16, vh]);
     }
-    chip.textContent = 'Safe action';
+    chip.textContent = 'Safe action'; chip.hidden = false;
     const p = sc2.get('p'), end = p && p.pose;
     const animate = !instant && !ctx.reduced && (p || safeSpec.frames);
     if (animate && p) sc2.set('p', { pose: 'stand' });

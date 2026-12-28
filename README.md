@@ -2,7 +2,7 @@
 
 An interactive HTML learning experience: 49 screens in six stages (2.1 – 2.6), played as one continuous lesson. The learner carries a box through a workplace, hears a warning, learns six warning words, listens for them in noisy places, judges urgency from the voice, gives warnings aloud and reads why warnings are short.
 
-**This is a playable preview build.** Most screens use the supplied illustration set; 24 action cards in Stage 2.3 are still placeholder drawings. All voices are synthetic and the reading passage is an unapproved draft. See [Preview versus production](#preview-versus-production) before any release.
+**This is a playable preview build.** Most screens use the supplied illustration set; 24 action cards in Stage 2.3 were generated with ChatGPT in the same style and are not signed off. All voices are synthetic and the reading passage is an unapproved draft. See [Preview versus production](#preview-versus-production) before any release.
 
 ## Run it
 
@@ -23,11 +23,12 @@ The app must be served over `http://localhost` or HTTPS. Opening `index.html` fr
 | `npm run dev` | Local static server on port 8080 |
 | `npm run validate` | Data validation: 49 IDs, routing, answer keys, line / art / audio references, manifest |
 | `npm test` | Validation, then the browser smoke tests (needs `npm install` once, and Google Chrome) |
+| `npm run audit` | Layout audit: plays all 49 screens at 1440 × 900, 1280 × 720, 768 × 1024 and 375 × 667 and reports overlapping, covered or clipped elements and unwanted scrolling (about 15 minutes; one size with `node tools/smoke-test.mjs --only=audit --fast --size=1280x720`) |
 | `npm run assets` | Rewrites `assets/manifest.json` from the content file |
 | `npm run assets:audio` | Regenerates the preview audio (macOS only: uses `say` and `ffmpeg`) |
 | `node tools/import-art.mjs "<path to Assets folder>"` | Re-imports the supplied illustrations into `assets/art/` (needs `ffmpeg` and `cwebp`) |
 
-The browser smoke tests play audio in real time, so the full run takes about 15 minutes. Run a single suite with `node tools/smoke-test.mjs --only=walk` (suites: `linear`, `walk`, `mic`, `gate`, `layout`, `access`); add `--shots=<folder>` to save screenshots.
+The browser smoke tests play audio in real time, so the full run takes about 20 minutes. Run a single suite with `node tools/smoke-test.mjs --only=walk` (suites: `linear`, `walk`, `mic`, `gate`, `layout`, `access`, `narrator`; `audit` runs only when named); add `--shots=<folder>` to save screenshots.
 
 ## Browser support
 
@@ -54,8 +55,12 @@ What the app does when a feature is missing:
 ## Where things are
 
 ```
-index.html                 shell (roadmap home, stage view, feedback sheet, menu)
-src/app.js                 router, screen lifecycle, menu, captions, sound gate
+index.html                 shell (roadmap home, stage view, bottom dock, menu)
+src/app.js                 router, screen lifecycle, feedback sheet, menu, captions, sound gate
+src/narrator.js            the narrator panel in the dock (follows the narrator's voice,
+                           back / next, hear again, hide)
+src/narrator-figure.js     the narrator as a figure on her own screen (talking clip, still picture)
+src/narrator-board.js      her own screen: figure, board with points, Continue; the stage openings
 src/styles.css             design system (layout, type and spacing follow the reference site)
 src/content/segment2.js    SINGLE SOURCE OF TRUTH: 49 screen records, every spoken line,
                            options, answer keys, feedback, the reading passage, UI microcopy
@@ -67,22 +72,24 @@ src/components/            one component per screen type (story, walk, speak, li
                            walk3d.js is the three.js view of the walking game
 vendor/three/              three.js r187 (MIT licence), bundled so nothing loads from a CDN
 src/engine/                state, audio, recording, scene animation, LMS adapter
-src/art/                   interface icons, and the code-drawn art still used by the 24
-                           placeholder action cards
+src/art/                   interface icons, and code-drawn figures, props and backgrounds
+                           (no scene uses the drawn figures any more)
 assets/art/                supplied illustrations (scenes/, cards/), the walking-game layers
                            cut from them (walk/), the six word icons (words/) and the
-                           pictures supplied on their own (supplied/); index.json maps
+                           pictures supplied on their own (supplied/); generated/ holds the
+                           24 ChatGPT action cards; index.json maps
                            source file → output
 assets/audio/              preview voice files and ambience loops
 assets/ui/mic.svg          microphone icon exported from the Figma component
 assets/manifest.json       every audio and art asset with its status
                            (supplied / derived / preview / missing)
 references/                expected location of the three art reference images (empty)
-tools/                     server, art importer, asset builder, validator, smoke tests
+tools/                     server, art importer, asset builder, validator, smoke tests;
+                           tools/lib/layout-audit.mjs is the overlap check behind `npm run audit`
 QA.md                      what was tested, results and limits
 ```
 
-The visual design (dark navy frame, light rounded panel, Outfit typeface, roadmap home page, stage header with progress dots, instruction bar, option cards, bottom feedback bar, one floating menu button) follows the course's Module 1 / Segment 1 build at `module-1-segment-1.vercel.app`. An earlier pass followed `segment-5-reading.vercel.app`, which belongs to the same design family; where the two differ, the Module 1 / Segment 1 build wins. The Outfit font file is bundled locally under the SIL Open Font License.
+The visual design (dark navy frame, light rounded panel, Outfit typeface, roadmap home page, stage header with progress dots, instruction bar, option cards, feedback bar and menu button at the bottom) follows the course's Module 1 / Segment 1 build at `module-1-segment-1.vercel.app`. An earlier pass followed `segment-5-reading.vercel.app`, which belongs to the same design family; where the two differ, the Module 1 / Segment 1 build wins. The Outfit font file is bundled locally under the SIL Open Font License.
 
 ### Layout rules taken from the reference site
 
@@ -93,25 +100,28 @@ These were measured on `module-1-segment-1.vercel.app` as it stood on 23 Decembe
 | **One screen, one window.** On a desktop window (wider than 900 px and at least 560 px tall) the stage fills the window and nothing scrolls. Pictures take the height that is left. Everything else is drawn at the window's zoom (1 at 1366 × 768, 1.13 at 1440 × 900, 1.5 at 1920 × 1080) and is made smaller in steps of 0.04 only when it would not fit. Tablets and phones flow and scroll. | `Fit` in [src/app.js](src/app.js); the `body.fit` rules in [src/styles.css](src/styles.css) |
 | **Home page.** Grey module line, heavy segment title (52 px at 1440 × 900), stages on a vertical line with the chosen stage as a white card around its text, and on the right the stage name (67 px), one line about it, two number tiles and the Start pill. | `.crumb`, `.map-title`, `.rm-step`, `.rm-txt`, `.ov-title`, `.ov-short` |
 | **Stage header.** Back button, progress dots, then the stage name at 33 px × the window zoom (37 px at 1440 × 900). Listen, captions and full-screen buttons at the right. | `.stage-head`, `.st-title h1` |
-| **Instruction bar.** White, blue left edge, 22 px text × the window zoom (25 px at 1440 × 900), weight 650, with a blue ring while the narrator speaks. | `.instr` |
+| **Instruction bar.** White, blue left edge, 22 px text × the window zoom (25 px at 1440 × 900), weight 650. | `.instr` |
 | **Type scale and colours.** Nine sizes (`--fs-13` … `--fs-64`); ink `#0E1A40`, grey `#5B6275`. Text is enlarged **once**: on the home page and in the feedback bar the sizes grow with the window width; inside the stage they are fixed and the fit-to-window zoom enlarges them. | top of [src/styles.css](src/styles.css); `body.fit .stage-view` |
 | **Cards and options.** White cards, 18 px corners, 16 px padding. An answer is a white card with a 2 px light border and 22 px semi-bold text; the hint above the answers is small grey text. Correct turns green with a dark green border, a wrong pick turns grey. | `.box`, `.act-hint`, `.opt` |
 | **Buttons.** Pills, 11 × 24 px padding, weight 650, navy for the main action, light grey for the others, grey text when disabled. In an answer card the action sits at the bottom right. | `.btn`, `.box.col > .row:last-child`, `.act-row` |
-| **Microphone screens.** One wide picture (22 px corners) with the answer bar on its bottom edge. The empty bar says what to do in grey (“Tap to speak”, “Tap to answer”, “Listen first…”). Just above the bar, on the picture, a small white tip holds a one-line hint and the other choices as small outlined pills (the main one filled navy). A round replay button sits in the picture's top-left corner. Longer content (the example words, a microphone problem, the tone choice) goes in a row under the picture, which is only there when it has something in it. | [src/components/recorder.js](src/components/recorder.js); `.q2-pic`, `.ans-bar`, `.ans-tip`, `.pic-replay`, `.row-btns` |
-| **Feedback.** A full-width bar at the bottom: green for correct, amber for try again, white for information, a round icon at the left and the Continue pill at the right. | `.fb` |
-| **Floating buttons.** One menu button at the bottom left. Sound on / off is a switch in that menu. | `.jump-fab`; `openMenu` in [src/app.js](src/app.js) |
+| **Microphone screens.** One wide picture (22 px corners) with the answer bar on its bottom edge. The empty bar says what to do in grey (“Tap to speak”, “Tap to answer”, “Listen first…”). Just above the bar, on the picture, a small white tip holds a one-line hint and the other choices as small outlined pills (the main one filled navy); tip and bar are one flex column with a gap, so they cannot touch. A round replay button sits in the picture's top-left corner. Longer content (the example words, a microphone problem, the tone choice) goes in a row under the picture, which is only there when it has something in it. | [src/components/recorder.js](src/components/recorder.js); `.q2-pic`, `.ans-stack`, `.ans-bar`, `.ans-tip`, `.pic-replay`, `.row-btns` |
+| **Bottom dock.** One row at the foot of the panel, in the page flow: menu button at the left, the narrator panel in the middle, previous / next arrows at the right. Nothing in it is `position: fixed`. See [Narrator and bottom dock](#narrator-and-bottom-dock). | `.dock`, `.dock-mid`, `.part-nav` |
+| **Feedback.** A bar in the dock, in the narrator's place while it is up: green for correct, amber for try again, white for information, a round icon at the left and the Continue pill at the right. | `.fb` |
+| **Menu.** One button at the bottom left. Sound on / off and the narrator panel are switches in that menu. | `#menuBtn`; `openMenu` in [src/app.js](src/app.js) |
 
 ### Microphone bar (Figma component)
 
 The answer bar and microphone button keep the shape of the Figma component *Group 1* (node `289:2970` in the *Communication design* file): a white pill 1172 × 107 and a navy (`#0F1B41`) microphone button 108.4 across with a white ring, flush with the right end of the bar. The microphone icon is the exported file [assets/ui/mic.svg](assets/ui/mic.svg), used as drawn.
 
 - **One component, every recording screen.** All recording goes through `createRecorder`, so the bar and the tip appear on 2.1.3, 2.1.4, the six say rounds of 2.2.8 and the seven Stage 2.5 speaking screens (2.5.2 – 2.5.8).
-- **Sized to its box.** Every measurement is a share of the bar height, and the bar height is 8 % of the width of the picture or card it sits in (between 52 and 76 px). To change the size, edit `--bh` on `.ans-bar, .ans-tip` in [src/styles.css](src/styles.css).
+- **Sized to its box.** Every measurement is a share of the bar height, and the bar height is 8 % of the width of the picture or card it sits in (between 52 and 76 px). To change the size, edit `--bh` on `.ans-stack` in [src/styles.css](src/styles.css).
 - **Where the Figma design and the reference site disagree, and what I chose:**
   - Placeholder text. The Figma bar says “Your audio…”; the reference bar says what to do (“Tap to speak”). The app now follows the reference, because the latest request was to follow it and because the old instruction row under the picture is gone. The placeholder is a mid grey (`#8A90A0`, about 3 : 1 on white), darker than either design, so it can be read.
   - Recording (gradient button with a moving wave, timer in the bar), recording ready and disabled (grey button) keep the look they had before; neither design shows our states.
-  - On the white say card (2.2.8) a white bar would not be visible, so the bar is light grey there and the tip is plain text and pills inside the card, above the bar.
-  - On tablets and phones the tip sits under the picture instead of on it. On a narrow picture it would cover most of the scene.
+  - On the white say card (2.2.8) a white bar would not be visible, so the bar is light grey there. The card is one column, at most 680 px wide and centred: the picture with the word and its speaker beside it, then the answer bar, then the bar's own row (a short note on the left, buttons on the right, “Next word” at the right end once the learner has answered). Every row shares the same left and right edge. The six words above the card are a row of small chips (picture, word, a tick when said); the word on the card is the outlined one. Three columns of chips on a tablet, two on a phone, where the card stacks and centres.
+  - What was taken off this screen, because it repeated something already shown: the line “Word n of 6. Listen, then say it. There is no score.” (the instruction bar, the n/6 counter and the narrator cover it), the words “Listen to the example” under each speaker (still the button's spoken label), and the “Example” box under the card (the example's words are beside its speaker). When a new word starts, the narrator panel goes back to “Listen to the word. Now say it clearly.”
+  - On tablets the tip sits under the picture instead of on it, and on phones the answer bar does too. On a small picture they would cover the scene and the labels drawn in it.
+  - On a desktop picture narrower than 640 px (the tone screens on a small laptop) the tip shows only its buttons, so it stays on one row.
 
 Where this app differs from the reference on purpose:
 
@@ -121,18 +131,68 @@ Where this app differs from the reference on purpose:
 - **A wrong pick keeps a small icon** as well as turning grey, and a correct one keeps its tick, so the result is not shown by colour alone.
 - The feedback bar keeps a **Continue** button on every screen. The learner chooses when to move on, because the feedback line is also spoken.
 - The answer bar has no text box and there is no “Type instead” or “Skip for now”. These screens are speaking practice; the other choice offered is “Practise aloud without recording”.
-- No narrator character, clock or “Clue” button. Those belong to the reference's own content.
+- No clock or “Clue” button. Those belong to the reference's own content. The narrator has her own screen at the segment opening and a panel in the dock on every other screen (next section).
 - Pictures keep their 16 : 9 shape and are centred, because speech bubbles and speaker badges are placed on them by position.
 - Stage 2.5 tone screens keep the Calm / Urgent choice in a row under the picture.
+
+### Narrator and bottom dock
+
+Added on 28 December 2026. The narrator follows the pattern of the Module 1 / Segment 1 build, whose source I read on that day (`js/seg1.js`, `js/kit.js`, `js/narrator.js`): the narrator opens the segment with a welcome and the goals, sets the scene, gives a task line on each part, gives feedback, and links to what comes next; every line has a recorded clip and its words are shown at the bottom of the screen while she speaks. That build's words are about greetings, so none of them are used here.
+
+**Where the narrator's words come from**
+
+| What the panel shows | Source |
+|---|---|
+| The narrator line of a screen (25 of the 49 screens open with one), feedback lines and the closing lines | The supplied script, unchanged (`LINES` in [src/content/segment2.js](src/content/segment2.js)). These were already spoken; now they are also shown. |
+| Segment opening on the first screen: welcome, four goals, scene | **Six new lines written for this build** (`n_open_hi`, `n_open_g1`–`g4`, `n_open_story`). The shape is the Module 1 / Segment 1 opening (“…you will learn to do four things”, the list, then the scene). The four goals are the four learning outcomes in the build spec, word for word; the scene line restates the brief (“Monday … the person in charge”). **Not approved copy: needs editorial sign-off.** |
+| Text reminder on the 23 screens the script gives no narrator line (walking game, six word cards, eight listening rounds, eight urgency questions) | A sentence the learner has already heard or read, unchanged: the 2.1.1 instruction, or part of the narrator line that introduced the activity (`NARRATION.remind`). Shown as text only; nothing new is spoken on these screens. `npm run validate` fails if a reminder stops matching its source. |
+| “Stage complete” and “Next: *stage name*” on the last screen of a stage | Interface microcopy (`NARRATION.stageDone`, `NARRATION.nextStage`) plus the stage title. |
+
+**The narrator's own screen (segment opening and every stage opening)**
+
+Added on 28 December 2026 from a screenshot of the Module 1 / Segment 1 opening. The first screen (2.1.1) now opens on the narrator's own screen, built like that build's `board()` in `js/seg1.js`:
+
+- She stands on the left, on the bottom edge of a cream box, and speaks. Her lips move while her voice is heard.
+- A white board with a brown border on the right shows “In this segment, you will learn to:” and the four goals, which come up one by one as she says them (the one she is on is highlighted).
+- **Continue** on the board is offered when she has finished (at once on a later visit) and takes keyboard focus. It leads to the story picture, where she says the scene line and the person in charge speaks.
+- While she is on her own screen the instruction bar, her panel in the dock and “Skip animation” are not shown, as on the reference. With captions on, her words appear in the captions line.
+- It is the first step of screen 2.1.1, not a 50th screen: the screen count, the progress dots and the saved data are unchanged. The same holds for the stage openings below.
+- **Her pictures** are in `assets/art/narrator/` and were made on 28 December 2026 from the supplied narrator drawing (orange safety vest, cream kurta), the same person as in the supplied desk scene (2.1.5): `narrator-vest-talk.webm`, a 750 × 900 transparent clip that plays forward and then backward so it loops without a jump; `narrator-vest-talk.webp`, the same clip as an animated picture for Safari; and `narrator-vest-idle.webp`, one still frame. The six mouth shapes and the blinks were drawn by ChatGPT over the supplied face, the breathing was added with sprite-gen, and the head and hand movement with a separate script. [src/narrator-figure.js](src/narrator-figure.js) runs the clip while she speaks and settles on a closed-mouth frame when she stops. Her lips follow a general talking loop, not the exact words. With reduced motion only the still frame is shown. **The generated mouth shapes and the finished clip need sign-off.**
+- **Every later stage opens on the same screen** ([src/narrator-board.js](src/narrator-board.js), called from `openScreen` in [src/app.js](src/app.js)). The board shows “Stage 3 of 6”, the stage name, and the narrator line the script already gives that stage's first screen, one sentence per point:
+
+  | Stage | First screen | Line on the board (unchanged from the script) |
+  |---|---|---|
+  | 2.2 Warning Word Game | 2.2.1 | “Tap each card. Listen to the warning and find out what it means.” |
+  | 2.3 Hear it, act on it | 2.3.1 | “You will hear eight warnings. Listen for the important word. Choose the picture that shows what to do.” |
+  | 2.4 How urgent is it? | 2.4.1 | “Some warnings are calm. Others tell you to act immediately. Listen carefully and decide how quickly you should act.” |
+  | 2.5 Give the right warning | 2.5.1 | “You can also use warning words to keep someone safe. Listen to this example.” |
+  | 2.6 Why warnings are short | 2.6.1 | “You have heard and given short warnings. Why are warnings short? Read about a warning used by sailors and pilots.” |
+
+  - **No new words are spoken.** The only added text is “Stage *n* of 6” (`NARRATION.stageKicker`), which the page already announced to screen readers. `npm run validate` fails if a stage's first screen has no narrator line.
+  - The line is one voice clip, so each sentence comes up when the clip has reached its share of the words (by the clock when the device voice or the text fallback is used). The timing is approximate.
+  - The opening shows when the learner enters the stage from the home page or from the stage before. It does not show when they come back to the first screen from inside the stage (for example from a word card to the card hub).
+  - After **Continue** the first screen starts without saying that line again; her panel in the dock shows it and can replay it. As a result screens 2.3.1 and 2.4.1, which only present that line, are complete as soon as they appear: the learner sees their picture and presses Start. 2.3.1 lists the same three sentences again as steps. Whether those two screens should keep their own wording is an open editorial point.
+  - On a later visit Continue is offered at once.
+- The other narrator moments inside a stage keep their own pictures (her desk in 2.1.5, the summaries) with her words in the dock panel. The reference's second narrator layout (narrator beside the stage picture with her words under it, word by word) is not built.
+
+**How the dock panel works**
+
+- The panel shows one line at a time. It shows the screen's first line as soon as the screen opens and follows the voice as each new narrator line is spoken. **Back / Next** step through the lines said so far on this screen (with a count, “2 / 3”; they appear once there is more than one line), the speaker button plays the shown line again, and **Hide** folds the panel into a small “Narrator” button. Hiding is remembered (also a switch in the menu). A hint or note in the feedback bar has a close button (×) that gives the panel its place back; once **Continue** is offered, the bar stays.
+- **Audio hook.** The Module 1 / Segment 1 narrator uses recorded audio, so this one does too: a step with a line ID plays `assets/audio/narration/<line ID>.mp3` through the audio manager, with the device voice as the fallback, like every other line. The six new lines have synthetic preview clips made with `node tools/build-assets.mjs --audio=missing`. Text reminders have no voice.
+- **Never an assessed warning.** Only lines whose speaker is the narrator reach the panel, and the validator checks that no assessed line is a narrator line. The warnings in Stages 2.3, 2.4 and 2.6.4 are therefore never shown before the answer.
+- **Portrait.** A crop of her still frame (`assets/art/narrator/narrator-vest-idle.webp`), so the face in the dock is the figure from her own screen.
+- **The dock is in the page flow.** Menu, narrator panel and arrows are one grid row under the stage. The feedback sheet takes the narrator's place while it is up, so the stage does not change size when feedback appears. Captions are a line above that row; with captions on, the line keeps its place when empty. On a desktop window the row ends the one-window layout; on tablets, phones and short windows the page scrolls and the dock stays at the foot of the window as a solid bar, with the narrator's card on one row and her buttons between the menu and the arrows.
+- **Captions and the narrator.** While the panel is shown, the narrator's words are in the panel and the captions line carries the other voices. While the panel is hidden, or the feedback sheet has its place, the narrator's words go to the captions line (if captions are on).
 
 ## Preview versus production
 
 ### Release blockers
 
 1. **Reading passage R-A3 is not approved.** Screen 2.6.1 uses the draft from the build spec and shows a small "Draft reading text – awaiting editorial approval" notice. `READING.approved` is `false` in the content file and `npm run validate` prints this as a release blocker.
-2. **All 115 voice files are synthetic** (macOS system voices, pitch and tempo adjusted per speaker and tone). The calm / urgent pairs in Stage 2.4, the tone models in Stage 2.5 and the A / B clips in 2.6.4 need performed human recordings before they can be used to assess listening for urgency. Synthetic speech is not a valid substitute for that judgement.
-3. **Artwork is partly placeholder and none of it is signed off.** The supplied illustration set is used wherever a picture exists (60 manifest entries `supplied`, 13 `derived` from supplied pictures). 24 action cards in Stage 2.3 are still drawn in code (`preview`). See [Artwork status](#artwork-status). I have not been told that the supplied set is approved final art, so nothing is marked `final`.
+2. **All 121 voice files are synthetic** (macOS system voices, pitch and tempo adjusted per speaker and tone). The calm / urgent pairs in Stage 2.4, the tone models in Stage 2.5 and the A / B clips in 2.6.4 need performed human recordings before they can be used to assess listening for urgency. Synthetic speech is not a valid substitute for that judgement.
+3. **Artwork is partly AI-generated and none of it is signed off.** The supplied illustration set is used wherever a picture exists (60 manifest entries `supplied`, 13 `derived` from supplied pictures). 24 action cards in Stage 2.3 were generated with ChatGPT (`generated`) and need the same review as any new art, including whether AI-generated pictures are acceptable for this course. See [Artwork status](#artwork-status). I have not been told that the supplied set is approved final art, so nothing is marked `final`.
 4. **The eight ambience loops are generated noise beds**, not recorded locations.
+5. **The testing menu must be removed.** `dev-menu/` adds a page-jump menu in the top-left corner that shows screen IDs, which learners must not see. Delete the folder and the line marked `DEV MENU` in `index.html` (see [Testing menu](#testing-menu-dev-menu)). `npm run validate` prints a reminder while it is there.
 
 ### Artwork status
 
@@ -140,11 +200,12 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 
 | Where | What is shown |
 |---|---|
+| Narrator's own screens (2.1.1 and every stage opening) and the dock portrait | The supplied narrator drawing, animated: mouth shapes and blinks generated with ChatGPT (see [Narrator and bottom dock](#narrator-and-bottom-dock)) |
 | 2.1.1, 2.1.4, 2.1.5, 2.6.5 | Supplied scenes, cross-faded between the supplied key frames |
 | 2.1.2 walking game | A 3D corridor drawn with three.js in the colours of the supplied corridor picture, with the supplied hands-and-box picture and the colleague cut out of the supplied frames: see below |
 | 2.1.3 replay | Supplied overhead map with a moving marker and labels drawn over it |
 | 2.2 vocabulary cards | **Card fronts** (hub 2.2.1, say round 2.2.8, summary 2.2.10, My Words) show the six supplied word icons: red raised palm, eye, caution triangle, flame, worker calling for help, boot on a marked step. Each sits on a tinted disc drawn in code. **Card backs:** "Watch out" uses a supplied card. The other six backs (Stop, Careful, Fire, Help, Mind the step, Mind your head) are **crops of supplied Stage 2.3 / 2.4 scenes**, because no vocabulary pictures were supplied |
-| 2.3 situations | Eight supplied scenes. Action cards: supplied for the market (2.3.3) and fire (2.3.5) only |
+| 2.3 situations | Eight supplied scenes. Action cards: supplied for the market (2.3.3) and fire (2.3.5); generated with ChatGPT for the other six rounds |
 | 2.4 urgency | Supplied start and outcome frames for every pair; supplied pictures on the A / B / C options and the three clue cards |
 | 2.5 speaking | Supplied scenes; 2.5.1 sets the example words inside the empty speech bubble drawn in the picture |
 | 2.6 reading | Supplied boat picture, reason icons, trolley card and Listen / Understand / Act icons |
@@ -161,13 +222,12 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 - **Fallback.** With reduced motion on, on a browser without WebGL, or with `?walk=2d`, the activity runs on flat layers cut from the supplied corridor pictures instead (clean corridor, trolley) with the same supplied hands picture, and ends on the supplied "safe" or "near miss" frame. The cut-outs are automatic and slightly rough in places.
 - The two colleague cut-outs are also automatic. They hold up at game size but are not clean enough for close-up use: the trouser hems and the handle below his hand are patched.
 
-**Still placeholder (drawn in code, different style from the supplied set):**
+**Generated with ChatGPT (28 December 2026), awaiting sign-off:**
 
-- 24 action cards in Stage 2.3: road (2.3.2), kitchen (2.3.4), home shelf (2.3.6), street help (2.3.7), stairs (2.3.8), store room (2.3.9), four cards each.
+- 24 action cards in Stage 2.3, in `assets/art/generated/`, made from the supplied scenes and market / fire cards as references: road (2.3.2), kitchen (2.3.4), home shelf (2.3.6), street help (2.3.7), stairs (2.3.8), store room (2.3.9), four cards each.
 
 **Still needed from the illustrator** (also listed under `artMissing` in `assets/manifest.json`):
 
-- The 24 action cards above, square, in the style of the market and fire cards.
 - Vocabulary pictures for Stop, Careful, Fire, Help, Mind the step and Mind your head, if crops are not acceptable.
 - Outcome frames for 2.5.2 (hot pan), 2.5.3 (open drain) and 2.5.4 (wet floor). Those screens currently finish with a camera move on the single supplied picture.
 - A start frame for 2.4.9 without the cable in view. The screen currently opens on a crop of the supplied picture that leaves the cable out, and widens after the answer.
@@ -189,6 +249,8 @@ Also not supplied: the Segment 1 environments and character art, and any LMS con
 - **Replay rules.** Stage 2.3 follows the spec exactly (no replay before the first answer, one replay after). The spec does not limit replays in Stage 2.4 or 2.6.4, so I allowed the learner to replay those freely once the clip has played. Say if you want them limited too.
 - **Recording limits.** 15 s for 2.1.4 (as specified) and the vocabulary rounds; 20 s for 2.1.3 and Stage 2.5.
 - **Transcript-support mode** (Menu → settings) lets a learner show the words before answering a listening question. Any round where it is used is saved as `supported: true, unaided: false`.
+- **The narrator's animation is partly AI-generated.** The drawing was supplied; the mouth shapes and blinks were generated from it on 28 December 2026 and have not been signed off. To use another clip, replace the three `narrator-vest-*` files in `assets/art/narrator/` (same 750 × 900 framing) and update the closed-mouth frames in `src/narrator-figure.js`.
+- **The six narrator opening lines are new copy** (see [Narrator and bottom dock](#narrator-and-bottom-dock)). They are spoken and shown on the first screen and have not been reviewed by anyone. If they are not wanted, remove `opening: true` from screen 2.1.1 in the content file and the screen starts with the person in charge, as before.
 - **Interface microcopy that is not in the curriculum script** needs editorial review. It lives in the `UI` object and stage `blurb` fields in `src/content/segment2.js`, plus short control labels and hints inside the components (for example "Hold to Walk", "Tap the picture that shows what to do.", "Listen again", "Replay used", "Choose A", "Read again", "Saved to My Words"). No curriculum line, option or feedback sentence was changed.
 - **Segment 3 is not in this package.** The last screen's button reads "Continue to Segment 3", emits the completion callback and then shows a clear end state.
 
@@ -226,7 +288,8 @@ The importer matches files by name (the table is at the top of the script), so a
 
 Each screen's picture is a scene spec in `src/content/scenes.js`:
 
-- **A new picture for a placeholder card:** add the file to the importer's card table, then change the spec from the code-drawn layers to `card('<output id>')`.
+- **Replacing a generated card with a supplied one:** add the file to the importer's card table, then change the spec from `made('…')` to `card('<output id>')`.
+- **Replacing a generated card with another generated one:** convert the square picture with `cwebp -q 82 -resize 640 640 new.png -o assets/art/generated/<id>.webp`. The importer does not touch this folder.
 - **A scene with several key frames:** `frames: { start: S('…'), calm: S('…') }`. Components cross-fade between frames with `scene.show('<name>')`.
 - **Camera:** `view: [x, y, w, h]` on a 1920 × 1080 canvas sets the opening crop; components move it with `scene.tweenView(...)`.
 - **Speaker badge:** `voice: { <speaker>: [x, y] }` places the small "speaking" badge next to a character's head.
@@ -254,11 +317,23 @@ Delivery: a DOM event `watchout:<name>` on `window`; a call to `window.WatchOutH
 
 `?debug=1` unlocks every screen, adds a "Jump to…" list to the menu and accepts `&screen=2.4.3` to open a screen directly (and `&trigger=3` to fix the trolley timing). Learners never see these controls without the query string.
 
+### Testing menu (`dev-menu/`)
+
+A hamburger button in the top-left corner that lists Home and all 49 screens by stage, for testers. **Testing only: it is not part of the learner's build.**
+
+- **Use:** open the menu and pick a page. The page on show is highlighted and its ID is on the button. The menu closes when you pick a page, click outside it, press Escape or press the button again; a click outside does not press what is under it.
+- **Locked pages:** the first jump reloads the page with `?debug=1`, which unlocks every screen; after that, jumps happen in place and the address follows the page, so a browser refresh returns to the page being tested. Jumping marks nothing complete, but it does move the saved resume point to the page you jumped to, and anything you finish while testing is saved as usual (menu → Start again clears it).
+- **Where it sits:** on a desktop window it is a tab on the dark frame. On tablets, phones and short windows it has a 30 px strip of its own above the page, so those layouts sit 30 px lower than a learner will see them. Add `?devmenu=0` to look at a page without it.
+- **Automated tests** (`npm test`, `npm run audit`) run without the menu, because they test the learner's build. `node dev-menu/check.mjs` checks the menu itself.
+- **Remove it:** delete the `dev-menu/` folder and the one line marked `DEV MENU` in `index.html`. Nothing in `src/` refers to it. Then delete this section and release blocker 5.
+
 ## Known limits
 
 - Tested in one browser only (see above).
 - Sizes were matched to the reference at 1440 × 900. On larger windows the reference enlarges some text twice (by window width and by its zoom); this app enlarges text once, so on a 1920 × 1080 window body text here is somewhat smaller than on the reference. This was kept on purpose after the text was reported as too big.
-- The fit-to-window layout was checked at 1366 × 768, 1440 × 900 and 1920 × 1080. At 1366 × 768 the two reading-question screens are drawn a little smaller (2.6.2 at 96 %, 2.6.3 at 92 %) so the whole passage fits; on shorter desktop windows screens are drawn smaller still (down to 70 %) before the stage starts to scroll. Other window shapes, browser zoom levels and real projectors were not checked.
+- The layout audit (`npm run audit`) was run at 1440 × 900, 1280 × 720, 768 × 1024 and 375 × 667 after the narrator and dock were added. The dock takes about 80 px of height, so on a short desktop window a few dense screens are drawn smaller to keep everything in one window: at 1280 × 720 the Stage 2.3 summary (2.3.10) and reading question 2.6.2 are drawn at 88 % and 2.6.3 at 84 %; every other screen is at full size. On shorter desktop windows screens are drawn smaller still (down to 70 %) before the stage starts to scroll. At 768 × 1024 and 375 × 667 the page scrolls on purpose and the dock stays at the foot of the window. 1366 × 768 and 1920 × 1080 were covered by the `layout` suite's simpler scan, not by the audit. Other window shapes, browser zoom levels and real projectors were not checked.
+- The narrator figure was run in headless Chrome only. Safari takes a different path (an animated picture instead of the transparent video) that was not run. Her lip movement is a looping clip, not matched to the words.
+- The narrator panel was checked by script and in screenshots only. Nobody has heard the six new opening clips, and the panel was not tried with a screen reader or on a real phone.
 - The reference site was copied by measurement, not from its source design files. Sizes are close to it but were not compared pixel by pixel, and the reference was measured at 1440 × 900 only (its phone and tablet layouts were not looked at).
 - The 3D walking game needs WebGL. It was run in desktop Chrome only; frame rate on phones and older laptops has not been measured. Without WebGL the flat version is used automatically.
 - The supplied pictures show different lead characters from scene to scene (for example the learner's hands in 2.1.2, a man in Stage 2.4, a woman in Stage 2.3). I used them as supplied and did not try to reconcile them.

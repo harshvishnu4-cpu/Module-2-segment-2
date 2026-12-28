@@ -75,6 +75,9 @@ export function vocabCard(ctx) {
 }
 
 // ---- 2.2.8 listen and say (six subrounds) -------------------------------------------
+// "Watch out / Look out": when it wraps, the slash stays at the end of the first line, never at the start of the second
+const noOrphanSlash = t => t.replace(/ \/ /g, '\u00A0/ ');
+
 export function vocabSay(ctx) {
   const { screen, store } = ctx;
   const rounds = screen.subrounds;
@@ -91,7 +94,7 @@ export function vocabSay(ctx) {
     rounds.forEach((r, i) => {
       const w = wordOf(r.wordId);
       strip.append(h('button', { class: 'vcard small' + (done(r) ? ' seen' : '') + (i === cur ? ' cur' : ''), type: 'button', 'aria-label': `${w.say}${done(r) ? ', said' : ''}`, 'aria-current': i === cur ? 'true' : null, onclick: () => { cur = i; renderRound(); } },
-        tick(), h('span', { html: PICTO[w.pictogram] }), h('b', { text: w.say })));
+        tick(), h('span', { html: PICTO[w.pictogram] }), h('b', { text: noOrphanSlash(w.say) })));
     });
     const n = rounds.filter(done).length;
     ctx.setSub(`${n}/6`);
@@ -99,15 +102,17 @@ export function vocabSay(ctx) {
 
   function renderRound() {
     ctx.stopVoice();
+    ctx.narratorToStart();   // a new word: the narrator shows “Listen to the word…” again, not the line about the last recording
     renderStrip();
     const r = rounds[cur], w = wordOf(r.wordId);
     host.innerHTML = '';
     const btns = w.audio.map(a => {
       const b = speakerBtn(`Listen to the example: ${ctx.line(a).text}`, () => playAll(ctx, [a], b));
-      return h('div', { class: 'speaker' }, b, h('div', { class: 'speaker-txt' }, h('b', { text: ctx.line(a).text }), h('span', { text: 'Listen to the example' })));
+      // one speaker per example, labelled with its words only (the button's own label says "Listen to the example")
+      return h('div', { class: 'speaker' }, b, h('div', { class: 'speaker-txt' }, h('b', { text: ctx.line(a).text })));
     });
-    const card = [h('span', { class: 'say-pic', html: PICTO[w.pictogram] }), h('b', { class: 'say-word', text: w.word }), h('div', { class: 'row center' }, btns)];
-    const nextBtn = h('button', { class: 'btn primary', type: 'button', hidden: true });
+    const card = [h('span', { class: 'say-pic', html: PICTO[w.pictogram] }), h('b', { class: 'say-word', text: noOrphanSlash(w.word) }), h('div', { class: 'say-spk' }, btns)];
+    const nextBtn = h('button', { class: 'btn primary say-next', type: 'button', hidden: true });
     const rec = createRecorder(ctx, {
       maxSeconds: screen.recorder.maxSeconds, prompt: `Say: ${w.say}`,
       onSubmit: async res => {
@@ -118,15 +123,19 @@ export function vocabSay(ctx) {
         const fb = ctx.line(screen.audio.feedback).text;
         ctx.feedback({ kind: 'info', title: w.say, text: fb });
         if (first && rounds.filter(done).length === 1) await ctx.say(screen.audio.feedback);
-        rec.setCompare({ label: 'Example', lines: w.audio, html: w.audio.map(a => esc(`“${ctx.line(a).text}”`)).join(' &nbsp; '), onReplay: n => store.saveResponse(screen.id, { modelReplays: n }, r.id) });
+        // the example's words are already on the card, beside its speaker, so no second copy under the card
+        rec.setCompare({ label: 'Example', lines: w.audio, onReplay: n => store.saveResponse(screen.id, { modelReplays: n }, r.id) });
         const remaining = rounds.findIndex(x => !done(x));
         if (remaining === -1) { nextBtn.hidden = true; ctx.complete({ rounds: 6 }); }
         else { nextBtn.hidden = false; nextBtn.textContent = 'Next word'; nextBtn.onclick = () => { cur = remaining; ctx.clearFeedback(); renderRound(); }; }
       }
     });
     rec.frame.classList.add('card', 'fit-in');
-    rec.frame.prepend(h('p', { class: 'act-hint say-hint', text: `Word ${cur + 1} of 6. Listen, then say it. There is no score.` }), ...card);
-    rec.extra.append(nextBtn);
+    rec.frame.prepend(...card);
+    // On this card the answer bar comes first and its row of buttons follows it (in the page order too, so Tab matches what is seen).
+    // "Next word" joins that row, at its right end, instead of sitting in a row of its own under the card.
+    rec.stack.append(rec.tip);
+    rec.tip.append(nextBtn);
     host.append(rec.el);
     (async () => {
       rec.lock(true);

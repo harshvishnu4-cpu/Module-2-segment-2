@@ -1,6 +1,7 @@
-// App controller: router, screen lifecycle, shell chrome (roadmap, header, feedback
-// sheet, menu, captions, sound gate) and the context object handed to components.
-import { SEGMENT, STAGES, SCREENS, SCREEN_BY_ID, screensOfStage, LINES, WORDS, CLUES, UI } from './content/segment2.js';
+// App controller: router, screen lifecycle, shell chrome (roadmap, header, the bottom dock with the
+// narrator panel, feedback sheet, captions and screen arrows, menu, sound gate) and the context
+// object handed to components.
+import { SEGMENT, STAGES, SCREENS, SCREEN_BY_ID, screensOfStage, LINES, WORDS, CLUES, UI, NARRATION } from './content/segment2.js';
 import { scene as sceneSpec } from './content/scenes.js';
 import { Store } from './engine/state.js';
 import { AudioManager } from './engine/audio.js';
@@ -9,6 +10,8 @@ import { Scene, ensureArtDefs } from './engine/motion.js';
 import { h, $, esc } from './engine/dom.js';
 import { ICON, PICTO } from './art/icons.js';
 import { COMPONENTS } from './components/index.js';
+import { createNarrator } from './narrator.js';
+import { stageOpener } from './narrator-board.js';
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('debug') === '1';
@@ -20,7 +23,7 @@ const ui = {
   home: $('#homeView'), stage: $('#stageView'), steps: $('#rmSteps'), overview: $('#overview'), segProg: $('#segProg'),
   back: $('#backBtn'), dots: $('#stDots'), name: $('#stName'), where: $('#stWhere'), listen: $('#listenBtn'), cc: $('#ccBtn'),
   instr: $('#instr'), instrText: $('#instrText'), instrSub: $('#instrSub'), body: $('#stBody'),
-  fb: $('#fb'), fbIco: $('#fbIco'), fbMsg: $('#fbMsg'), fbNext: $('#fbNext'),
+  fb: $('#fb'), fbIco: $('#fbIco'), fbMsg: $('#fbMsg'), fbNext: $('#fbNext'), fbClose: $('#fbClose'),
   gate: $('#soundGate'), gateBtn: $('#soundGateBtn'),
   modal: $('#modal'), modalCard: $('#modal .modal-card'), modalTitle: $('#modalTitle'), modalBody: $('#modalBody'), modalBtns: $('#modalBtns'), modalClose: $('#modalClose'),
   menu: $('#menuBtn'), prev: $('#prevPart'), next: $('#nextPart'), cap: $('#cap'), live: $('#live')
@@ -64,6 +67,7 @@ const Fit = {
 };
 
 let current = null;          // { screen, scope, cleanup[] }
+let narrator = null;         // the narrator panel in the dock (src/narrator.js)
 let selectedStage = null;
 let modalReturnFocus = null;
 
@@ -102,6 +106,7 @@ function applySettings() {
   document.body.classList.toggle('reduced', reducedMotion());
   ui.cc.setAttribute('aria-pressed', String(s.captions));
   ui.cc.title = s.captions ? 'Captions on' : 'Captions off';
+  document.body.classList.toggle('cc-on', !!s.captions);   // the dock keeps a line free for captions, so the stage does not jump when one appears
   audio.applyVolume();
   if (!s.captions) ui.cap.hidden = true;
 }
@@ -164,6 +169,7 @@ function showHome() {
   audio.stopAll();
   document.body.classList.remove('in-stage');
   hideFb();
+  narrator.close();
   ui.stage.hidden = true; ui.home.hidden = false;
   Fit.run();
   document.title = `${SEGMENT.segmentLabel} · ${SEGMENT.title}`;
@@ -179,8 +185,8 @@ function showFb({ kind = 'good', title = '', text = '', html = '' }) {
   ui.fbIco.innerHTML = kind === 'good' ? ICON.check : kind === 'fix' ? ICON.retry : ICON.info;
   ui.fbMsg.innerHTML = `${title ? `<span class="fb-title">${esc(title)}</span>` : ''}<span class="fb-text">${html || esc(text)}</span>`;
   ui.fb.hidden = false;
-  document.body.classList.add('fb-on');
-  requestAnimationFrame(() => { document.body.style.setProperty('--fbLift', (ui.fb.offsetHeight + 10) + 'px'); Fit.later(); });
+  document.body.classList.add('fb-on');      // the sheet takes the narrator's place in the dock; nothing moves over the stage
+  Fit.later();
   announce([title, text].filter(Boolean).join('. '));
 }
 function hideFb() { ui.fb.hidden = true; ui.fbNext.hidden = true; document.body.classList.remove('fb-on'); Fit.later(); }
@@ -197,9 +203,10 @@ function teardown() {
   ui.cap.hidden = true;
 }
 
-function openScreen(id) {
+function openScreen(id, { opener = true } = {}) {
   const screen = SCREEN_BY_ID[id];
   if (!screen || !canOpen(id)) return showHome();
+  const cameFrom = current ? current.screen.stage : null;   // the stage the learner was in (null: from the home page or a reload)
   teardown();
   hideFb();
   const stage = STAGES.find(s => s.id === screen.stage);
@@ -217,6 +224,8 @@ function openScreen(id) {
   ui.instrText.textContent = screen.instruction || '';
   ui.instrSub.textContent = '';
   ui.instr.classList.remove('speaking');
+  ui.instr.hidden = false;
+  narrator.open(screen);
   ui.body.innerHTML = '';
   ui.body.className = 'stage-body t-' + screen.type;
   const review = isDone(id);
@@ -225,6 +234,7 @@ function openScreen(id) {
   if (screen.ambience) audio.ambience(screen.ambience.id, screen.ambience.level); else audio.stopAmbience();
 
   let listenFn = null;
+  let justSaid = null, justSaidUntil = 0;
   const guard = p => new Promise((res, rej) => Promise.resolve(p).then(v => { if (scope.alive) res(v); }, e => { if (scope.alive) rej(e); }));
   const ctx = {
     screen, stage, store, audio, lms, review, debug: DEBUG, el: ui.body, ui: UI,
@@ -233,12 +243,16 @@ function openScreen(id) {
     alive: () => scope.alive,
     guard,
     wait: ms => guard(new Promise(r => { const t = setTimeout(r, ms); cleanup.push(() => clearTimeout(t)); })),
-    say: (lineId, opts = {}) => guard(audio.say(lineId, opts)),
+    // (the line the narrator has just said on her own screen is not said again when the screen itself starts)
+    say: (lineId, opts = {}) => { if (lineId === justSaid && performance.now() < justSaidUntil) { justSaid = null; return Promise.resolve({ ok: true, method: 'opener' }); } return guard(audio.say(lineId, opts)); },
     async sayAll(ids, opts) { let last; for (const i of ids) last = await ctx.say(i, opts); return last; },
     stopVoice: () => audio.stopVoice(),
     line: lineId => LINES[lineId],
     setInstruction(text, sub = '') { ui.instrText.textContent = text; ui.instrSub.textContent = sub; },
     setSub(sub) { ui.instrSub.textContent = sub || ''; },
+    // The narrator's own screen: she stands on the stage, so the instruction bar and her panel in the dock step aside.
+    narratorOnStage(on) { ui.instr.hidden = !!on; narrator.setOnStage(on); Fit.later(); },
+    narratorToStart() { narrator.toStart(); },
     setListen(fn) { listenFn = fn; ui.listen.disabled = !fn; },
     feedback: showFb,
     clearFeedback() { if (!ui.fbNext.hidden) return; hideFb(); },
@@ -257,10 +271,13 @@ function openScreen(id) {
       ui.dots.innerHTML = list.map(s => `<i class="${s.id === id ? 'cur' : isDone(s.id) ? 'done' : ''}"></i>`).join('');
       setNext(true);
       if (opts.silent) return;
-      if (ui.fb.hidden) showFb({ kind: 'info', title: opts.title || 'Ready', text: opts.text || 'Continue when you are ready.' });
+      // the last screen of a stage says which stage comes next
+      const upNext = !screen.final && list[list.length - 1].id === id ? STAGES[STAGES.indexOf(stage) + 1] : null;
+      if (ui.fb.hidden) showFb({ kind: 'info', title: opts.title || (upNext ? NARRATION.stageDone : 'Ready'), text: opts.text ?? (upNext ? '' : 'Continue when you are ready.') });
+      if (upNext && !ui.fbMsg.querySelector('.fb-next')) ui.fbMsg.append(h('span', { class: 'fb-next', text: `${NARRATION.nextStage} ${upNext.title}.` }));
       ui.fbNext.textContent = screen.final ? `Continue to ${SEGMENT.nextSegment}` : opts.label || 'Continue';
       ui.fbNext.hidden = false;
-      requestAnimationFrame(() => { document.body.style.setProperty('--fbLift', (ui.fb.offsetHeight + 10) + 'px'); Fit.later(); });
+      Fit.later();
       if (!opts.noFocus) setTimeout(() => { if (scope.alive && !ui.fbNext.hidden && ui.modal.hidden) ui.fbNext.focus({ preventScroll: true }); }, 60);
     },
     goNext, goTo: openScreen, goHome: showHome
@@ -270,10 +287,29 @@ function openScreen(id) {
   current.listen = () => listenFn && listenFn();
   const comp = COMPONENTS[screen.type];
   if (!comp) { ui.body.textContent = 'This screen type is not available.'; return; }
-  try {
-    const off = comp(ctx);
-    if (typeof off === 'function') cleanup.push(off);
-  } catch (e) { console.error(e); ui.body.append(h('p', { class: 'note warn', text: 'Something went wrong on this screen. Use the arrows to move on.' })); setNext(true); }
+  const mount = () => {
+    try {
+      const off = comp(ctx);
+      if (typeof off === 'function') cleanup.push(off);
+    } catch (e) { console.error(e); ui.body.append(h('p', { class: 'note warn', text: 'Something went wrong on this screen. Use the arrows to move on.' })); setNext(true); }
+  };
+  // Stage opening: on entering a stage (from the home page or from the stage before, not from a screen of the same
+  // stage), the narrator first has her own screen and says the line the script gives this first screen. Continue
+  // then brings the screen itself, which does not say that line again. (The first stage opens with the goals: story.js.)
+  const line = opener && !screen.opening && list[0].id === id && cameFrom !== stage.id && typeof screen.audio?.intro === 'string' && LINES[screen.audio.intro]?.speaker === 'narrator' ? screen.audio.intro : null;
+  if (line) {
+    ui.body.className = 'stage-body t-opener';
+    stageOpener(ctx, { kicker: NARRATION.stageKicker(STAGES.indexOf(stage) + 1, STAGES.length), heading: stage.title, line, seen: review }).then(() => {
+      if (!scope.alive) return;
+      justSaid = line; justSaidUntil = performance.now() + 1500;
+      ui.body.innerHTML = '';
+      ui.body.className = 'stage-body t-' + screen.type;
+      mount();
+      ui.name.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      Fit.run();
+    });
+  } else mount();
   ui.name.tabIndex = -1; ui.name.focus({ preventScroll: true });
   window.scrollTo(0, 0);
   Fit.run();
@@ -334,6 +370,7 @@ function openMenu() {
     h('button', { class: 'menu-item', type: 'button', onclick: openNotes, html: `${ICON.notes}<span>My Notes<small>${Object.keys(st.notes).length ? 'Three clues saved' : 'Nothing saved yet'}</small></span>` }),
     h('div', {},
       (() => { const inp = h('input', { type: 'checkbox', 'aria-label': 'Sound', onchange: e => { store.setSetting('muted', !e.target.checked); applySettings(); } }); inp.checked = !s.muted; return h('div', { class: 'set-row' }, h('div', {}, 'Sound', h('small', { text: 'Voices, warnings and background sound.' })), h('label', { class: 'switch' }, inp)); })(),
+      (() => { const inp = h('input', { type: 'checkbox', 'aria-label': 'Narrator panel', onchange: e => { store.setSetting('narratorHidden', !e.target.checked); narrator.render(); } }); inp.checked = !s.narratorHidden; return h('div', { class: 'set-row' }, h('div', {}, 'Narrator panel', h('small', { text: 'Show the narrator’s words at the bottom of each screen.' })), h('label', { class: 'switch' }, inp)); })(),
       toggle('captions', 'Captions', 'Show the words for story and example audio.'),
       toggle('transcriptSupport', 'Transcript support for listening tasks', 'Lets you show the words before you answer. Saved as supported practice.'),
       toggle('reducedMotion', 'Reduce motion', 'Show scenes with little or no animation.'),
@@ -390,12 +427,22 @@ function init() {
   ui.menu.innerHTML = ICON.menu; ui.prev.innerHTML = ICON.back; ui.next.innerHTML = ICON.next;
   ui.modalClose.innerHTML = ICON.close; $('#soundGateIco').innerHTML = ICON.sound;
   $('#crumb').textContent = `${SEGMENT.module} · ${SEGMENT.segmentLabel}`;
+  narrator = createNarrator({ store, audio, say: id => (current && current.ctx ? current.ctx.say(id) : audio.say(id)) });
   syncFs(); applySettings(); Fit.watch();
+  new ResizeObserver(() => Fit.later()).observe($('#dock'));
 
   ui.back.addEventListener('click', showHome);
   ui.prev.addEventListener('click', () => { if (current) { const p = prevOf(current.screen); if (p) openScreen(p); } });
   ui.next.addEventListener('click', goNext);
   ui.fbNext.addEventListener('click', goNext);
+  // a hint or note (no Continue yet) can be closed, which gives the narrator panel its place back
+  ui.fbClose.innerHTML = ICON.close;
+  ui.fbClose.addEventListener('click', () => {
+    if (!ui.fbNext.hidden) return;
+    hideFb();
+    const to = [$('#narHide'), $('#narShow')].find(b => b && !b.hidden && b.offsetParent);   // the closed button is gone: keep the keyboard somewhere sensible
+    if (to) to.focus({ preventScroll: true });
+  });
   ui.listen.addEventListener('click', () => { audio.unlock(); current && current.listen && current.listen(); });
   ui.cc.addEventListener('click', () => { store.setSetting('captions', !store.state.settings.captions); applySettings(); });
   ui.menu.addEventListener('click', openMenu);
@@ -420,7 +467,10 @@ function init() {
     if (ev.type === 'voice') {
       const speakingNarr = ev.state === 'playing' && ev.speaker === 'narrator';
       ui.instr.classList.toggle('speaking', !!speakingNarr);
-      const show = ev.state === 'playing' && ev.caption && ev.text && (store.state.settings.captions || ev.method === 'text');
+      // The narrator's words are in the narrator panel. The captions line carries the other voices, and the
+      // narrator's too while the panel is hidden or the feedback sheet has its place.
+      const inPanel = ev.speaker === 'narrator' && !narrator.hidden && ui.fb.hidden && ev.log !== false && !(LINES[ev.id] && LINES[ev.id].fromPassage);
+      const show = ev.state === 'playing' && ev.caption && ev.text && !inPanel && (store.state.settings.captions || ev.method === 'text');
       if (show) { ui.cap.innerHTML = `<b>${esc(SPEAKER_NAMES[ev.speaker] || 'Voice')}:</b>${esc(ev.text)}`; ui.cap.hidden = false; }
       else if (ev.state !== 'loading') ui.cap.hidden = true;
     }
@@ -433,7 +483,7 @@ function init() {
     else { if (audio.ctx && audio.ctx.state === 'suspended' && audio.unlocked) audio.ctx.resume().catch(() => {}); if (resumeEl) audio.el.play().catch(() => {}); resumeEl = false; }
   });
 
-  window.__watchOut = { store, audio, lms, openScreen, showHome, SCREENS, debug: DEBUG };
+  window.__watchOut = { store, audio, lms, narrator, openScreen, showHome, SCREENS, debug: DEBUG };
   audio.loadManifest().finally(() => {
     const direct = DEBUG && params.get('screen');
     if (direct && SCREEN_BY_ID[direct]) openScreen(direct); else showHome();

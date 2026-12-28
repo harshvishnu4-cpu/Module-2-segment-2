@@ -1,6 +1,7 @@
 // Voice recorder widget, laid out like the course's "Your Turn" answer screen:
 // one wide picture with an answer bar on its bottom edge (status text, timer, round mic) and,
-// just above the bar on the picture, a small tip with a short hint and the secondary buttons.
+// just above the bar, a small tip with a short hint and the secondary buttons. Tip and bar are
+// stacked in one flex column (.ans-stack), which is the only thing placed on the picture.
 // Longer content (the example words, a microphone problem, the caller's own controls) goes in
 // a row under the picture, which is only there when it has something in it.
 // idle → permission → recording (timer, mic shows a moving wave) → review (listen / use)
@@ -26,7 +27,9 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', 
   const hint = h('p', { class: 'tip-text' });                   // one short line
   const acts = h('div', { class: 'row-acts' });                 // secondary buttons, as small pills
   const tip = h('div', { class: 'ans-tip' }, hint, acts);
-  const frame = h('div', { class: 'q2-frame' }, tip, bar);     // the caller puts its picture in here, before the tip and the bar
+  // tip and bar are one column (a flex stack with a gap), so the tip can never sit on the bar or the microphone
+  const stack = h('div', { class: 'ans-stack' }, tip, bar);
+  const frame = h('div', { class: 'q2-frame' }, stack);        // the caller puts its picture in here, before the stack
   const extra = h('div', { class: 'row-extra' });               // the caller's own controls (tone choice, next word)
   const note = h('div', { class: 'row-note' });
   const el = h('div', { class: 'q2-scene rec' }, h('figure', { class: 'q2-pic' }, frame), h('div', { class: 'row-btns' }, extra, note));
@@ -110,10 +113,10 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', 
       text.innerHTML = '<span class="bars"><i></i><i></i><i></i><i></i></span>Listen…';
     } else if (state === 'compare') {
       say(mode === 'aloud' ? 'Say it again and compare with the example.' : UI.compare);
-      note.append(h('div', { class: 'transcript model', html: `<small>${compare.label || 'Example'}</small>${compare.html}` }));
-      acts.append(
-        url && mode === 'recorded' ? btn('My recording', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }) : null,
-        btn('Example', ICON.sound, playModel, 'ghost', { 'data-act': 'play-model' }));
+      // the example's words under the picture; a caller that already shows them beside its own speaker leaves html out
+      if (compare.html) note.append(h('div', { class: 'transcript model', html: `<small>${compare.label || 'Example'}</small>${compare.html}` }));
+      if (url && mode === 'recorded') acts.append(btn('My recording', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }));   // (append(null) would print the word "null")
+      acts.append(btn('Example', ICON.sound, playModel, 'ghost', { 'data-act': 'play-model' }));
     } else if (state === 'error') {
       say(extra.kind === 'unsupported' ? 'Recording is not available here.' : 'The microphone did not start. Tap the mic to try again.');
       note.append(h('p', { class: 'note warn', role: 'alert', text: MIC_MESSAGES[extra.kind] || MIC_MESSAGES.unsupported }));
@@ -125,7 +128,7 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', 
   render();
 
   return {
-    el, frame, extra,
+    el, frame, extra, tip, stack,
     get state() { return state; },
     get attempts() { return attempts; },
     get modelReplays() { return modelReplays; },

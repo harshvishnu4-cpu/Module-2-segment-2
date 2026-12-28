@@ -38,8 +38,12 @@ function frameMarkup(spec, { title = '', only = null } = {}) {
   const box = sq ? 'x="0" y="0" width="1000" height="1000"' : 'x="0" y="0" width="1920" height="1080"';
   const shown = only ? [only] : names;
   const imgs = shown.map(n => `<image data-frame="${n}" href="${spec.frames[n]}" ${box} preserveAspectRatio="xMidYMid slice" opacity="${n === (only || first) ? 1 : 0}"/>`).join('');
+  // A square card in a wider frame leaves a strip at each side. On generated cards the outermost pixels are stretched
+  // over it, so a road or a counter runs on to the edge of the frame instead of stopping short.
+  const edge = (transform, inset) => `<image href="${spec.frames[shown[0]]}" ${box} transform="${transform}" style="clip-path:inset(${inset})"/>`;
+  const sides = spec.generated ? edge('translate(-400,0) scale(100,1)', '0 99% 0 0') + edge('translate(-98600,0) scale(100,1)', '0 0 0 99%') : '';
   const voices = only ? '' : Object.entries(spec.voice || {}).map(([id, [x, y]]) => `<g class="voice" data-voice="${id}" transform="translate(${x},${y})" opacity="0">${VOICE_ICON}</g>`).join('');
-  return `<svg class="scene-svg${sq ? ' sq' : ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid ${sq ? 'meet' : 'slice'}"${sq && spec.bgc ? ` style="background:${spec.bgc}"` : ''} role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${imgs}</g>${voices}</svg>`;
+  return `<svg class="scene-svg${sq ? ' sq' : ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid ${sq ? 'meet' : 'slice'}"${sq && spec.bgc ? ` style="background:${spec.bgc}"` : ''} role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${sides}${imgs}</g>${voices}</svg>`;
 }
 
 // Static markup for a scene spec (used for cards and thumbnails).

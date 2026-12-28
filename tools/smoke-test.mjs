@@ -1,4 +1,5 @@
-// Browser smoke tests:  node tools/smoke-test.mjs [--only=linear,walk,mic,gate,layout,access] [--shots=<dir>]
+// Browser smoke tests:  node tools/smoke-test.mjs [--only=linear,walk,mic,gate,layout,access,narrator] [--port=<n>] [--shots=<dir>]
+// Layout audit:         node tools/smoke-test.mjs --only=audit [--size=1280x720] [--fast] [--report=<file.json>] [--shots=<dir>]
 // Needs Google Chrome / Chromium and the dev dependency puppeteer-core (npm install).
 // Starts its own static server, then:
 //   linear  plays all 49 screens in order as a learner (no debug mode, no seeded state)
@@ -7,15 +8,21 @@
 //   gate    autoplay blocked → Enable sound control
 //   layout  every screen at four viewport sizes: no horizontal overflow
 //   access  keyboard-only path, reduced motion, transcript-support mode, reset
+//   narrator the narrator panel: opening, following the voice, back / next, hear again, hide / show, feedback in its place
+//   audit   (only when asked for) plays all 49 screens at 1440×900, 1280×720, 768×1024 and 375×667 and, in every
+//           state on the way, looks for overlapping pieces, covered controls, clipped text and unwanted scrolling
+//           (tools/lib/layout-audit.mjs). --fast plays the voice files three times faster.
 // Audio plays in real time (muted), so the full run takes roughly 15 minutes.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layoutAudit } from './lib/layout-audit.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = name => (process.argv.find(a => a.startsWith(`--${name}=`)) || '').split('=')[1];
-const only = (arg('only') || 'linear,walk,mic,gate,layout,access').split(',');
+const root = arg('root') ? resolve(arg('root')) : join(dirname(fileURLToPath(import.meta.url)), '..');   // --root: audit another copy of the app
+const FAST = process.argv.includes('--fast');
+const only = (arg('only') || 'linear,walk,mic,gate,layout,access,narrator').split(',');
 const shotsDir = arg('shots');
 if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 
@@ -25,9 +32,9 @@ catch { console.log('puppeteer-core is not installed. Run "npm install" first. B
 const CHROME = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find(p => p && existsSync(p));
 if (!CHROME) { console.log('Chrome was not found. Set CHROME_PATH. Browser smoke tests were NOT run.'); process.exit(2); }
 
-const PORT = 8700 + Math.floor(Math.random() * 200);
+const PORT = +arg('port') || 8700 + Math.floor(Math.random() * 200);   // --port: give each process its own when several suites run at once
 const BASE = `http://localhost:${PORT}/index.html`;
-const server = spawn(process.execPath, [join(root, 'tools/serve.mjs'), String(PORT)], { stdio: 'ignore' });
+const server = spawn(process.execPath, [join(root, 'tools/serve.mjs'), String(PORT)], { stdio: 'ignore' });   // the copy of the app under test serves itself
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 await sleep(700);
 
@@ -49,11 +56,14 @@ async function open({ autoplay = true, fakeMic = true, viewport = [1440, 900], i
   page.on('request', r => { const u = r.url(); if (!u.startsWith(`http://localhost:${PORT}/`) && !u.startsWith('data:') && !u.startsWith('blob:')) problems.push('external request: ' + u); });
   const api = {
     browser, page,
+    mark: async () => {},                                    // the audit suite looks at the layout at each named state
+    auditing: false,
     st: () => page.evaluate(() => JSON.parse(JSON.stringify(window.__watchOut.store.state))),
     cur: () => page.evaluate(() => (document.body.classList.contains('in-stage') ? window.__watchOut.store.state.currentScreenId : 'home')),
     wait: (fn, timeout = 60000, ...a) => page.waitForFunction(fn, { timeout }, ...a),
     // Continue is "visible" once the feedback sheet has finished sliding in (it starts below the viewport).
-    nextVisible: (timeout = 90000) => page.waitForFunction(() => { const b = document.querySelector('#fbNext'); if (b.hidden) return false; const r = b.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight && document.querySelector('#fb').getAnimations().every(a => a.playState !== 'running'); }, { timeout }),
+    nextVisible: (timeout = 90000) => page.waitForFunction(() => { const go = document.querySelector('.nboard:not([hidden]) .nboard-go'); if (go && !go.disabled) go.click();   // the narrator's own screen (2.1.1): press its Continue once it is offered
+      const b = document.querySelector('#fbNext'); if (b.hidden) return false; const r = b.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight && document.querySelector('#fb').getAnimations().every(a => a.playState !== 'running'); }, { timeout }),
     clickText: text => page.evaluate(t => { const b = [...document.querySelectorAll('#stBody button')].find(x => x.textContent.trim() === t && !x.disabled && !x.hidden); if (!b) throw new Error('button not found: ' + t); b.click(); }, text),
     lms: () => page.evaluate(() => window.__watchOut.lms.log.reduce((a, e) => (a[e.name] = (a[e.name] || 0) + 1, a), {})),
     overflow: () => page.evaluate(() => { const w = window.innerWidth; const wide = [...document.querySelectorAll('#stBody *, .st-head *, #instr, #fb')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > w + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed' && !e.closest('svg') && !e.closest('.scene') && !e.closest('.pic-opt') && !e.closest('.thumb') && !e.closest('.hub-bg') && !e.closest('.flip') && !e.closest('.ship'); }); return { scroll: document.documentElement.scrollWidth > w + 1, wide: wide.slice(0, 3).map(e => e.tagName + '.' + e.className) }; }),
@@ -67,30 +77,63 @@ async function open({ autoplay = true, fakeMic = true, viewport = [1440, 900], i
 // Record with the (fake) microphone, or use the honest "practise aloud" path.
 async function speakOnce(t, useMic) {
   await t.wait(() => { const m = document.querySelector('.rec-mic'); return m && !m.disabled; });
+  await t.mark('ready');
   if (useMic) {
     await t.page.click('.rec-mic');
     await t.wait(() => document.querySelector('.rec').dataset.state === 'recording', 15000);
     await sleep(1100);
+    await t.mark('recording');
     await t.page.click('.rec-mic');
     await t.wait(() => document.querySelector('.rec').dataset.state === 'review', 15000);
+    await t.mark('review');
     await t.page.click('[data-act="submit"]');
   } else {
     await t.page.click('.rec [data-act="aloud-link"]');
+    await t.mark('aloud');
     await t.page.click('[data-act="said"]');
   }
 }
+// A stage opening: the narrator's own screen comes before the first screen of Stages 2.2 – 2.6. Wait for her to finish, then Continue.
+async function passOpener(t, log) {
+  if (!await t.page.evaluate(() => !!document.querySelector('#stBody > .opener'))) return false;
+  await t.wait(() => { const go = document.querySelector('.opener .nboard-go'); return go && !go.disabled; }, 90000);
+  if (log) (log.openers ||= []).push(await t.page.evaluate(() => ({ stage: document.querySelector('#stName').textContent, kicker: document.querySelector('.nboard-kicker').textContent, points: document.querySelectorAll('.nboard-list li.in').length, panel: !!document.querySelector('.nar-card').offsetParent, instr: !document.querySelector('#instr').hidden })));
+  await t.mark('stage opening');
+  await t.page.click('.opener .nboard-go'); await sleep(400);
+  return true;
+}
 const screenInfo = t => t.page.evaluate(() => { const w = window.__watchOut; const s = w.SCREENS.find(x => x.id === w.store.state.currentScreenId); return { id: s.id, type: s.type, correctId: s.correctId, correctIds: s.correctIds, tone: s.tone ? s.tone.correctId : null, final: !!s.final }; });
-const preAnswerLeak = t => t.page.evaluate(() => ({ transcript: !!document.querySelector('#stBody .transcript'), caption: !document.querySelector('#cap').hidden && /warning|stop|careful|fire|mind|help|look|watch/i.test(document.querySelector('#cap').innerText) && !/Narrator/.test(document.querySelector('#cap').innerText) }));
+const preAnswerLeak = t => t.page.evaluate(() => ({ panel: Object.values(window.__watchOut.audio.lines).some(l => l.assess && document.querySelector('#narText').textContent.includes(l.text)), transcript: !!document.querySelector('#stBody .transcript'), caption: !document.querySelector('#cap').hidden && /warning|stop|careful|fire|mind|help|look|watch/i.test(document.querySelector('#cap').innerText) && !/Narrator/.test(document.querySelector('#cap').innerText) }));
+
+// Audit only: give a wrong answer first, look at the "try again" state, then wait until the answers are open again.
+async function wrongFirst(t, sel, correctId) {
+  const wrong = await t.page.evaluate((sel, correctId) => { const b = [...document.querySelectorAll(sel)].find(x => !x.disabled && x.dataset.choice !== correctId); if (b) b.click(); return !!b; }, sel, correctId);
+  if (!wrong) return;
+  await t.wait(() => !document.querySelector('#fb').hidden, 20000).catch(() => {});
+  await sleep(400);
+  await t.mark('wrong');
+  await t.wait((sel, correctId) => { const b = document.querySelector(`${sel}[data-choice="${correctId}"]`); return b && !b.disabled; }, 40000, sel, correctId);
+}
 
 // One handler per screen type: does what a learner must do to finish the screen.
 const HANDLERS = {
-  story: async t => { await t.nextVisible(); },
+  story: async t => {
+    // 2.1.1 opens on the narrator's own screen: wait for her to finish, then Continue to the story picture
+    if (await t.page.evaluate(() => !!document.querySelector('.nboard:not([hidden])'))) {
+      await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 90000);
+      await t.mark('narrator screen');
+      await t.page.click('.nboard-go'); await sleep(900);
+      await t.mark('story picture');
+    }
+    await t.nextVisible();
+  },
   example: async t => { await t.nextVisible(); },
   summary: async t => { await t.nextVisible(); },
   listenIntro: async t => { await t.nextVisible(); },
   urgencyIntro: async t => { await t.nextVisible(); },
   walk: async (t, info, log) => {
     await t.wait(() => { const b = document.querySelector('.hold-btn'); return b && !b.disabled; });
+    await t.mark('ready');
     await sleep(2000);
     log.walkIdleState = await t.page.evaluate(() => document.querySelector('#stBody').dataset.walkState);
     const t0 = Date.now();
@@ -102,6 +145,7 @@ const HANDLERS = {
     await t.wait(() => document.querySelector('#stBody').dataset.walkState === 'RESOLVED', 20000);
     log.walkOutcome = await t.page.evaluate(() => document.querySelector('#stBody').dataset.walkOutcome);
     log.walkGap = +(await t.page.evaluate(() => document.querySelector('#stBody').dataset.walkGap));
+    await t.mark('resolved');
     await t.nextVisible();
   },
   replayRecord: async t => { await speakOnce(t, true); await t.nextVisible(); },
@@ -109,6 +153,7 @@ const HANDLERS = {
     if (info.tone) {
       log.toneGate = log.toneGate ?? await t.page.evaluate(() => document.querySelector('.rec-mic').disabled);
       await sleep(6000);
+      await t.mark('tone');
       await t.page.click(`.tone-btn[data-tone="${info.tone}"]`);
     }
     await speakOnce(t, info.id !== '2.5.3' && info.id !== '2.5.8');
@@ -122,15 +167,19 @@ const HANDLERS = {
       if (!href) return done({ href: null, w: 0 });
       const im = new Image(); im.onload = () => done({ href, w: im.naturalWidth }); im.onerror = () => done({ href, w: 0 }); im.src = href;
     }))));
+    await t.mark('ready');
     for (const i of order) {
       await t.wait(() => document.querySelectorAll('.hub-grid .vcard').length === 6);
       await t.page.evaluate(i => document.querySelectorAll('.hub-grid .vcard')[i].click(), i);
       await t.wait(() => document.querySelector('.flip'));
       log.visited.push(await t.cur());
+      if (t.auditing) { t.auditScreen(await t.cur()); await t.mark('card-front'); }
       log.cardFlippedEarly = log.cardFlippedEarly || await t.page.evaluate(() => document.querySelector('.flip').classList.contains('flipped'));
       await t.wait(() => document.querySelector('.flip').classList.contains('flipped'), 20000);
       await sleep(250);
+      await t.mark('card-back');
       await t.clickText('Back to cards');
+      if (t.auditing) t.auditScreen('2.2.1');
     }
     await t.nextVisible();
   },
@@ -138,6 +187,7 @@ const HANDLERS = {
     for (let i = 0; i < 6; i++) {
       await speakOnce(t, i % 2 === 0);
       await t.wait(() => document.querySelector('.rec').dataset.state === 'compare', 30000);
+      if (i < 2) await t.mark('compare');
       if (i < 5) await t.clickText('Next word');
     }
     await t.nextVisible();
@@ -145,10 +195,11 @@ const HANDLERS = {
   vocabMatch: async (t, info, log) => {
     for (let i = 0; i < 6; i++) {
       await t.wait(() => [...document.querySelectorAll('.pic-opt')].some(b => !b.disabled), 40000);
-      if (i === 0) log.matchLeak = await preAnswerLeak(t);
+      if (i === 0) { log.matchLeak = await preAnswerLeak(t); await t.mark('ready'); }
       const correct = await t.page.evaluate(() => { const r = window.__watchOut.store.state.responses['2.2.9']; return r.order.find(id => !(r.rounds && r.rounds[id] && r.rounds[id].completed)).replace('match_', ''); });
       await t.page.click(`.pic-opt[data-choice="${correct}"]`);
       await t.wait(() => { const b = [...document.querySelectorAll('#stBody .btn')].find(x => /Next warning|See all six/.test(x.textContent)); return b && !b.hidden; }, 40000);
+      if (i === 0) await t.mark('round-done');
       await t.page.evaluate(() => [...document.querySelectorAll('#stBody .btn')].find(x => /Next warning|See all six/.test(x.textContent)).click());
     }
     await t.nextVisible();
@@ -157,8 +208,10 @@ const HANDLERS = {
     await t.wait(() => [...document.querySelectorAll('.pic-opt')].some(b => !b.disabled), 40000);
     const leak = await preAnswerLeak(t);
     const replayOffered = await t.page.evaluate(() => !document.querySelector('.speaker-btn').disabled);
-    log.listenLeaks += leak.transcript || leak.caption || replayOffered ? 1 : 0;
+    log.listenLeaks += leak.transcript || leak.caption || leak.panel || replayOffered ? 1 : 0;
     log.listenOrders.push(await t.page.evaluate(() => [...document.querySelectorAll('.pic-opt')].map(b => b.dataset.choice).join(',')));
+    await t.mark('ready');
+    if (t.auditing && info.id === '2.3.2') await wrongFirst(t, '.pic-opt', info.correctId);
     await t.page.click(`.pic-opt[data-choice="${info.correctId}"]`);
     await t.nextVisible();
   },
@@ -167,23 +220,26 @@ const HANDLERS = {
     const leak = await preAnswerLeak(t);
     // what the picture shows before the first answer: which supplied frame is visible, and the camera view
     const hazard = await t.page.evaluate(() => { const svg = document.querySelector('.scene svg.scene-svg'); if (!svg) return ''; const on = [...svg.querySelectorAll('image[data-frame]')].filter(i => +i.getAttribute('opacity') > 0); return on.map(i => i.dataset.frame + '@' + i.getAttribute('href')).join(',') + '|' + svg.getAttribute('viewBox'); });
-    log.urgencyLeaks += leak.transcript || leak.caption ? 1 : 0;
+    log.urgencyLeaks += leak.transcript || leak.caption || leak.panel ? 1 : 0;
     log.urgencyStart[info.id] = hazard + '|' + await t.page.evaluate(() => [...document.querySelectorAll('.opt[data-choice]')].map(b => b.dataset.choice).join(''));
+    await t.mark('ready');
+    if (t.auditing && info.id === '2.4.2') await wrongFirst(t, '.opt[data-choice]', info.correctId);
     await t.page.click(`.opt[data-choice="${info.correctId}"]`);
     await t.nextVisible();
   },
   clues: async t => {
-    for (let i = 0; i < 3; i++) { await t.wait(i => { const c = document.querySelectorAll('.clue')[i]; return c && !c.disabled; }, 40000, i); await t.page.evaluate(i => document.querySelectorAll('.clue')[i].click(), i); await sleep(200); }
+    for (let i = 0; i < 3; i++) { await t.wait(i => { const c = document.querySelectorAll('.clue')[i]; return c && !c.disabled; }, 40000, i); if (i === 0) await t.mark('ready'); await t.page.evaluate(i => document.querySelectorAll('.clue')[i].click(), i); await sleep(200); }
     await t.nextVisible();
   },
-  reading: async t => { await sleep(1500); await t.clickText('Read the passage'); await sleep(300); await t.clickText('I have finished reading'); await t.nextVisible(); },
-  mcq: async (t, info) => { await t.wait(() => document.querySelectorAll('.opt[data-choice]:not(:disabled)').length === 3, 40000); await t.page.click(`.opt[data-choice="${info.correctId}"]`); await t.nextVisible(); },
-  reasonSort: async (t, info) => { for (const id of info.correctIds) { await t.page.click(`.bank button[data-chip="${id}"]`); await sleep(120); } await t.clickText('Check'); await t.nextVisible(); },
+  reading: async t => { await sleep(1500); await t.mark('ready'); await t.clickText('Read the passage'); await sleep(300); await t.mark('passage'); await t.clickText('I have finished reading'); await t.nextVisible(); },
+  mcq: async (t, info) => { await t.wait(() => document.querySelectorAll('.opt[data-choice]:not(:disabled)').length === 3, 40000); await t.mark('ready'); if (t.auditing) await wrongFirst(t, '.opt[data-choice]', info.correctId); await t.page.click(`.opt[data-choice="${info.correctId}"]`); await t.nextVisible(); },
+  reasonSort: async (t, info) => { for (const id of info.correctIds) { await t.page.click(`.bank button[data-chip="${id}"]`); await sleep(120); } await t.mark('placed'); await t.clickText('Check'); await t.nextVisible(); },
   compare: async (t, info, log) => {
     await sleep(1500);
     log.compareEarly = await t.page.evaluate(() => [...document.querySelectorAll('.ab [data-choice]')].some(b => !b.disabled));
     await t.wait(() => [...document.querySelectorAll('.ab [data-choice]')].every(b => !b.disabled), 60000);
     log.compareLeak = await preAnswerLeak(t);
+    await t.mark('ready');
     await t.page.click(`.ab [data-choice="${info.correctId}"]`);
     await t.nextVisible();
   }
@@ -204,6 +260,7 @@ async function linear() {
       log.visited.push(info.id);
       const h = HANDLERS[info.type];
       if (!h) throw new Error('no handler for ' + info.type);
+      await passOpener(t, log);
       await h(t, info, log);
       const of = await t.overflow(); if (of.scroll || of.wide.length) log.overflow.push(info.id + ' ' + JSON.stringify(of));
       if (shotsDir) await t.shot('linear_' + info.id);
@@ -222,6 +279,8 @@ async function linear() {
       }
     }
     const s = await t.st();
+    const ops = log.openers || [];
+    check(G, 'the narrator’s own screen opens each of Stages 2.2 – 2.6 (stage number, all her sentences, no panel or instruction bar meanwhile)', ops.length === 5 && ops.every((o, i) => o.kicker === `Stage ${i + 2} of 6` && o.points >= 2 && !o.panel && !o.instr), ops.map(o => `${o.kicker}: ${o.stage} (${o.points})`).join(' | '));
     const unique = [...new Set(log.visited)];
     check(G, 'all 49 unique screen IDs were visited', unique.length === 49 && expected.every(id => unique.includes(id)), `${unique.length} visited`);
     const cards = log.visited.filter(id => /^2\.2\.[2-7]$/.test(id));
@@ -235,7 +294,7 @@ async function linear() {
     check(G, 'Vocabulary hub: all six cards show a supplied word picture, and each picture loads', (log.wordIcons || []).length === 6 && log.wordIcons.every(i => i.href && i.href.startsWith('assets/art/words/') && i.w >= 256) && new Set(log.wordIcons.map(i => i.href)).size === 6, JSON.stringify((log.wordIcons || []).map(i => `${i.href}:${i.w}`)));
     check(G, 'My Words holds exactly six entries', Object.keys(s.vocabulary).length === 6);
     check(G, 'six words exposed and six spoken', s.exposedWordIds.length === 6 && s.spokenWordIds.length === 6);
-    check(G, 'matching game: no transcript or caption before the answer', !log.matchLeak.transcript && !log.matchLeak.caption);
+    check(G, 'matching game: no transcript or caption before the answer, and no warning words in the narrator panel', !log.matchLeak.transcript && !log.matchLeak.caption && !log.matchLeak.panel);
     check(G, 'Stage 2.3: no transcript, caption or replay before the first answer (8 rounds)', log.listenLeaks === 0 && log.listenOrders.length === 8);
     check(G, 'Stage 2.3: answer positions are shuffled, not always correct-first', log.listenOrders.some((o, i) => o.split(',')[0] !== ['stand_still', 'step_aside', 'hand_away', 'leave_exit', 'bend_under', 'offer_help', 'look_step', 'move_away'][i]), log.listenOrders.map(o => o.split(',')[0]).join(' '));
     check(G, 'Stage 2.4: no transcript or caption before the first answer (8 questions)', log.urgencyLeaks === 0 && Object.keys(log.urgencyStart).length === 8);
@@ -244,7 +303,7 @@ async function linear() {
     check(G, 'tone screens keep the microphone locked until a tone is chosen', log.toneGate === true);
     check(G, 'recorded and practise-aloud modes are logged honestly', s.responses['2.5.2'].mode === 'recorded' && s.responses['2.5.3'].mode === 'aloud' && s.responses['2.1.4'].mode === 'recorded');
     check(G, 'no raw audio in saved state', !/blob:|data:audio|base64/i.test(JSON.stringify(s)) && JSON.stringify(s).length < 20000, `${JSON.stringify(s).length} bytes`);
-    check(G, '2.6.4: answers locked until both clips were heard; no transcript first', log.compareEarly === false && !log.compareLeak.transcript && !log.compareLeak.caption);
+    check(G, '2.6.4: answers locked until both clips were heard; no transcript first', log.compareEarly === false && !log.compareLeak.transcript && !log.compareLeak.caption && !log.compareLeak.panel);
     const lms = await t.lms();
     check(G, 'LMS callbacks: 49 screen completions, 1 vocabulary save, 1 notes save, 1 segment completion', lms.onScreenComplete === 49 && lms.onVocabularySave === 1 && lms.onNotesSave === 1 && lms.onSegmentComplete === 1, JSON.stringify(lms));
     check(G, 'no horizontal overflow on any screen at 1440×900', log.overflow.length === 0, log.overflow.slice(0, 3).join(' ; '));
@@ -455,13 +514,22 @@ async function layout() {
     for (const [w, h, name] of sizes) {
       await t.page.setViewport({ width: w, height: h, isMobile: w < 500, hasTouch: w < 900 });
       await t.page.goto(BASE, { waitUntil: 'networkidle0' });
-      const bad = [];
+      const bad = []; let openings = 0;
       const home = await t.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (home) bad.push('home');
       await t.shot(`${name}_home`);
       for (const id of ids) {
         await t.page.evaluate(id => window.__watchOut.openScreen(id), id);
         await sleep(id === '2.1.3' ? 500 : 260);
+        // a stage opening comes first on 2.2.1 – 2.6.1: look at the narrator's screen, then go on to the screen itself
+        if (await t.page.evaluate(() => !!document.querySelector('#stBody > .opener'))) {
+          openings++;
+          const o = await t.overflow();
+          const board = await t.page.evaluate(() => { const b = document.querySelector('.nboard').getBoundingClientRect(), c = document.querySelector('.nboard-card').getBoundingClientRect(), g = document.querySelector('.nboard-go').getBoundingClientRect(), f = document.querySelector('.nfig').getBoundingClientRect(); const out = []; if (c.bottom > b.bottom + 1 || c.right > b.right + 1 || c.left < b.left - 1) out.push('board outside its box'); if (g.height < 40 || g.bottom > c.bottom) out.push('Continue ' + Math.round(g.height) + 'px'); if (f.height < 150) out.push('figure ' + Math.round(f.height) + 'px'); if (document.querySelector('.nboard-go').disabled) out.push('Continue not offered on a later visit'); return out; });
+          if (o.scroll || o.wide.length || board.length) bad.push(`${id} opening ${JSON.stringify({ ...o, board })}`);
+          if (shotsDir) await t.shot(`${name}_${id}_opening`);
+          await t.page.click('.opener .nboard-go'); await sleep(300);
+        }
         const of = await t.overflow();
         const clipped = await t.page.evaluate(() => [...document.querySelectorAll('#stBody button, #stBody .transcript, #instrText')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible').map(e => e.tagName + '.' + e.className).slice(0, 2));
         const small = await t.page.evaluate(() => [...document.querySelectorAll('#stBody button:not([hidden])')].filter(e => { const r = e.getBoundingClientRect(); return e.offsetParent && r.width > 0 && (r.height < 40 || r.width < 40) && !e.closest('.said-list'); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 2));
@@ -470,7 +538,7 @@ async function layout() {
         if (of.scroll || of.wide.length || clipped.length || small.length || squashed.length || cut.length) bad.push(`${id} ${JSON.stringify({ ...of, clipped, small, squashed, cut })}`);
         if (shotsDir && ['2.1.2', '2.1.4', '2.2.1', '2.2.7', '2.2.8', '2.2.9', '2.3.2', '2.3.10', '2.4.3', '2.4.8', '2.5.4', '2.5.6', '2.6.1', '2.6.3', '2.6.4', '2.6.5'].includes(id)) await t.shot(`${name}_${id}`);
       }
-      check(G, `${name} (${w}×${h}): 49 screens + home without horizontal overflow, squashed columns, clipped text or undersized buttons`, bad.length === 0, bad.slice(0, 4).join(' ; '));
+      check(G, `${name} (${w}×${h}): 49 screens, ${openings} stage openings and home without horizontal overflow, squashed columns, clipped text or undersized buttons`, bad.length === 0 && openings === 5, bad.slice(0, 4).join(' ; '));
     }
   } catch (e) { check(G, 'layout scan finished', false, e.message); }
   await t.browser.close();
@@ -488,6 +556,10 @@ async function access() {
     check(G, 'keyboard: Tab reaches the Start button', reached);
     const ring = await t.page.evaluate(() => { const cs = getComputedStyle(document.activeElement); return cs.outlineStyle !== 'none' || cs.boxShadow !== 'none'; });
     check(G, 'keyboard: focused control has a visible focus indicator', ring);
+    await t.page.keyboard.press('Enter');
+    await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 90000);
+    await sleep(150);
+    check(G, 'keyboard: Continue on the narrator’s screen receives focus when she has finished', await t.page.evaluate(() => document.activeElement.classList.contains('nboard-go')));
     await t.page.keyboard.press('Enter');
     await t.nextVisible(); await sleep(250);
     check(G, 'keyboard: Continue receives focus when a screen completes', await t.page.evaluate(() => document.activeElement.id === 'fbNext'));
@@ -529,14 +601,19 @@ async function access() {
     await t.page.evaluate(() => window.__watchOut.store.setSetting('transcriptSupport', false));
     // captions: narrator lines captioned, assessment warnings never
     await t.page.evaluate(() => { window.__watchOut.store.setSetting('captions', true); window.__watchOut.openScreen('2.3.1'); });
+    // the narrator's words are in her panel; with the panel hidden they go to the captions line; the assessed warning goes nowhere
+    await t.wait(() => document.querySelector('#nar.speaking'), 10000);
+    const narr = await t.page.$eval('#narText', e => e.innerText);
+    const capFree = await t.page.evaluate(() => document.querySelector('#cap').hidden);
+    await t.page.evaluate(() => { window.__watchOut.store.setSetting('narratorHidden', true); window.__watchOut.openScreen('2.3.1'); });
     await t.wait(() => !document.querySelector('#cap').hidden, 10000);
-    const narr = await t.page.$eval('#cap', e => e.innerText);
-    await t.page.evaluate(() => window.__watchOut.openScreen('2.3.4'));
+    const capNarr = await t.page.$eval('#cap', e => e.innerText);
+    await t.page.evaluate(() => { window.__watchOut.store.setSetting('narratorHidden', false); window.__watchOut.openScreen('2.3.4'); });
     await t.wait(() => document.querySelector('.speaker-btn.playing'), 20000);
     await sleep(500);
-    const during = await t.page.evaluate(() => (document.querySelector('#cap').hidden ? '' : document.querySelector('#cap').innerText));
+    const during = await t.page.evaluate(() => (document.querySelector('#cap').hidden ? '' : document.querySelector('#cap').innerText) + '|' + (/careful|pan is hot/i.test(document.querySelector('#narText').innerText) ? document.querySelector('#narText').innerText : ''));
     await t.wait(() => [...document.querySelectorAll('.pic-opt')].some(b => !b.disabled), 40000);
-    check(G, 'captions show narrator lines but never the assessed warning', /You will hear eight warnings/.test(narr) && during === '', `during warning: "${during}"`);
+    check(G, 'captions: narrator lines show in her panel (in the captions line while the panel is hidden), never the assessed warning', /You will hear eight warnings/.test(narr) && capFree && /Narrator/.test(capNarr) && /You will hear eight warnings/.test(capNarr) && during === '|', `during warning: "${during}"`);
     // reset keeps settings, clears progress
     await t.page.click('#menuBtn'); await sleep(250);
     await t.page.evaluate(() => [...document.querySelectorAll('#modal button')].find(b => /Start again/.test(b.textContent)).click()); await sleep(250);
@@ -568,7 +645,187 @@ async function access() {
   await t.browser.close();
 }
 
-const SUITES = { linear, walk, mic, gate, layout, access };
+// ---- G. layout audit: every screen and state, at four window sizes ---------------------------------------
+// Plays the segment from the first screen as a learner. At every state on the way (screen opened, narrator
+// hidden, narrator stepped back, ready to answer, recording, wrong answer, answered ...) the page is checked by
+// tools/lib/layout-audit.mjs. Nothing is seeded and debug mode is off.
+const speedUp = () => {
+  const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'playbackRate'), play = HTMLMediaElement.prototype.play;
+  Object.defineProperty(HTMLMediaElement.prototype, 'playbackRate', { configurable: true, get() { return d.get.call(this); }, set() { d.set.call(this, 3); } });
+  HTMLMediaElement.prototype.play = function () { d.set.call(this, 3); return play.call(this); };
+};
+async function audit() {
+  const G = 'audit';
+  const sizes = (arg('size') ? [arg('size')] : ['1440x900', '1280x720', '768x1024', '375x667']).map(s => s.split('x').map(Number));
+  const report = {};
+  for (const [w, h] of sizes) {
+    const name = `${w}x${h}`;
+    const t = await open({ viewport: [w, h], init: FAST ? speedUp : null });
+    await t.page.setViewport({ width: w, height: h, isMobile: w < 500, hasTouch: w < 900 });
+    const found = [], states = []; let screenId = 'home';
+    const log = { visited: [], listenLeaks: 0, listenOrders: [], urgencyLeaks: 0, urgencyStart: {}, overflow: [] };
+    const look = async state => {
+      const res = await t.page.evaluate(layoutAudit);
+      states.push({ screen: screenId, state, ...res.info });
+      for (const i of res.issues) found.push({ screen: screenId, state, ...i });
+      if (shotsDir) await t.shot(`${name}_${screenId}_${state}`);
+      return res;
+    };
+    const press = id => t.page.evaluate(id => { const e = document.querySelector(id); if (!e || e.disabled || e.hidden || !e.offsetParent) return false; e.click(); return true; }, id);
+    // Put the narrator panel back after the audit hid it. Not by pressing Show: if the screen finished meanwhile, the feedback
+    // sheet is in the panel's place and there is no Show button to press (the button itself is tested in the narrator suite).
+    const showNarrator = () => t.page.evaluate(() => { const w = window.__watchOut; if (w.store.state.settings.narratorHidden) { w.store.setSetting('narratorHidden', false); w.narrator.render(); } });
+    const folded = new Set();   // screens already measured with the narrator folded away
+    t.auditing = true;
+    // On a page that scrolls, a learner scrolls to what they want to press; do the same before every click
+    // (the dock stays at the foot of the window, so a control low on the page can be behind it until scrolled).
+    const rawClick = t.page.click.bind(t.page);
+    t.page.click = async (sel, o) => { await t.page.evaluate(sel => { const e = document.querySelector(sel); if (e && !document.body.classList.contains('fit')) e.scrollIntoView({ block: 'center' }); }, sel); return rawClick(sel, o); };
+    t.auditScreen = id => { screenId = id; };
+    t.mark = async state => {
+      await sleep(150);
+      await look(state);
+      if (!folded.has(screenId) && await press('#narHide')) { folded.add(screenId); await sleep(150); await look(`${state}, narrator hidden`); await showNarrator(); await sleep(120); }
+      if ((state === 'ready' || state === 'answered') && await press('#narBack')) { await sleep(150); await look(`${state}, narrator one step back`); await press('#narNext'); await sleep(120); }
+      await t.page.evaluate(() => { const a = document.activeElement; if (a && a.closest && a.closest('#nar')) a.blur(); });   // the audit's own presses must not leave the keyboard on a narrator button
+    };
+    try {
+      await t.fresh();
+      await look('home');
+      await t.page.click('#menuBtn'); await sleep(300); await look('menu'); await t.page.evaluate(() => document.querySelector('#modalClose').click()); await sleep(200);
+      await t.page.click('.ov-go');
+      for (let n = 0; n < 60; n++) {
+        const info = await screenInfo(t);
+        screenId = info.id; log.visited.push(info.id);
+        await sleep(700);
+        await passOpener(t, log);
+        await t.mark('start');
+        await HANDLERS[info.type](t, info, log);
+        screenId = info.id;
+        await sleep(350);
+        await t.mark('answered');
+        await t.page.click('#fbNext');
+        await sleep(450);
+        if (info.final) { await look('end'); break; }
+      }
+      // back on the roadmap with every stage done, and the two saved lists
+      await t.page.evaluate(() => { const c = document.querySelector('#modalClose'); if (c) c.click(); window.__watchOut.showHome(); }); await sleep(300);
+      screenId = 'home'; await look('home, all done');
+      for (const what of ['My Words', 'My Notes']) {
+        await t.page.click('#menuBtn'); await sleep(250);
+        await t.page.evaluate(what => [...document.querySelectorAll('.menu-item')].find(x => x.textContent.includes(what)).click(), what); await sleep(250);
+        await look(what);
+        await t.page.evaluate(() => document.querySelector('#modalClose').click()); await sleep(200);
+      }
+    } catch (e) { check(G, `${name}: audit walk finished without a driver error`, false, `${e.message} at ${screenId}`); if (shotsDir) await t.shot(`${name}_error`); }
+    await t.browser.close();
+    const screens = new Set(states.map(s => s.screen).filter(s => s !== 'home'));
+    const kinds = found.reduce((a, i) => (a[i.kind] = (a[i.kind] || 0) + 1, a), {});
+    report[name] = { screens: screens.size, states: states.length, stateList: states, issues: found, kinds, scrolling: [...new Set(states.filter(s => !s.fit && s.pageScroll > 0).map(s => s.screen))], smaller: [...new Set(states.filter(s => s.fit && s.zoom < (states.find(x => x.fit)?.zoom ?? 1)).map(s => `${s.screen}@${s.zoom}`))] };
+    for (const i of found) console.log(`  ${name} ${i.screen} [${i.state}] ${i.kind}: ${i.a}${i.b ? '  ×  ' + i.b : ''}${i.detail ? '  (' + i.detail + ')' : ''}`);
+    check(G, `${name}: ${states.length} states on ${screens.size} screens without overlap, covered controls, clipped text or unwanted scrolling`, found.length === 0 && screens.size === 49, found.length ? JSON.stringify(kinds) : '');
+    const withNar = v => new Set(states.filter(s => s.narrator === v && s.screen !== 'home').map(s => s.screen)).size;
+    const leftHidden = states.filter(s => s.state === 'start' && s.narrator === 'hidden').map(s => s.screen);
+    // a screen that only presents the line the narrator has just said on her stage opening (2.3.1, 2.4.1) is complete as soon
+    // as it appears, so its feedback is up from the start and her panel is never shown there
+    const early = [...new Set(states.filter(s => s.state === 'start' && s.narrator === 'feedback in its place').map(s => s.screen))];
+    const openings = new Set(states.filter(s => s.state === 'stage opening').map(s => s.screen)).size;
+    check(G, `${name}: narrator on her own screen at ${openings} stage openings and the segment opening; her panel open on ${withNar('shown')} screens, folded away on ${withNar('hidden')}, replaced by feedback on ${withNar('feedback in its place')}; ${early.length} screens complete as soon as their opening ends (${early.join(', ')})`, leftHidden.length === 0 && openings === 5 && withNar('on her own screen') === 6 && early.length <= 2 && withNar('shown') === 49 - early.length && withNar('hidden') === 49 - early.length, leftHidden.join(' '));
+  }
+  if (arg('report')) writeFileSync(arg('report'), JSON.stringify(report, null, 1));
+}
+
+// ---- H. narrator panel -----------------------------------------------------------------------------------
+async function narratorSuite() {
+  const G = 'narrator';
+  const t = await open({ viewport: [1280, 720] });
+  const nar = () => t.page.evaluate(() => { const n = document.querySelector('#nar'), q = s => document.querySelector(s); return { text: q('#narText').textContent, count: q('#narCount').textContent, min: n.classList.contains('min'), speaking: n.classList.contains('speaking'), shown: !!q('.nar-card').offsetParent, steps: !q('#narBack').hidden, back: q('#narBack').disabled, next: q('#narNext').disabled, replay: q('#narReplay').disabled }; });
+  try {
+    await t.fresh();
+    await t.page.click('.ov-go');
+    // opening: the narrator has her own screen (figure on the left, the goals on a board, Continue), then the story picture
+    await sleep(900);
+    const own = await t.page.evaluate(() => { const b = document.querySelector('.nboard'), f = b && b.querySelector('.nfig > video, .nfig > img'); const fr = f ? f.getBoundingClientRect() : { width: 0, height: 0 }; return { board: !!b && !b.hidden && !!b.offsetParent, figure: fr.width > 100 && fr.height > 150, goDisabled: b ? b.querySelector('.nboard-go').disabled : null, instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, title: b ? b.querySelector('h2').textContent : '', points: b ? b.querySelectorAll('li.in').length : -1 }; });
+    check(G, 'first screen opens on the narrator’s own screen: her figure, the board, Continue not yet offered; instruction bar and dock panel step aside', own.board && own.figure && own.goDisabled === true && !own.instr && !own.panel && /you will learn to:/.test(own.title), JSON.stringify(own));
+    await t.wait(() => window.__watchOut.audio.voiceActive === true, 15000);
+    const clip = await t.page.evaluate(() => new Promise(res => { const v = document.querySelector('.nfig > video'); if (!v) return res({ kind: 'no video' }); const t0 = v.currentTime; setTimeout(() => res({ kind: 'video', moved: v.currentTime !== t0, paused: v.paused, w: v.videoWidth, h: v.videoHeight }), 700); }));
+    check(G, 'her clip (750 × 900) runs while her voice is heard', clip.kind === 'video' && clip.moved && clip.w === 750 && clip.h === 900, JSON.stringify(clip));
+    await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 60000);
+    const done = await t.page.evaluate(() => ({ goals: [...document.querySelectorAll('.nboard-list li.in')].map(li => li.textContent), focus: document.activeElement.className, speaking: window.__watchOut.audio.voiceActive }));
+    check(G, 'the four goals come up on the board as she says them; Continue is offered (and focused) when she has finished', done.goals.length === 4 && /nboard-go/.test(done.focus) && !done.speaking, done.goals.join(' | '));
+    await t.page.click('.nboard-go');
+    await t.wait(() => /2 \/ 2/.test(document.querySelector('#narCount').textContent), 30000);
+    const second = await nar();
+    check(G, 'Continue brings the story picture, the instruction bar and her panel back; the panel follows her next line (2 / 2)', /Monday morning/.test(second.text) && second.speaking && second.steps && second.shown && await t.page.evaluate(() => document.querySelector('.nboard').hidden && !document.querySelector('#instr').hidden && getComputedStyle(document.querySelector('#stBody .scene')).visibility === 'visible'));
+    await t.nextVisible();
+    const place = await t.page.evaluate(() => ({ nar: !!document.querySelector('.nar-card').offsetParent, fb: !document.querySelector('#fb').hidden, same: document.querySelector('#fb').parentElement === document.querySelector('#nar').parentElement }));
+    check(G, 'when the screen is done the feedback sheet takes the narrator’s place (same slot, nothing added over the stage)', !place.nar && place.fb && place.same);
+    // dock is in the page flow: nothing fixed, stage ends where the dock starts, Continue inside the window
+    const flow = await t.page.evaluate(() => { const fixed = [...document.querySelectorAll('#dock, #dock *')].filter(e => ['fixed', 'absolute'].includes(getComputedStyle(e).position)).length; const d = document.querySelector('#dock').getBoundingClientRect(), b = document.querySelector('#stBody').getBoundingClientRect(); return { fixed, gap: d.top - b.bottom, bottom: d.bottom, vh: innerHeight }; });
+    check(G, 'dock is laid out in the page flow (no fixed or absolute parts) and starts where the stage ends', flow.fixed === 0 && flow.gap >= 0 && flow.bottom <= flow.vh, JSON.stringify(flow));
+    // step back and forward, hear again, hide and show (remembered). From here the screens are opened directly
+    // (debug address), because a learner cannot jump to a screen that is still locked.
+    await t.page.goto(`${BASE}?debug=1&screen=2.1.3`, { waitUntil: 'networkidle0' });
+    await t.wait(() => document.querySelector('#nar.speaking'), 20000);
+    await t.wait(() => !document.querySelector('#nar.speaking') && !window.__watchOut.audio.voiceActive, 30000);
+    const idle = await nar();
+    await t.page.click('#narReplay');
+    await t.wait(() => document.querySelector('#nar.speaking'), 8000);
+    check(G, 'Hear again plays the shown line once the voice is free', !idle.replay && /Think about the warning you heard/.test(idle.text));
+    await t.wait(() => !window.__watchOut.audio.voiceActive, 30000);
+    await speakOnce(t, false);
+    await t.nextVisible();
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.6.2'));
+    await t.wait(() => document.querySelectorAll('.opt[data-choice]:not(:disabled)').length === 3, 40000);
+    await t.page.click('.opt[data-choice="B"]');
+    await t.wait(() => !document.querySelector('#fb').hidden, 10000);
+    const wrong = await t.page.evaluate(() => ({ fb: document.querySelector('#fbMsg').textContent, nar: !!document.querySelector('.nar-card').offsetParent }));
+    await t.wait(() => document.querySelectorAll('.opt[data-choice]:not(:disabled)').length >= 2 && !window.__watchOut.audio.voiceActive, 40000);
+    await t.page.click('#fbClose'); await sleep(150);
+    const closed = await t.page.evaluate(() => ({ fb: document.querySelector('#fb').hidden, nar: !!document.querySelector('.nar-card').offsetParent }));
+    check(G, 'closing the hint gives the narrator panel its place back and moves the keyboard to it', closed.fb && closed.nar && await t.page.evaluate(() => document.activeElement.id === 'narHide'));
+    await t.page.click('#narBack'); const back = await nar();
+    await t.page.click('#narNext'); const fwd = await nar();
+    check(G, 'a wrong answer puts the hint in the feedback sheet; Back / Next step through the narrator’s lines of the screen', /Think about how little time/.test(wrong.fb) && !wrong.nar, wrong.fb);
+    check(G, 'Back and Next move between the task line and the hint, with the step count', /Why is a short warning useful/.test(back.text) && back.count === '1 / 2' && back.back && !back.next && /Think about how little time/.test(fwd.text) && fwd.count === '2 / 2' && fwd.next, `${back.count} → ${fwd.count}`);
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.5.2'));
+    await sleep(500);
+    await t.page.click('#narHide'); await sleep(150);
+    const hid = await nar();
+    const focus1 = await t.page.evaluate(() => document.activeElement.id);
+    await t.page.reload({ waitUntil: 'networkidle0' }); await sleep(600);
+    const kept = await nar();
+    await t.page.click('#narShow'); await sleep(150);
+    const back2 = await nar();
+    check(G, 'Hide folds the panel to a small button, the choice survives a reload, Show brings it back', hid.min && !hid.shown && focus1 === 'narShow' && kept.min && !back2.min && back2.shown && (await t.st()).settings.narratorHidden === false);
+    // screens without a narrator line: a text reminder, no voice; last screen of a stage names the next stage
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.3.2'));
+    await sleep(600);
+    const remind = await nar();
+    check(G, 'a screen without a narrator line shows a text reminder with no voice button', /Listen for the important word\. Choose the picture/.test(remind.text) && remind.replay && !remind.speaking);
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.1.5'));
+    await t.nextVisible();
+    const link = await t.page.$eval('#fbMsg', e => e.innerText.replace(/\n/g, ' '));
+    check(G, 'the last screen of a stage names the stage that comes next', /Next: Warning Word Game\./.test(link), link);
+    // stage opening: Continue from the last screen of Stage 2.1 brings the narrator's own screen before the card hub
+    await t.page.click('#fbNext');
+    await t.wait(() => document.querySelector('#stBody > .opener'), 5000);
+    await sleep(700);
+    const so = await t.page.evaluate(() => ({ kicker: document.querySelector('.nboard-kicker').textContent, head: document.querySelector('.nboard-card h2').textContent, points: [...document.querySelectorAll('.nboard-list li span')].map(e => e.textContent), go: document.querySelector('.nboard-go').disabled, hub: !!document.querySelector('.hub'), instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, fig: !!document.querySelector('.nfig > video, .nfig > img') }));
+    check(G, 'a stage opens on the narrator’s own screen: stage number and name, her line for that stage as points, Continue not yet offered, the activity not yet shown', so.kicker === 'Stage 2 of 6' && so.head === 'Warning Word Game' && so.points.join(' ') === 'Tap each card. Listen to the warning and find out what it means.' && so.go && !so.hub && !so.instr && !so.panel && so.fig, JSON.stringify(so));
+    await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 30000);
+    const said = await t.page.evaluate(() => document.querySelectorAll('.nboard-list li.in').length);
+    await t.page.click('.opener .nboard-go'); await sleep(900);
+    const after = await t.page.evaluate(() => ({ hub: !!document.querySelector('.hub'), opener: !!document.querySelector('.opener'), voice: window.__watchOut.audio.voiceActive, heard: window.__watchOut.store.response('2.2.1').introHeard === true, panel: document.querySelector('#narText').textContent, instr: !document.querySelector('#instr').hidden }));
+    check(G, 'Continue brings the activity; the line she has just said is not said again, and her panel keeps it', said === 2 && after.hub && !after.opener && !after.voice && after.heard && /^Tap each card\./.test(after.panel) && after.instr, JSON.stringify(after));
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.2.2')); await sleep(300);
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.2.1')); await sleep(400);
+    check(G, 'coming back to the first screen from inside the stage (a word card) does not show the opening again', await t.page.evaluate(() => !document.querySelector('.opener') && !!document.querySelector('.hub')));
+  } catch (e) { check(G, 'narrator tests finished without a driver error', false, e.message); await t.shot('narrator_error'); }
+  await t.browser.close();
+}
+
+const SUITES = { linear, walk, mic, gate, layout, access, narrator: narratorSuite, audit };
 try { for (const name of only) if (SUITES[name]) { console.log(`\n=== ${name} ===`); await SUITES[name](); } }
 finally { server.kill(); }
 

@@ -9,7 +9,8 @@
     "assets": "node tools/build-assets.mjs",
     "assets:audio": "node tools/build-assets.mjs --audio",
     "validate": "node tools/validate.mjs",
-    "test": "node tools/validate.mjs && node tools/smoke-test.mjs"
+    "test": "node tools/validate.mjs && node tools/smoke-test.mjs",
+    "audit": "node tools/smoke-test.mjs --only=audit --fast"
   },
   "devDependencies": {
     "puppeteer-core": "^24.0.0"

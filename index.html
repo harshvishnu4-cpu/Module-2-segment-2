@@ -37,13 +37,42 @@
     <div class="instr" id="instr"><p id="instrText"></p><span class="instr-sub" id="instrSub"></span></div>
     <div class="stage-body" id="stBody"></div>
   </section>
-</div>
-
-<!-- Feedback sheet across the bottom of the panel -->
-<div class="fb" id="fb" hidden>
-  <div class="fb-ico" id="fbIco"></div>
-  <p class="fb-msg" id="fbMsg" role="status"></p>
-  <button class="btn primary" id="fbNext" type="button" hidden>Continue</button>
+  <!-- Bottom dock, in the normal page flow (nothing floats over the stage):
+       captions strip · menu · narrator panel or feedback sheet (same place) · previous / next screen -->
+  <footer class="dock" id="dock">
+    <div class="cap" id="cap" hidden></div>
+    <button class="dock-btn" id="menuBtn" type="button" title="My Words, My Notes and settings" aria-label="My Words, My Notes and settings" aria-haspopup="dialog"></button>
+    <div class="dock-mid" id="dockMid">
+      <section class="nar" id="nar" aria-label="Narrator" hidden>
+        <div class="nar-card">
+          <span class="nar-pic" id="narPic" aria-hidden="true"></span>
+          <div class="nar-body">
+            <div class="nar-head"><b class="nar-name" id="narName">Narrator</b><span class="bars nar-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+            <p class="nar-text" id="narText"></p>
+          </div>
+        </div>
+        <div class="nar-ctl" role="group" aria-label="Narrator controls">
+          <button class="nar-btn" id="narBack" type="button" title="Back: what the narrator said before" aria-label="Back: what the narrator said before"></button>
+          <span class="nar-count" id="narCount" aria-live="off"></span>
+          <button class="nar-btn" id="narNext" type="button" title="Next: what the narrator said after this" aria-label="Next: what the narrator said after this"></button>
+          <button class="nar-btn" id="narReplay" type="button" title="Hear this again" aria-label="Hear this again"></button>
+          <button class="nar-btn" id="narHide" type="button" title="Hide the narrator" aria-label="Hide the narrator" aria-expanded="true" aria-controls="narText"></button>
+          <button class="nar-show" id="narShow" type="button" aria-expanded="false" aria-controls="narText" hidden><span class="nar-pic" aria-hidden="true"></span><span>Narrator</span><i class="nar-dot" aria-hidden="true"></i></button>
+        </div>
+      </section>
+      <!-- Feedback sheet: takes the narrator's place while it is up -->
+      <div class="fb" id="fb" hidden>
+        <div class="fb-ico" id="fbIco"></div>
+        <p class="fb-msg" id="fbMsg" role="status"></p>
+        <button class="fb-x" id="fbClose" type="button" aria-label="Close this message and show the narrator"></button>
+        <button class="btn primary" id="fbNext" type="button" hidden>Continue</button>
+      </div>
+    </div>
+    <div class="part-nav" role="group" aria-label="Move between screens">
+      <button class="dock-btn pn-btn" id="prevPart" type="button" title="Back" aria-label="Previous screen"></button>
+      <button class="dock-btn pn-btn" id="nextPart" type="button" title="Continue" aria-label="Continue to the next screen"></button>
+    </div>
+  </footer>
 </div>
 
 <!-- Persistent Start / Enable sound control (shown whenever the browser blocks audio) -->
@@ -60,14 +89,9 @@
   </div>
 </div>
 
-<button class="jump-fab" id="menuBtn" type="button" title="My Words, My Notes and settings" aria-label="My Words, My Notes and settings" aria-haspopup="dialog"></button>
-<div class="part-nav" aria-label="Move between screens">
-  <button class="pn-btn" id="prevPart" type="button" title="Back" aria-label="Previous screen"></button>
-  <button class="pn-btn" id="nextPart" type="button" title="Continue" aria-label="Continue to the next screen"></button>
-</div>
-<div class="cap" id="cap" hidden></div>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <noscript><p style="color:#fff;padding:24px;font-family:system-ui">This activity needs JavaScript. Please enable it and reload.</p></noscript>
 <script type="module" src="src/app.js"></script>
+<script type="module" src="dev-menu/dev-menu.js"></script><!-- DEV MENU (testing only): delete this line and the dev-menu/ folder before release -->
 </body>
 </html>

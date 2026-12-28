@@ -5,17 +5,17 @@
 // between named states, with camera moves (`view`) for motion. `voice` marks where the
 // speaking indicator sits for a character. Square cards carry their own edge colour.
 //
-// The 24 Stage 2.3 action cards below marked PLACEHOLDER were not supplied; they are
-// still drawn in code on a 1920×1080 canvas and are listed in the missing-media report.
+// 24 of the 32 Stage 2.3 action cards were not supplied. They were generated with ChatGPT from the
+// supplied scenes and cards and live in assets/art/generated (tools/import-art.mjs does not touch it).
 import { CARD_BG } from './art-layers.js';
 
 export const sceneFile = n => `assets/art/scenes/${n}.webp`;
 export const cardFile = n => `assets/art/cards/${n}.webp`;
+export const generatedFile = n => `assets/art/generated/${n}.webp`;
 const S = sceneFile, K = cardFile;
 const pic = (name, extra = {}) => ({ frames: { main: S(name) }, ...extra });
 const card = name => ({ frames: { main: K(name) }, square: true, bgc: CARD_BG[name] || '#E2D2F5' });
-const fig = (id, char, pose, x, y, s = 1.5, extra = {}) => ({ id, fig: char, pose, x, y, s, ...extra });
-const prp = (id, prop, x, y, s = 1, extra = {}) => ({ id, prop, x, y, s, ...extra });
+const made = name => ({ frames: { main: generatedFile(name) }, square: true, bgc: '#DFCBFC', generated: true });
 
 export const SCENES = {
   // ---------- Stage 2.1 ----------
@@ -59,36 +59,36 @@ export const SCENES = {
   a_fire_bag: card('c235_bag'),
   a_fire_towards: card('c235_towards'),
 
-  // PLACEHOLDER (code-drawn) until the remaining 24 cards are supplied.
-  a_road_stand: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'stand', 820, 960, 1.3)] },
-  a_road_cross: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'walkA', 840, 830, 1.12)] },
-  a_road_run: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'run', 840, 830, 1.12)] },
-  a_road_phone: { bg: 'road', view: [420, 330, 1000, 750], layers: [prp('car', 'car', 1330, 790, 1.0, { flip: true }), fig('p', 'learner', 'phoneWalk', 830, 880, 1.2)] },
+  // Generated with ChatGPT in the style of the supplied cards (awaiting sign-off, see README).
+  a_road_stand: made('c232_stand'),
+  a_road_cross: made('c232_cross'),
+  a_road_run: made('c232_run'),
+  a_road_phone: made('c232_phone'),
 
-  a_kitchen_away: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'pullBack', 900, 950, 1.6)] },
-  a_kitchen_touch: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'reach', 1050, 950, 1.6)] },
-  a_kitchen_lift: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1340, 478, 1, { flip: true, r: 6 }), fig('p', 'learner', { view: 'side', lean: 6, armN: [80, 50], armF: [-6, 12], legN: [8, 2], legF: [-8, 4] }, 990, 950, 1.6)] },
-  a_kitchen_lean: { bg: 'kitchen', view: [600, 220, 1000, 750], layers: [prp('pan', 'pan', 1330, 540, 1, { flip: true }), fig('p', 'learner', 'leanOver', 1110, 950, 1.6)] },
+  a_kitchen_away: made('c234_away'),
+  a_kitchen_touch: made('c234_touch'),
+  a_kitchen_lift: made('c234_lift'),
+  a_kitchen_lean: made('c234_lean'),
 
-  a_home_bend: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'duck', 800, 960, 1.5)] },
-  a_home_upright: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'walkA', 610, 960, 1.5)] },
-  a_home_jump: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'jump', 600, 960, 1.5)] },
-  a_home_phone: { bg: 'home', view: [330, 260, 1000, 750], layers: [prp('b', 'beam', 1050, 470, 1), fig('p', 'learner', 'phoneWalk', 610, 960, 1.5)] },
+  a_home_bend: made('c236_bend'),
+  a_home_upright: made('c236_upright'),
+  a_home_jump: made('c236_jump'),
+  a_home_phone: made('c236_phone'),
 
-  a_help_offer: { bg: 'street', view: [480, 290, 1000, 750], layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'kneel', 840, 930, 1.5)] },
-  a_help_away: { bg: 'street', view: [480, 290, 1000, 750], layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'walkA', 760, 930, 1.5, { flip: true })] },
-  a_help_photo: { bg: 'street', view: [480, 290, 1000, 750], layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'photo', 800, 930, 1.5)] },
-  a_help_phone: { bg: 'street', view: [480, 290, 1000, 750], layers: [fig('h', 'seated', 'sitGround', 1180, 930, 1.5, { flip: true }), fig('p', 'learner', 'phone', 800, 930, 1.5)] },
+  a_help_offer: made('c237_offer'),
+  a_help_away: made('c237_away'),
+  a_help_photo: made('c237_photo'),
+  a_help_phone: made('c237_phone'),
 
-  a_stairs_look: { bg: 'stairs', view: [500, 90, 840, 630], layers: [fig('p', 'learner', 'stepDown', 930, 580, 1.3)] },
-  a_stairs_run: { bg: 'stairs', view: [500, 90, 840, 630], layers: [fig('p', 'learner', 'run', 930, 580, 1.3)] },
-  a_stairs_phone: { bg: 'stairs', view: [500, 90, 840, 630], layers: [fig('p', 'learner', 'phoneWalk', 930, 580, 1.3)] },
-  a_stairs_blind: { bg: 'stairs', view: [500, 90, 840, 630], layers: [fig('p', 'learner', 'stepBlind', 930, 580, 1.3)] },
+  a_stairs_look: made('c238_look'),
+  a_stairs_run: made('c238_run'),
+  a_stairs_phone: made('c238_phone'),
+  a_stairs_blind: made('c238_blind'),
 
-  a_store_away: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'stepAway', 760, 960, 1.5, { flip: true })] },
-  a_store_below: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'lookUp', 1330, 965, 1.5)] },
-  a_store_catch: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'armsUp', 1330, 965, 1.5)] },
-  a_store_towards: { bg: 'storage', view: [440, 120, 1200, 900], layers: [prp('shelf', 'shelf', 1250, 800, 1), prp('fall', 'fallBox', 1290, 196, 1, { r: 16 }), fig('p', 'learner', 'walkA', 860, 960, 1.5)] },
+  a_store_away: made('c239_away'),
+  a_store_below: made('c239_below'),
+  a_store_catch: made('c239_catch'),
+  a_store_towards: made('c239_towards'),
 
   // ---------- Stage 2.4 ----------
   urgency_intro: pic('s215_desk', { view: [420, 180, 1500, 844], voice: { narrator: [1290, 200] } }),

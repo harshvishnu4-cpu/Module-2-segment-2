@@ -2,6 +2,7 @@
 // Script-driven asset builder.
 //   node tools/build-assets.mjs            → writes assets/manifest.json (status only)
 //   node tools/build-assets.mjs --audio    → also (re)generates PREVIEW audio on macOS
+//   node tools/build-assets.mjs --audio=missing → generates PREVIEW audio only for lines that have no file yet
 //
 // PREVIEW AUDIO IS SYNTHETIC (macOS `say` + ffmpeg). It is NOT approved production
 // media: calm/urgent pairs must be re-recorded by voice performers before release.
@@ -15,7 +16,8 @@ import { LINES, SCREENS, WORDS, READING } from '../src/content/segment2.js';
 import { SCENES } from '../src/content/scenes.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const GEN = process.argv.includes('--audio');
+const MISSING_ONLY = process.argv.includes('--audio=missing');
+const GEN = process.argv.includes('--audio') || MISSING_ONLY;
 const FINAL_AUDIO = new Set([]);   // add line IDs here once approved recordings are supplied
 
 // Preview voice casting. `pitch` re-pitches the synthetic voice so that speakers
@@ -78,9 +80,10 @@ function synthAmbience(id, a) {
 if (GEN) {
   if (process.platform !== 'darwin' || !has('say') || !has('ffmpeg')) { console.error('Preview audio generation needs macOS `say` and ffmpeg.'); process.exit(1); }
   let n = 0;
-  for (const [id, l] of Object.entries(LINES)) { if (FINAL_AUDIO.has(id)) continue; synth(id, l); n++; }
-  for (const [id, a] of Object.entries(AMBIENCE)) synthAmbience(id, a);
-  console.log(`Generated ${n} preview voice files and ${Object.keys(AMBIENCE).length} ambience loops.`);
+  for (const [id, l] of Object.entries(LINES)) { if (FINAL_AUDIO.has(id) || (MISSING_ONLY && existsSync(join(ROOT, fileFor(id, l))))) continue; synth(id, l); n++; }
+  let m = 0;
+  for (const [id, a] of Object.entries(AMBIENCE)) { if (MISSING_ONLY && existsSync(join(ROOT, `assets/audio/ambience/${id}.mp3`))) continue; synthAmbience(id, a); m++; }
+  console.log(`Generated ${n} preview voice files and ${m} ambience loops.`);
 }
 
 // ---- manifest ---------------------------------------------------------------
@@ -93,6 +96,7 @@ const ambience = Object.entries(AMBIENCE).map(([id, a]) => { const file = `asset
 // ---- art: supplied illustrations (assets/art, see tools/import-art.mjs) + what is still placeholder ----
 // status: supplied   = artwork handed over by the client, converted to WebP (not yet signed off as final)
 //         derived    = made from supplied artwork by this build (a crop, or a layer cut out of a frame)
+//         generated  = made with an image generator in the style of the supplied artwork, awaiting sign-off
 //         preview    = placeholder drawn in code, to be replaced
 //         missing    = needed by the design, not supplied; listed so it can be commissioned
 const artIndexPath = join(ROOT, 'assets/art/index.json');
@@ -104,7 +108,7 @@ const art = [];
 for (const [id, spec] of Object.entries(SCENES)) {
   if (spec.frames) {
     const files = Object.values(spec.frames); files.forEach(f => usedFiles.add(f));
-    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : spec.view ? 'derived' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(spec.view ? { note: 'crop of the supplied frame' } : {}), usedBy: usedBy(id) });
+    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : spec.generated ? 'generated' : spec.view ? 'derived' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(spec.generated ? { note: 'generated with ChatGPT from the supplied scenes and cards; awaiting sign-off' } : {}), ...(spec.view ? { note: 'crop of the supplied frame' } : {}), usedBy: usedBy(id) });
   } else art.push({ id, kind: 'card', status: 'preview', source: `src/content/scenes.js#${id} (drawn in code)`, usedBy: usedBy(id) });
 }
 for (const [id, e] of Object.entries(artIndex.cards)) if (!usedFiles.has(e.file)) art.push({ id, kind: 'icon', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source] });
@@ -113,6 +117,11 @@ for (const w of WORDS) {
   const e = (artIndex.words || {})[w.pictogram];
   if (e) art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source], note: 'supplied on its own for the vocabulary cards; shown on a tinted disc drawn in code', usedBy: ['2.2.1', w.screenId, '2.2.8', '2.2.10'] });
   else art.push({ id: `picto_${w.pictogram}`, kind: 'pictogram', status: 'preview', source: `src/art/icons.js#PICTO.${w.pictogram} (interface icon drawn in code)`, usedBy: ['2.2.1', w.screenId, '2.2.8', '2.2.10'] });
+}
+// The narrator figure on her own screen (2.1.1 opening) and in the dock portrait: made from the supplied drawing.
+{
+  const files = ['assets/art/narrator/narrator-vest-talk.webm', 'assets/art/narrator/narrator-vest-talk.webp', 'assets/art/narrator/narrator-vest-idle.webp'];
+  art.push({ id: 'narrator_figure', kind: 'character', status: files.every(f => existsSync(join(ROOT, f))) ? 'generated' : 'missing', files, sources: files.map(() => 'supplied narrator drawing (orange safety vest)'), note: 'supplied drawing; mouth shapes and blinks generated with ChatGPT; awaiting sign-off', usedBy: ['2.1.1', 'narrator panel portrait (every screen)'] });
 }
 // Needed by the design but not in the supplied set.
 const artMissing = [
@@ -127,11 +136,11 @@ const artMissing = [
 const references = ['image(1).webp', 'Workplace Safety Moments: Six-Panel Storyboard.png', 'Workplace Safety: Six-Panel Warning Storyboard.png'].map(name => ({ name, expectedAt: `references/${name}`, status: existsSync(join(ROOT, 'references', name)) ? 'present' : 'missing' }));
 
 const manifest = {
-  generatedBy: 'tools/build-assets.mjs', note: 'Audio status: final | preview | missing (preview audio is synthetic). Art status: supplied | derived | preview | missing (supplied = client artwork, not yet signed off as final; preview = placeholder drawn in code).',
-  counts: { audio: audio.length, audioMissing: audio.filter(a => a.status === 'missing').length, ambience: ambience.length, art: art.length, artSupplied: art.filter(a => a.status === 'supplied').length, artDerived: art.filter(a => a.status === 'derived').length, artPreview: art.filter(a => a.status === 'preview').length, artMissing: artMissing.length, actionCards23: Object.keys(SCENES).filter(k => k.startsWith('a_')).length },
+  generatedBy: 'tools/build-assets.mjs', note: 'Audio status: final | preview | missing (preview audio is synthetic). Art status: supplied | derived | generated | preview | missing (supplied = client artwork, not yet signed off as final; generated = made with ChatGPT in the same style, not yet signed off; preview = placeholder drawn in code).',
+  counts: { audio: audio.length, audioMissing: audio.filter(a => a.status === 'missing').length, ambience: ambience.length, art: art.length, artSupplied: art.filter(a => a.status === 'supplied').length, artDerived: art.filter(a => a.status === 'derived').length, artGenerated: art.filter(a => a.status === 'generated').length, artPreview: art.filter(a => a.status === 'preview').length, artMissing: artMissing.length, actionCards23: Object.keys(SCENES).filter(k => k.startsWith('a_')).length },
   reading: { id: READING.id, approved: READING.approved, words: READING.text.join(' ').split(/\s+/).length },
   references, fonts: [{ id: 'font_outfit', file: 'assets/fonts/outfit-latin-wght-normal.woff2', licence: 'SIL Open Font License 1.1', status: 'final' }],
   audio, ambience, art, artMissing
 };
 writeFileSync(join(ROOT, 'assets/manifest.json'), JSON.stringify(manifest, null, 1));
-console.log(`manifest: ${audio.length} voice lines (${manifest.counts.audioMissing} missing), ${ambience.length} ambience, ${art.length} art entries (${manifest.counts.artSupplied} supplied, ${manifest.counts.artDerived} derived, ${manifest.counts.artPreview} placeholder; ${artMissing.length} still needed), ${manifest.counts.actionCards23} Stage 2.3 action cards, references missing: ${references.filter(r => r.status === 'missing').length}/3`);
+console.log(`manifest: ${audio.length} voice lines (${manifest.counts.audioMissing} missing), ${ambience.length} ambience, ${art.length} art entries (${manifest.counts.artSupplied} supplied, ${manifest.counts.artDerived} derived, ${manifest.counts.artGenerated} generated, ${manifest.counts.artPreview} placeholder; ${artMissing.length} still needed), ${manifest.counts.actionCards23} Stage 2.3 action cards, references missing: ${references.filter(r => r.status === 'missing').length}/3`);

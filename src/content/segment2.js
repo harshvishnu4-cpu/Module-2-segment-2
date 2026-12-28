@@ -13,6 +13,15 @@ export const SEGMENT = {
 // ---------------------------------------------------------------------------
 const L = (speaker, tone, text, dir = 'narration', extra = {}) => ({ speaker, tone, text, dir, ...extra });
 export const LINES = {
+  // Segment opening, spoken by the narrator on the first screen. NEW LINES, not in the supplied script: they follow
+  // the opening of Module 1 / Segment 1 (welcome, "you will learn to do four things", the goals, the scene) and
+  // take the four goals from this segment's learning outcomes. Awaiting editorial sign-off (see README).
+  n_open_hi: L('narrator', 'warm', 'Welcome to Segment 2, Watch Out! In this segment, you will learn to do four things.'),
+  n_open_g1: L('narrator', 'neutral', 'Understand and say safety words.'),
+  n_open_g2: L('narrator', 'neutral', 'Catch a called-out warning, even in noise, and act.'),
+  n_open_g3: L('narrator', 'neutral', 'Judge urgency from tone, repetition and word choice.'),
+  n_open_g4: L('narrator', 'neutral', 'Understand why the important word and tone come before the rest.'),
+  n_open_story: L('narrator', 'neutral', 'It is Monday morning, your first day. Listen to the person in charge.'),
   // Stage 2.1
   s211_pic: L('pic', 'neutral', 'Please take this box of supplies to your desk.'),
   s212_warn: L('trolley', 'urgent', 'Watch out! Stop!', 'warnings'),
@@ -203,7 +212,7 @@ const speak = (id, title, lo, scene, instruction, audio, extra = {}) => ({
 
 const RAW = [
   // ---------------- Stage 2.1 ----------------
-  { id: '2.1.1', stage: '2.1', title: 'Continue the story', type: 'story', lo: ['Context'], instruction: 'Take the box to your desk.', visual: 'reception_box', audio: { lines: ['s211_pic'] }, script: 'receptionBox', assets: ['bg_reception', 'char_pic', 'prop_supply_box', 'prop_fp_box'] },
+  { id: '2.1.1', stage: '2.1', title: 'Continue the story', type: 'story', lo: ['Context'], instruction: 'Take the box to your desk.', visual: 'reception_box', audio: { lines: ['s211_pic'] }, opening: true, script: 'receptionBox', assets: ['bg_reception', 'char_pic', 'prop_supply_box', 'prop_fp_box'] },
   { id: '2.1.2', stage: '2.1', title: 'Experience the warning', type: 'walk', lo: ['L-P1', 'L-T1'], instruction: 'Hold to walk. Release to stop.', visual: 'corridor_corner', audio: { warning: 's212_warn', safe: 's212_safe', nearMiss: 's212_near' }, ambience: { id: 'amb_workplace', level: 0.12 },
     walk: { speed: 1.25, triggerMin: 3, triggerMax: 6, responseWindow: 1.8, hazardDistance: 3.4 }, assets: ['bg_corridor_corner', 'prop_fp_box', 'prop_trolley', 'char_trolley'] },
   { id: '2.1.3', stage: '2.1', title: 'Replay and reflect', type: 'replayRecord', lo: ['L-P1', 'L-T1'], instruction: 'Which word or phrase made you stop?', visual: 'corridor_top', audio: { intro: 's213_nar', replay: 's212_warn', models: ['s213_model_a', 's213_model_b'], feedback: 's213_fb' }, recorder: { maxSeconds: 20 },
@@ -274,6 +283,39 @@ SCREENS.find(s => s.id === '2.2.1').next = '2.2.8';
 SCREENS.find(s => s.id === '2.6.5').next = null;
 export const SCREEN_BY_ID = Object.fromEntries(SCREENS.map(s => [s.id, s]));
 export const screensOfStage = stageId => SCREENS.filter(s => s.stage === stageId);
+
+// ---------------------------------------------------------------------------
+// The narrator panel (bottom dock). It shows what the narrator says, line by line, and lets the learner step
+// back and forward through it, hear a line again, or hide the panel. The pattern is the narrator of Module 1 /
+// Segment 1: an opening (welcome, goals, scene), a task line on every screen, feedback, then a link to what is next.
+// The words are this segment's own: every line the narrator speaks is in LINES above.
+// ---------------------------------------------------------------------------
+export const NARRATION = {
+  name: 'Narrator',
+  // 2.1.1 only: welcome, the goals (shown as a list while they are read), then the scene. New lines (see LINES).
+  opening: { hi: 'n_open_hi', listTitle: 'In this segment, you will learn to:', goals: ['n_open_g1', 'n_open_g2', 'n_open_g3', 'n_open_g4'], scene: 'n_open_story' },
+  // Screens on which the script gives the narrator no line. The panel shows a reminder in text only (no voice):
+  // words taken unchanged from the line or instruction named in `from`, which the learner has already met.
+  remind: {
+    walk: { text: 'Take the box to your desk.', from: { screen: '2.1.1' } },
+    vocabCard: { text: 'Listen to the warning and find out what it means.', from: { line: 's221_nar' } },
+    listen: { text: 'Listen for the important word. Choose the picture that shows what to do.', from: { line: 's231_nar' } },
+    urgency: { text: 'Listen carefully and decide how quickly you should act.', from: { line: 's241_nar' } }
+  },
+  // Last screen of a stage: the feedback sheet names the stage that comes next (interface microcopy).
+  stageKicker: (n, total) => `Stage ${n} of ${total}`, stageDone: 'Stage complete', nextStage: 'Next:'
+};
+// What the narrator panel shows when a screen opens: the screen's own narrator line if it has one
+// (it is spoken by the screen as before), otherwise the text-only reminder for that kind of screen.
+export function narratorSeed(screen) {
+  if (screen.opening) return { line: NARRATION.opening.hi };
+  const a = screen.audio || {};
+  if (typeof a.intro === 'string') return { line: a.intro };
+  const first = (a.lines || []).find(id => LINES[id] && LINES[id].speaker === 'narrator');
+  if (first) return { line: first };
+  const r = NARRATION.remind[screen.type];
+  return r ? { text: r.text } : null;
+}
 
 // Learner-facing interface microcopy that is not part of the supplied curriculum
 // script (flagged in README for editorial review).

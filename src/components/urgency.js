@@ -208,7 +208,7 @@ export function clues(ctx) {
   const cards = list.map((c, i) => h('button', { class: 'clue locked', type: 'button', disabled: true, 'aria-label': `${c.title}. ${c.detail}. Play the example.`, onclick: () => play(i) },
     h('span', { class: 'ico art' }, h('img', { src: cardFile(c.pic), alt: '', width: 640, height: 640, decoding: 'async' })), h('b', { text: c.title }), h('span', { text: c.detail }), h('em', { text: c.exampleText }),
     h('span', { class: 'clue-play', html: `${ICON.sound}<span>Listen</span>` })));
-  ctx.el.append(h('div', { class: 'col' }, h('div', { class: 'clue-grid' }, cards), h('div', { class: 'row center' }, pill)));
+  ctx.el.append(h('div', { class: 'col fill clue-fill' }, h('div', { class: 'clue-grid' }, cards), h('div', { class: 'row center' }, pill)));
 
   function refresh() {
     cards.forEach((b, i) => {

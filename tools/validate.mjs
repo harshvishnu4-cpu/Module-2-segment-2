@@ -4,9 +4,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage } from '../src/content/segment2.js';
+import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage, NARRATION, narratorSeed } from '../src/content/segment2.js';
 import { SCENES, cardFile } from '../src/content/scenes.js';
 import { WALK_ART, WORD_ART } from '../src/content/art-layers.js';
+import { NARRATOR_ART } from '../src/narrator-figure.js';
 import { BACKGROUNDS } from '../src/art/backgrounds.js';
 import { PROPS } from '../src/art/props.js';
 import { CHARS, POSES } from '../src/art/figure.js';
@@ -63,6 +64,43 @@ for (const s of SCREENS) {
 }
 for (const w of WORDS) { w.audio.forEach(a => useLine(a, `word ${w.id}`)); useLine(w.okLine, `word ${w.id}`); useLine(w.matchAudio, `word ${w.id}`); }
 for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
+// ---- 4b. narrator panel ---------------------------------------------------------------------
+// opening lines exist and are the narrator's; every screen opens with a narrator line or a text reminder;
+// a reminder repeats words the learner has already met (its source); nothing assessed can reach the panel
+{
+  const o = NARRATION.opening;
+  for (const id of [o.hi, ...o.goals, o.scene]) { useLine(id, 'narrator opening'); ok(LINES[id]?.speaker === 'narrator' && !LINES[id]?.assess, `narrator opening: "${id}" must be a narrator line`); }
+  ok(o.goals.length === 4 && /four things/.test(LINES[o.hi]?.text || ''), 'narrator opening: the welcome line announces four goals and four are listed');
+  ok(SCREENS.filter(s => s.opening).length === 1 && SCREENS[0].opening === true, 'the segment opening belongs to the first screen only');
+  // the narrator's own screen: her three pictures are in the project (no remote file), the board has a heading,
+  // and the story component draws her there
+  for (const k of ['clip', 'anim', 'still']) { ok(existsSync(join(root, NARRATOR_ART[k])), `narrator figure: ${NARRATOR_ART[k]} is missing`); ok(!/^https?:/i.test(NARRATOR_ART[k]), `narrator figure: remote file (${k})`); }
+  ok(/:$/.test(o.listTitle || ''), 'narrator opening: the board needs its heading');
+  // every stage opens on the narrator's own screen: the first stage with the goals, each later stage with the
+  // narrator line the script gives its first screen (so nothing new is spoken)
+  for (const st of STAGES) {
+    const first = screensOfStage(st.id)[0], line = first.audio && first.audio.intro;
+    ok(first.opening === true || (typeof line === 'string' && LINES[line]?.speaker === 'narrator' && !LINES[line]?.assess), `stage ${st.id}: its first screen (${first.id}) needs a narrator line for the stage opening`);
+    if (!first.opening && typeof line === 'string') ok((LINES[line].text.match(/[^.!?]+[.!?]+/g) || []).length >= 2, `stage ${st.id}: the opening line should give the board at least two points`);
+  }
+  ok(typeof NARRATION.stageKicker === 'function' && NARRATION.stageKicker(2, 6) === 'Stage 2 of 6', 'narrator: stage kicker text');
+  { const src = readFileSync(join(root, 'src/app.js'), 'utf8'); ok(/stageOpener\(ctx/.test(src), 'app.js: stage openings must use the narrator\'s own screen'); }
+  { const story = readFileSync(join(root, 'src/components/story.js'), 'utf8'), board = readFileSync(join(root, 'src/narrator-board.js'), 'utf8'); ok(/narratorBoard\(/.test(story) && /narratorFigure\(/.test(board) && /nboard-go/.test(board), 'the opening must draw the narrator figure and a Continue button on her screen (story.js, narrator-board.js)'); }
+  ok(!/https?:\/\//.test(readFileSync(join(root, 'src/narrator-figure.js'), 'utf8')), 'narrator-figure.js: remote reference found');
+  for (const s of SCREENS) {
+    const seed = narratorSeed(s);
+    ok(!!seed && (!!seed.text || !!LINES[seed.line]), `${s.id}: the narrator panel has nothing to show when the screen opens`);
+    if (seed && seed.line) ok(LINES[seed.line].speaker === 'narrator' && !LINES[seed.line].assess, `${s.id}: narrator panel would open on "${seed.line}", which is not a narrator line`);
+  }
+  for (const [type, r] of Object.entries(NARRATION.remind)) {
+    ok(SCREENS.some(s => s.type === type), `narrator reminder "${type}": no screen of that type`);
+    const src = r.from.line ? LINES[r.from.line]?.text : SCREEN_BY_ID[r.from.screen]?.instruction;
+    ok(!!src && src.includes(r.text), `narrator reminder "${type}": the text must be taken unchanged from ${JSON.stringify(r.from)}`);
+    const first = SCREENS.find(s => s.type === type), origin = r.from.line ? SCREENS.find(s => JSON.stringify(s.audio || {}).includes(`"${r.from.line}"`)) : SCREEN_BY_ID[r.from.screen];
+    ok(!!origin && origin.index < first.index, `narrator reminder "${type}": its source must come before the first screen that shows it`);
+  }
+  for (const [id, l] of Object.entries(LINES)) if (l.assess) ok(l.speaker !== 'narrator', `line "${id}": an assessed line must not be spoken by the narrator (it would show in the narrator panel)`);
+}
 for (const id of Object.keys(LINES)) { if (!used.has(id)) warn(`line "${id}" is defined but never referenced`); ok(LINES[id].text.trim().length > 0, `line "${id}" has no text`); }
 // listening assessments must never be captioned before the answer
 for (const s of SCREENS.filter(x => x.type === 'listen' || x.type === 'urgency')) ok(LINES[s.audio.warning]?.assess === true, `${s.id}: warning line must be flagged assess:true`);
@@ -115,10 +153,10 @@ for (const lv of URGENCY_LEVELS) { ok(!!ICON[lv.icon], `urgency level ${lv.id}: 
 for (const c of SCREEN_BY_ID['2.6.3'].choices) if (c.pic) ok(existsSync(join(root, cardFile(c.pic))), `2.6.3 reason ${c.id}: picture file missing`);
 for (const n of ['sum_listen', 'sum_understand', 'sum_act', 'c2210_mywords']) ok(existsSync(join(root, cardFile(n))), `picture file missing: ${n}`);
 // supplied artwork: every frame of every illustrated scene exists; pairs share their start frame
-let suppliedScenes = 0, placeholderCards = [];
+let suppliedScenes = 0, generatedCards = 0, placeholderCards = [];
 for (const [id, spec] of Object.entries(SCENES)) {
   if (spec.frames) {
-    suppliedScenes++;
+    if (spec.generated) generatedCards++; else suppliedScenes++;
     for (const [name, f] of Object.entries(spec.frames)) { ok(existsSync(join(root, f)), `scene ${id}: frame "${name}" file missing (${f})`); ok(!/^https?:/i.test(f), `scene ${id}: remote frame`); }
     if (spec.view) ok(spec.view.length === 4 && spec.view[0] >= 0 && spec.view[1] >= 0 && spec.view[0] + spec.view[2] <= (spec.square ? 1000 : 1920) && spec.view[1] + spec.view[3] <= (spec.square ? 1000 : 1080), `scene ${id}: view is outside the artwork`);
   } else placeholderCards.push(id);
@@ -176,12 +214,19 @@ for (const f of ['index.html', 'src/styles.css', 'src/app.js']) {
   ok(!/(src|href)\s*=\s*["']https?:\/\//i.test(text) && !/url\(\s*["']?https?:\/\//i.test(text) && !/@import\s+url\(\s*["']?https?:/i.test(text), `${f}: remote resource reference found`);
 }
 
+// ---- 9. the testing-only page menu (dev-menu/): reported, and it must be removed whole ---------------------
+// Not counted as a check, so the total is the same with and without it.
+const devLine = /dev-menu\//.test(readFileSync(join(root, 'index.html'), 'utf8'));
+const devFolder = existsSync(join(root, 'dev-menu', 'dev-menu.js'));
+if (devLine && !devFolder) fails.push('index.html still loads dev-menu/dev-menu.js, but the folder is gone: delete the line marked DEV MENU');
+
 // ---- report ----------------------------------------------------------------------------------------------
 console.log(`Screens: ${SCREENS.length} (${Object.entries(expected).map(([s]) => `${s}: ${screensOfStage(s).length}`).join(', ')})`);
 console.log(`Spoken lines: ${Object.keys(LINES).length} · preview (synthetic) audio files: ${previewAudio} · missing audio files: ${missingAudio}`);
-console.log(`Scene specs: ${Object.keys(SCENES).length} · illustrated from supplied art: ${suppliedScenes} · still placeholder (drawn in code): ${placeholderCards.length} action cards`);
+console.log(`Scene specs: ${Object.keys(SCENES).length} · illustrated from supplied art: ${suppliedScenes} · generated in the same style (awaiting sign-off): ${generatedCards} · still placeholder (drawn in code): ${placeholderCards.length} action cards`);
 console.log(`Reading R-A3: ${words} words · approved: ${READING.approved}${READING.approved ? '' : '  ← RELEASE BLOCKER (draft text)'}`);
 console.log(`Reference images missing: ${missingRefs.length ? missingRefs.join(' | ') : 'none'}`);
+if (devLine || devFolder) console.log(`Testing menu (dev-menu/): ${devLine && devFolder ? 'present and loaded' : devFolder ? 'folder present, not loaded' : 'line present, folder missing'}  ← remove before release (delete the folder and the DEV MENU line in index.html)`);
 for (const w of warns) console.log('  warning: ' + w);
 if (fails.length) { console.log(`\nFAILED ${fails.length} of ${checks} checks:`); for (const f of fails) console.log('  ✗ ' + f); process.exit(1); }
 console.log(`\nOK — ${checks} checks passed${warns.length ? `, ${warns.length} warning(s)` : ''}.`);

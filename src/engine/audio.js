@@ -74,7 +74,7 @@ export class AudioManager {
     this.stopVoice();
     if (!line) return Promise.resolve({ ok: false, method: 'none' });
     const my = this.token;
-    const meta = { id, text: line.text, speaker: line.speaker, caption: opts.caption !== false && !line.assess };
+    const meta = { id, text: line.text, speaker: line.speaker, caption: opts.caption !== false && !line.assess, log: opts.log !== false };   // log:false keeps a narrator line out of the narrator panel
     return new Promise(resolve => {
       const done = res => { if (my !== this.token) return; clearTimeout(this.safety); this.pending = null; this.voiceActive = false; this.duck(false); this.emit({ type: 'voice', state: 'idle', ...meta }); resolve(res); };
       this.pending = resolve;

@@ -5,6 +5,7 @@ const S = (body, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="cu
 export const ICON = {
   back: S('<path d="M15 5l-7 7 7 7"/>'),
   next: S('<path d="M9 5l7 7-7 7"/>'),
+  down: S('<path d="M5 9l7 7 7-7"/>'),
   play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`,
   pause: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>`,
   sound: S('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),

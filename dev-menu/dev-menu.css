@@ -1,0 +1,39 @@
+/* DEV ONLY — styles for the page-jump menu. Loaded by dev-menu.js; delete with the folder. */
+
+/* A tab in the top-left corner. On a desktop window it sits on the dark frame, above the page's own header. */
+.devmenu { position: fixed; top: 0; left: 0; z-index: 1000; font: 600 13px/1.2 var(--font, system-ui, sans-serif); color: #0E1A40; }
+
+.devmenu-btn { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 10px; border: 0; border-radius: 0 0 12px 0; background: #F5B83D; color: #0E1A40; font: inherit; font-weight: 800; letter-spacing: .02em; cursor: pointer; }
+.devmenu-btn:hover { background: #FFCB5C; }
+.devmenu-btn:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.devmenu-btn[aria-expanded="true"] { background: #fff; }
+.devmenu-cur { font-variant-numeric: tabular-nums; }
+
+/* catches the click outside the menu, so closing it never presses something on the page */
+.devmenu-shade { position: fixed; inset: 0; z-index: 1; background: rgba(14, 26, 64, .28); }
+.devmenu-shade[hidden], .devmenu-panel[hidden] { display: none; }
+
+.devmenu-panel { position: fixed; top: 36px; left: 6px; z-index: 2; box-sizing: border-box; width: min(340px, calc(100vw - 12px)); max-height: calc(100vh - 46px); max-height: calc(100dvh - 46px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 10px; border-radius: 14px; background: #fff; box-shadow: 0 18px 48px rgba(14, 26, 64, .32), 0 0 0 1px rgba(14, 26, 64, .08); }
+.devmenu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 8px 6px; }
+.devmenu-head strong { font-size: 16px; font-weight: 800; }
+.devmenu-head span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9A6A00; }
+.devmenu-panel h3 { margin: 10px 0 2px; padding: 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #5B6480; }
+.devmenu-panel ul { list-style: none; margin: 0; padding: 0; }
+
+.devmenu-item { display: grid; grid-template-columns: 46px minmax(0, 1fr) 14px; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-left: 4px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.devmenu-item b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.devmenu-item span { overflow-wrap: anywhere; }
+.devmenu-item:hover { background: #EEF0F6; }
+.devmenu-item:focus-visible { outline: 3px solid #3355CC; outline-offset: -3px; }
+/* the page on show */
+.devmenu-item.active { background: #FFF1B8; border-left-color: #F5B83D; font-weight: 800; }
+/* pages already completed in the saved progress */
+.devmenu-item.done i { width: 8px; height: 8px; border-radius: 50%; background: #17A34A; justify-self: center; }
+
+/* Tablet, phone and short windows: the page's own back button is in the corner, so the tab gets a strip of its own above the page. */
+@media (max-width: 900px), (max-height: 559px) {
+  .devmenu { position: sticky; height: 30px; background: #0E1A40; }
+  .devmenu-item { min-height: 40px; }
+}
+
+@media print { .devmenu { display: none; } }

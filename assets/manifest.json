@@ -1,15 +1,16 @@
 {
  "generatedBy": "tools/build-assets.mjs",
- "note": "Audio status: final | preview | missing (preview audio is synthetic). Art status: supplied | derived | preview | missing (supplied = client artwork, not yet signed off as final; preview = placeholder drawn in code).",
+ "note": "Audio status: final | preview | missing (preview audio is synthetic). Art status: supplied | derived | generated | preview | missing (supplied = client artwork, not yet signed off as final; generated = made with ChatGPT in the same style, not yet signed off; preview = placeholder drawn in code).",
  "counts": {
-  "audio": 115,
+  "audio": 121,
   "audioMissing": 0,
   "ambience": 8,
-  "art": 97,
+  "art": 98,
   "artSupplied": 60,
   "artDerived": 13,
-  "artPreview": 24,
-  "artMissing": 36,
+  "artGenerated": 25,
+  "artPreview": 0,
+  "artMissing": 12,
   "actionCards23": 32
  },
  "reading": {
@@ -43,6 +44,72 @@
   }
  ],
  "audio": [
+  {
+   "id": "n_open_hi",
+   "file": "assets/audio/narration/n_open_hi.mp3",
+   "transcript": "Welcome to Segment 2, Watch Out! In this segment, you will learn to do four things.",
+   "speaker": "narrator",
+   "tone": "warm",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "n_open_g1",
+   "file": "assets/audio/narration/n_open_g1.mp3",
+   "transcript": "Understand and say safety words.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "n_open_g2",
+   "file": "assets/audio/narration/n_open_g2.mp3",
+   "transcript": "Catch a called-out warning, even in noise, and act.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "n_open_g3",
+   "file": "assets/audio/narration/n_open_g3.mp3",
+   "transcript": "Judge urgency from tone, repetition and word choice.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "n_open_g4",
+   "file": "assets/audio/narration/n_open_g4.mp3",
+   "transcript": "Understand why the important word and tone come before the rest.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
+  {
+   "id": "n_open_story",
+   "file": "assets/audio/narration/n_open_story.mp3",
+   "transcript": "It is Monday morning, your first day. Listen to the person in charge.",
+   "speaker": "narrator",
+   "tone": "neutral",
+   "locale": "en-IN",
+   "assess": false,
+   "status": "preview",
+   "usedBy": []
+  },
   {
    "id": "s211_pic",
    "file": "assets/audio/narration/s211_pic.mp3",
@@ -2037,8 +2104,14 @@
   {
    "id": "a_road_stand",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_road_stand (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c232_stand.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.2"
    ]
@@ -2046,8 +2119,14 @@
   {
    "id": "a_road_cross",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_road_cross (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c232_cross.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.2"
    ]
@@ -2055,8 +2134,14 @@
   {
    "id": "a_road_run",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_road_run (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c232_run.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.2"
    ]
@@ -2064,8 +2149,14 @@
   {
    "id": "a_road_phone",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_road_phone (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c232_phone.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.2"
    ]
@@ -2073,8 +2164,14 @@
   {
    "id": "a_kitchen_away",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_kitchen_away (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c234_away.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.4"
    ]
@@ -2082,8 +2179,14 @@
   {
    "id": "a_kitchen_touch",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_kitchen_touch (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c234_touch.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.4"
    ]
@@ -2091,8 +2194,14 @@
   {
    "id": "a_kitchen_lift",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_kitchen_lift (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c234_lift.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.4"
    ]
@@ -2100,8 +2209,14 @@
   {
    "id": "a_kitchen_lean",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_kitchen_lean (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c234_lean.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.4"
    ]
@@ -2109,8 +2224,14 @@
   {
    "id": "a_home_bend",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_home_bend (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c236_bend.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.6"
    ]
@@ -2118,8 +2239,14 @@
   {
    "id": "a_home_upright",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_home_upright (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c236_upright.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.6"
    ]
@@ -2127,8 +2254,14 @@
   {
    "id": "a_home_jump",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_home_jump (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c236_jump.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.6"
    ]
@@ -2136,8 +2269,14 @@
   {
    "id": "a_home_phone",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_home_phone (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c236_phone.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.6"
    ]
@@ -2145,8 +2284,14 @@
   {
    "id": "a_help_offer",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_help_offer (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c237_offer.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.7"
    ]
@@ -2154,8 +2299,14 @@
   {
    "id": "a_help_away",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_help_away (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c237_away.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.7"
    ]
@@ -2163,8 +2314,14 @@
   {
    "id": "a_help_photo",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_help_photo (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c237_photo.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.7"
    ]
@@ -2172,8 +2329,14 @@
   {
    "id": "a_help_phone",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_help_phone (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c237_phone.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.7"
    ]
@@ -2181,8 +2344,14 @@
   {
    "id": "a_stairs_look",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_stairs_look (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c238_look.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.8"
    ]
@@ -2190,8 +2359,14 @@
   {
    "id": "a_stairs_run",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_stairs_run (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c238_run.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.8"
    ]
@@ -2199,8 +2374,14 @@
   {
    "id": "a_stairs_phone",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_stairs_phone (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c238_phone.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.8"
    ]
@@ -2208,8 +2389,14 @@
   {
    "id": "a_stairs_blind",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_stairs_blind (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c238_blind.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.8"
    ]
@@ -2217,8 +2404,14 @@
   {
    "id": "a_store_away",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_store_away (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c239_away.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.9"
    ]
@@ -2226,8 +2419,14 @@
   {
    "id": "a_store_below",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_store_below (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c239_below.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.9"
    ]
@@ -2235,8 +2434,14 @@
   {
    "id": "a_store_catch",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_store_catch (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c239_catch.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.9"
    ]
@@ -2244,8 +2449,14 @@
   {
    "id": "a_store_towards",
    "kind": "card",
-   "status": "preview",
-   "source": "src/content/scenes.js#a_store_towards (drawn in code)",
+   "status": "generated",
+   "files": [
+    "assets/art/generated/c239_towards.webp"
+   ],
+   "sources": [
+    null
+   ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.9"
    ]
@@ -2863,201 +3074,29 @@
     "2.2.8",
     "2.2.10"
    ]
+  },
+  {
+   "id": "narrator_figure",
+   "kind": "character",
+   "status": "generated",
+   "files": [
+    "assets/art/narrator/narrator-vest-talk.webm",
+    "assets/art/narrator/narrator-vest-talk.webp",
+    "assets/art/narrator/narrator-vest-idle.webp"
+   ],
+   "sources": [
+    "supplied narrator drawing (orange safety vest)",
+    "supplied narrator drawing (orange safety vest)",
+    "supplied narrator drawing (orange safety vest)"
+   ],
+   "note": "supplied drawing; mouth shapes and blinks generated with ChatGPT; awaiting sign-off",
+   "usedBy": [
+    "2.1.1",
+    "narrator panel portrait (every screen)"
+   ]
   }
  ],
  "artMissing": [
-  {
-   "id": "a_road_stand",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.2"
-   ]
-  },
-  {
-   "id": "a_road_cross",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.2"
-   ]
-  },
-  {
-   "id": "a_road_run",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.2"
-   ]
-  },
-  {
-   "id": "a_road_phone",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.2"
-   ]
-  },
-  {
-   "id": "a_kitchen_away",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.4"
-   ]
-  },
-  {
-   "id": "a_kitchen_touch",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.4"
-   ]
-  },
-  {
-   "id": "a_kitchen_lift",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.4"
-   ]
-  },
-  {
-   "id": "a_kitchen_lean",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.4"
-   ]
-  },
-  {
-   "id": "a_home_bend",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.6"
-   ]
-  },
-  {
-   "id": "a_home_upright",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.6"
-   ]
-  },
-  {
-   "id": "a_home_jump",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.6"
-   ]
-  },
-  {
-   "id": "a_home_phone",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.6"
-   ]
-  },
-  {
-   "id": "a_help_offer",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.7"
-   ]
-  },
-  {
-   "id": "a_help_away",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.7"
-   ]
-  },
-  {
-   "id": "a_help_photo",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.7"
-   ]
-  },
-  {
-   "id": "a_help_phone",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.7"
-   ]
-  },
-  {
-   "id": "a_stairs_look",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.8"
-   ]
-  },
-  {
-   "id": "a_stairs_run",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.8"
-   ]
-  },
-  {
-   "id": "a_stairs_phone",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.8"
-   ]
-  },
-  {
-   "id": "a_stairs_blind",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.8"
-   ]
-  },
-  {
-   "id": "a_store_away",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.9"
-   ]
-  },
-  {
-   "id": "a_store_below",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.9"
-   ]
-  },
-  {
-   "id": "a_store_catch",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.9"
-   ]
-  },
-  {
-   "id": "a_store_towards",
-   "kind": "card",
-   "need": "Stage 2.3 action card (square, same style as the market and fire cards)",
-   "usedBy": [
-    "2.3.9"
-   ]
-  },
   {
    "id": "v_stop",
    "kind": "card",
