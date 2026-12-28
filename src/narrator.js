@@ -8,16 +8,14 @@
 // (device voice if the file is missing), exactly like every other line. A step with only `text` has no voice.
 // Only lines whose speaker is the narrator ever come here, so an assessed warning can never be shown.
 import { LINES, NARRATION, narratorSeed } from './content/segment2.js';
-import { NARRATOR_ART } from './narrator-figure.js';
+import { narratorPortrait } from './narrator-figure.js';
 import { ICON } from './art/icons.js';
 import { $ } from './engine/dom.js';
 
-// The narrator's face: a crop of her still picture (the same figure that stands on her own screen at the opening).
-const FACE = `<svg viewBox="199 22 350 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${NARRATOR_ART.still}" x="0" y="0" width="${NARRATOR_ART.stillWidth}" height="${NARRATOR_ART.stillHeight}"/></svg>`;
-
 export function createNarrator({ store, audio, say }) {
   const ui = { root: $('#nar'), name: $('#narName'), text: $('#narText'), count: $('#narCount'), back: $('#narBack'), next: $('#narNext'), replay: $('#narReplay'), hide: $('#narHide'), show: $('#narShow') };
-  for (const p of ui.root.querySelectorAll('.nar-pic')) p.innerHTML = FACE;
+  // her face: the same person as on her own screen, talking along with each line
+  const portrait = narratorPortrait(ui.root.querySelectorAll('.nar-pic'), { audio, reduced: () => document.body.classList.contains('reduced') });
   ui.name.textContent = NARRATION.name;
   ui.back.innerHTML = ICON.back; ui.next.innerHTML = ICON.next; ui.replay.innerHTML = ICON.sound; ui.hide.innerHTML = ICON.down;
   let steps = [], at = 0, speaking = null, busy = false, unread = false;
@@ -64,8 +62,8 @@ export function createNarrator({ store, audio, say }) {
     busy = ev.state === 'playing' || ev.state === 'loading';
     const line = ev.id && LINES[ev.id];
     const mine = line && line.speaker === 'narrator' && !line.assess && !line.fromPassage && ev.log !== false;
-    if (mine && ev.state === 'playing') { push({ line: ev.id, text: line.text }); speaking = ev.id; if (hidden()) unread = true; }
-    else if (ev.state !== 'loading') speaking = null;
+    if (mine && ev.state === 'playing') { push({ line: ev.id, text: line.text }); speaking = ev.id; portrait.speak(ev); if (hidden()) unread = true; }
+    else if (ev.state !== 'loading') { speaking = null; portrait.speak(null); }
     render();
   });
 

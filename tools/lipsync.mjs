@@ -1,5 +1,5 @@
-// Lip sync for the narrator's own screens: finds when each sound of a line is spoken and writes the mouth
-// shapes with their times to src/content/lipsync.js. Run it again whenever one of these recordings changes
+// Lip sync for the narrator (her figure and the portrait in the dock): finds when each sound of a line is spoken and writes the mouth
+// shapes with their times to src/content/lipsync.js. Run it again whenever a narrator recording changes
 // (npm run validate says so):   npm run lipsync
 // Needs ffmpeg and Python with pocketsphinx (python3 -m pip install pocketsphinx; another Python: LIPSYNC_PYTHON=<path>).
 import { readFileSync, writeFileSync } from 'fs';
@@ -7,11 +7,11 @@ import { createHash } from 'crypto';
 import { execFileSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { LINES, NARRATION, STAGES, screensOfStage } from '../src/content/segment2.js';
+import { LINES } from '../src/content/segment2.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// the lines she speaks as a figure: the segment opening and the first line of every later stage
-export const lipLines = () => [NARRATION.opening.hi, ...NARRATION.opening.goals, ...STAGES.map(s => screensOfStage(s.id)[0]).filter(s => !s.opening).map(s => s.audio.intro)];
+// every line the narrator speaks (the same rule as the narrator panel: nothing assessed, not the reading passage)
+export const lipLines = () => Object.keys(LINES).filter(id => LINES[id].speaker === 'narrator' && !LINES[id].assess && !LINES[id].fromPassage);
 export const lipFile = id => `assets/audio/${LINES[id].dir}/${id}.mp3`;
 export const lipHash = id => createHash('sha1').update(LINES[id].text).update(readFileSync(join(root, lipFile(id)))).digest('hex').slice(0, 12);
 

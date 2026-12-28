@@ -768,9 +768,24 @@ async function narratorSuite() {
     check(G, 'her mouth is shut when she has finished', done.mouth === 'x', done.mouth);
     check(G, 'the four goals come up on the board as she says them; Continue is offered (and focused) when she has finished', done.goals.length === 4 && /nboard-go/.test(done.focus) && !done.speaking, done.goals.join(' | '));
     await t.page.click('.nboard-go');
+    const talking = t.page.evaluate(async () => {        // measured while the next check looks at the panel
+      const { mouthAt } = await import('/src/narrator-figure.js'), a = window.__watchOut.audio, pic = document.querySelector('.nar-card .nar-pic');
+      let id = null, n = 0, wrong = 0; const shapes = new Set(), off = a.on(e => { if (e.type === 'voice') id = e.state === 'playing' && e.speaker === 'narrator' ? e.id : null; });
+      const until = performance.now() + 12000;
+      while (performance.now() < until && (id || !n)) {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        if (!id) continue;
+        const ms = a.el.currentTime * 1000, on = pic.dataset.mouth; n++; shapes.add(on);
+        if (![-50, -35, -17, 0, 5].some(d => mouthAt(id, ms + d) === on)) wrong++;
+      }
+      off(); await new Promise(r => setTimeout(r, 120));
+      return { frames: n, wrong, shapes: [...shapes].join(''), after: pic.dataset.mouth };
+    });
     await t.wait(() => /2 \/ 2/.test(document.querySelector('#narCount').textContent), 30000);
     const second = await nar();
     check(G, 'Continue brings the story picture, the instruction bar and her panel back; the panel follows her next line (2 / 2)', /Monday morning/.test(second.text) && second.speaking && second.steps && second.shown && await t.page.evaluate(() => document.querySelector('.nboard').hidden && !document.querySelector('#instr').hidden && getComputedStyle(document.querySelector('#stBody .scene')).visibility === 'visible'));
+    const face = await talking;
+    check(G, 'the portrait in the dock talks too: its mouth follows her line on the story picture and is shut afterwards', face.frames > 60 && face.wrong <= face.frames * .02 && face.shapes.length >= 5 && face.after === 'x', JSON.stringify(face));
     await t.nextVisible();
     const place = await t.page.evaluate(() => ({ nar: !!document.querySelector('.nar-card').offsetParent, fb: !document.querySelector('#fb').hidden, same: document.querySelector('#fb').parentElement === document.querySelector('#nar').parentElement }));
     check(G, 'when the screen is done the feedback sheet takes the narrator’s place (same slot, nothing added over the stage)', !place.nar && place.fb && place.same);

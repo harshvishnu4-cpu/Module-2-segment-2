@@ -77,11 +77,11 @@ for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
   // the narrator's own screen: her three pictures are in the project (no remote file), the board has a heading,
   // and the story component draws her there
   for (const k of ['clip', 'face', 'still']) { ok(existsSync(join(root, NARRATOR_ART[k])), `narrator figure: ${NARRATOR_ART[k]} is missing`); ok(!/^https?:/i.test(NARRATOR_ART[k]), `narrator figure: remote file (${k})`); }
-  // lip sync: every line she speaks as a figure has mouth shapes made from the recording and text in use now
+  // lip sync: every narrator line has mouth shapes made from the recording and text in use now
   for (const id of lipLines()) {
     const l = LIPSYNC[id], t = l ? l.track.split(' ') : [];
     ok(!!l && existsSync(join(root, lipFile(id))) && l.hash === lipHash(id), `lip sync: "${id}" is missing or was made from another recording or text: run npm run lipsync`);
-    ok(t.length > 5 && t.every((s, i) => /^\d+[xsaoefg]$/.test(s) && (!i || parseInt(s, 10) > parseInt(t[i - 1], 10))) && t[t.length - 1].endsWith('x'), `lip sync: "${id}": times must rise and the mouth must end shut`);
+    ok(t.length > 2 && t.every((s, i) => /^\d+[xsaoefg]$/.test(s) && (!i || parseInt(s, 10) > parseInt(t[i - 1], 10))) && t[t.length - 1].endsWith('x'), `lip sync: "${id}": times must rise and the mouth must end shut`);
   }
   ok(/:$/.test(o.listTitle || ''), 'narrator opening: the board needs its heading');
   // every stage opens on the narrator's own screen: the first stage with the goals, each later stage with the

@@ -1,4 +1,5 @@
-// The narrator as a figure on the stage (her own screen at the segment opening and at every stage opening).
+// The narrator as a figure on the stage (her own screen at the segment opening and at every stage opening) and as the
+// portrait in the dock (narratorPortrait).
 //
 // The pictures were made from the narrator drawing supplied on 28 December 2026 (orange safety vest, cream kurta);
 // her mouth shapes and blinks were drawn with ChatGPT and laid on that drawing.
@@ -47,6 +48,57 @@ const alphaOK = (() => {
 
 const img = (src, cls = '') => { const im = document.createElement('img'); im.src = src; im.alt = ''; im.draggable = false; im.decoding = 'async'; if (cls) im.className = cls; return im; };
 
+// Mouth (and eyelids) turned with the head in clip frame i; g is already scaled to the drawing's own size.
+const drawFace = (g, face, i, mouth, lid) => {
+  const { tilt, nod } = headAt(i), k = MOUTH.order.indexOf(mouth);
+  g.translate(NECK[0], NECK[1]); g.rotate(tilt); g.translate(-NECK[0], nod - NECK[1]);
+  if (k >= 0) g.drawImage(face, k * MOUTH.w, 0, MOUTH.w, MOUTH.h, MOUTH.x, MOUTH.y, MOUTH.w, MOUTH.h);
+  if (lid) g.drawImage(face, (lid - 1) * EYES.w, EYES.sheetY, EYES.w, EYES.h, EYES.x, EYES.y, EYES.w, EYES.h);
+};
+const lidAt = now => { const b = now % 4300; return b > 200 ? 0 : b < 40 || b > 160 ? 1 : 2; };
+// voice: { id, file: is a recording playing, t0: when it started }
+const mouthFor = (voice, audio, now) => {
+  if (!voice) return 'x';
+  const timed = voice.file ? mouthAt(voice.id, audio.el.currentTime * 1000) : null;
+  return timed || GENERAL[Math.floor((now - voice.t0) / 110) % GENERAL.length];
+};
+
+// Her face in the dock: a crop of the still picture whose mouth follows her voice, and who blinks while she speaks.
+// hosts: the round frames. speak(ev) starts it with the audio manager's voice event; speak(null) shuts her mouth.
+export function narratorPortrait(hosts, { audio, reduced = () => false }) {
+  const CROP = { x: 218, y: 36, s: 312 }, SIZE = 176;         // in the still picture; canvas pixels
+  const still = img(NARRATOR_ART.still), face = img(NARRATOR_ART.face);
+  const views = [...hosts].map(host => {
+    const c = document.createElement('canvas');
+    c.width = c.height = SIZE; c.setAttribute('aria-hidden', 'true');
+    host.replaceChildren(c);
+    return { host, g: c.getContext('2d') };
+  });
+  let voice = null, raf = 0, last = '';
+  const draw = (mouth, lid) => {
+    if (last === mouth + lid || !still.complete || !still.naturalWidth) return;
+    if (face.complete && face.naturalWidth) last = mouth + lid; else mouth = 'x', lid = 0;
+    for (const { host, g } of views) {
+      const k = SIZE / CROP.s;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SIZE, SIZE);
+      g.setTransform(k, 0, 0, k, -CROP.x * k, -CROP.y * k);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(still, 0, 0, NARRATOR_ART.width, NARRATOR_ART.height);
+      g.scale(NARRATOR_ART.width / ART_W, NARRATOR_ART.height / ART_H);
+      drawFace(g, face, 0, mouth, lid);
+      host.dataset.mouth = mouth;
+    }
+  };
+  const tick = now => {
+    if (!voice || reduced()) { raf = 0; draw('x', 0); return; }
+    draw(mouthFor(voice, audio, now), lidAt(now));
+    raf = requestAnimationFrame(tick);
+  };
+  still.addEventListener('load', () => { last = ''; draw('x', 0); });
+  draw('x', 0);
+  return { speak(ev) { voice = ev ? { id: ev.id, file: ev.method === 'file', t0: performance.now() } : null; if (!raf) raf = requestAnimationFrame(tick); } };
+}
+
 // host: an empty element sized by CSS (.nfig). audio: the AudioManager (its voice events say when she speaks).
 export function narratorFigure(host, { audio, reduced = false } = {}) {
   let alive = true, voice = null, raf = 0;
@@ -89,16 +141,8 @@ export function narratorFigure(host, { audio, reduced = false } = {}) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.drawImage(body, 0, 0, canvas.width, canvas.height);
-    const { tilt, nod } = headAt(shown), k = MOUTH.order.indexOf(mouth);
     g.scale(canvas.width / ART_W, canvas.height / ART_H);
-    g.translate(NECK[0], NECK[1]); g.rotate(tilt); g.translate(-NECK[0], nod - NECK[1]);
-    if (k >= 0) g.drawImage(face, k * MOUTH.w, 0, MOUTH.w, MOUTH.h, MOUTH.x, MOUTH.y, MOUTH.w, MOUTH.h);
-    if (lid) g.drawImage(face, (lid - 1) * EYES.w, EYES.sheetY, EYES.w, EYES.h, EYES.x, EYES.y, EYES.w, EYES.h);
-  };
-  const mouthNow = now => {
-    if (!voice) return 'x';
-    const timed = voice.file ? mouthAt(voice.id, audio.el.currentTime * 1000) : null;
-    return timed || GENERAL[Math.floor((now - voice.t0) / 110) % GENERAL.length];
+    drawFace(g, face, shown, mouth, lid);
   };
 
   let last = '', begun = false;
@@ -112,8 +156,7 @@ export function narratorFigure(host, { audio, reduced = false } = {}) {
       if (!v.timed) { const i = clipOf(v.currentTime); if (i !== shown) { shown = i; fresh = true; } }
     }
     if (!face.complete || !face.naturalWidth || (v ? v.readyState < 2 : !still.complete || !still.naturalWidth)) return;
-    const mouth = mouthNow(now), b = now % 4300;
-    const lid = v || b > 200 ? 0 : b < 40 || b > 160 ? 1 : 2;
+    const mouth = mouthFor(voice, audio, now), lid = v ? 0 : lidAt(now);
     if (!fresh && begun && last === mouth + lid) return;
     draw(mouth, lid);
     fresh = false; last = mouth + lid; host.dataset.mouth = mouth;

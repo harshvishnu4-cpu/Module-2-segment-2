@@ -12,9 +12,9 @@
   --pad-x: clamp(14px, 8.4vw, 120px);
   --font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* type scale of the course: exact px at a 1440px window, grows with the window, never below 90% */
-  --fs-13: clamp(13px, 0.9028vw, 17.6px); --fs-14: clamp(14px, 0.9722vw, 18.9px); --fs-16: clamp(14.4px, 1.1111vw, 21.6px);
-  --fs-18: clamp(16.2px, 1.25vw, 24.3px); --fs-22: clamp(19.8px, 1.5278vw, 29.7px); --fs-26: clamp(23.4px, 1.8056vw, 35.1px);
-  --fs-32: clamp(28.8px, 2.2222vw, 43.2px); --fs-46: clamp(41.4px, 3.1944vw, 62.1px); --fs-64: clamp(57.6px, 4.4444vw, 86.4px);
+  --fs-13: clamp(13px, 0.9028vw, 16px); --fs-14: clamp(13.5px, 0.9375vw, 17px); --fs-16: clamp(14px, 1vw, 18px);
+  --fs-18: clamp(15px, 1.0833vw, 20px); --fs-22: clamp(17px, 1.2222vw, 23px); --fs-26: clamp(20px, 1.4583vw, 27px);
+  --fs-32: clamp(24px, 1.75vw, 33px); --fs-46: clamp(33px, 2.3611vw, 45px); --fs-64: clamp(46px, 3.3333vw, 64px);
   --uz: 1;
 }
 * { box-sizing: border-box; }
@@ -56,7 +56,7 @@ h1, h2, h3, p { margin: 0; }
 .fs-home { position: absolute; right: 36px; top: 30px; }
 .roadmap { padding: clamp(8px, 2.4vh, 22px) clamp(20px, 3.6vw, 51px) 0 0; display: flex; flex-direction: column; }
 .crumb { color: #7C8294; font-size: var(--fs-16); font-weight: 600; letter-spacing: .03em; }
-.map-title { font-size: clamp(38px, 3.6vw, 70px); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; color: var(--ink); margin-top: 4px; }
+.map-title { font-size: clamp(30px, 2.6vw, 50px); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; color: var(--ink); margin-top: 4px; }
 .rm-steps { list-style: none; margin: clamp(16px, 4.4vh, 72px) 0 0; padding: 0; display: flex; flex-direction: column; gap: clamp(6px, calc(8vh - 48px), 34px); position: relative; }
 .rm-steps::before { content: ""; position: absolute; left: 46px; top: 30px; bottom: 30px; width: 3px; background: #D9DCE2; border-radius: 2px; }
 .rm-step button { width: 100%; display: grid; grid-template-columns: 22px 26px 1fr; align-items: center; gap: 12px; text-align: left; background: none; border: 0; border-radius: 16px; padding: 0; cursor: pointer; position: relative; min-height: clamp(50px, 7.6vh, 62px); }
@@ -64,8 +64,8 @@ h1, h2, h3, p { margin: 0; }
 .rm-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 3px #D9DCE2; margin: 0 3px; position: relative; z-index: 1; display: grid; place-items: center; color: #fff; }
 .rm-dot svg { width: 12px; height: 12px; }
 .rm-txt { display: block; padding: 10px 16px; border-radius: 16px; transition: background .2s, box-shadow .2s; }
-.rm-txt b { display: block; font-size: clamp(17px, 1.41vw, 27px); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.35; }
-.rm-txt small { display: block; font-size: clamp(13px, 1.06vw, 20px); color: var(--muted); margin-top: 2px; }
+.rm-txt b { display: block; font-size: clamp(16px, 1.2vw, 23px); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.35; }
+.rm-txt small { display: block; font-size: clamp(13px, .95vw, 18px); color: var(--muted); margin-top: 2px; }
 .rm-here { color: var(--good); font-weight: 600; }
 .rm-step.sel .rm-txt { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 18px 36px -18px rgba(14,26,64,.35); }
 /* the chosen stage is a white card around its text only; number and dot stay on the line */
@@ -79,8 +79,8 @@ h1, h2, h3, p { margin: 0; }
 .seg-prog .track i { display: block; height: 100%; background: var(--path); border-radius: 99px; transition: width .4s; }
 .overview { border-left: 2px solid #DDE0E6; padding-left: clamp(20px, 3.6vw, 51px); display: flex; align-items: center; }
 .ov-in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 38px; align-items: end; width: 100%; }
-.ov-title { grid-column: 1 / -1; font-size: clamp(42px, 4.63vw, 89px); font-weight: 800; line-height: 1.02; letter-spacing: -.045em; color: var(--ink); }
-.ov-short { grid-column: 1 / -1; font-size: clamp(15px, 1.3vw, 25px); line-height: 1.45; font-weight: 500; color: var(--body-2); max-width: 34ch; margin-top: 14px; }
+.ov-title { grid-column: 1 / -1; font-size: clamp(32px, 3.2vw, 62px); font-weight: 800; line-height: 1.02; letter-spacing: -.045em; color: var(--ink); }
+.ov-short { grid-column: 1 / -1; font-size: clamp(15px, 1.15vw, 22px); line-height: 1.45; font-weight: 500; color: var(--body-2); max-width: 34ch; margin-top: 14px; }
 .ov-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
 .ov-stats > div { background: #f7f8fa; border-radius: 18px; padding: 16px 18px; box-shadow: inset 0 0 0 1px var(--line); }
 .ov-stats b { display: block; font-size: var(--fs-26); font-weight: 700; letter-spacing: -.03em; color: var(--ink); line-height: 1.1; }
@@ -449,7 +449,7 @@ body:not(.in-stage) .dock { padding-top: 0; }
 .nar.speaking { box-shadow: 0 0 0 3px rgba(53,87,197,.35), 0 10px 24px -16px rgba(14,26,64,.3); }
 .nar-card { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
 .nar-pic { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; background: #EFE6D8; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #D9DCE2; margin: 4px 4px 4px 6px; transition: box-shadow .25s; }
-.nar-pic svg { width: 100%; height: 100%; display: block; }
+.nar-pic canvas { width: 100%; height: 100%; display: block; }
 .nar.speaking .nar-pic { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
 .nar-body { flex: 1; min-width: 0; }
 .nar-head { display: flex; align-items: center; gap: 8px; min-height: 13px; }
@@ -566,12 +566,12 @@ body.fit .t-reading .lay.fill .predict .ship { flex: 1 1 0; aspect-ratio: auto; 
 body.fit .t-reading .lay.fill .predict > .row:last-child { margin-top: 0; }
 /* One scale, not two. Inside the stage everything is already enlarged by the window zoom, so the type sizes here are
    fixed (their value on a 1280-wide window) instead of also growing with the window width. On screen a size is
-   then its value × the zoom: 18 px text is about 16 px at 1366 × 768, 18 px at 1440 × 900 and 24 px at 1920 × 1080. */
+   then its value × the zoom: body text (--fs-18) is 15 px at 1366 × 768, 17 px at 1440 × 900 and 22 px at 1920 × 1080. */
 .stage-body { font-size: var(--fs-18); }
-body.fit .stage-view, body.fit .dock { --fs-13: 13px; --fs-14: 14px; --fs-16: 14.4px; --fs-18: 16.2px; --fs-22: 19.8px; --fs-26: 23.4px; --fs-32: 28.8px; --fs-46: 41.4px; --fs-64: 57.6px; }
+body.fit .stage-view, body.fit .dock { --fs-13: 13px; --fs-14: 13.5px; --fs-16: 14px; --fs-18: 15px; --fs-22: 17px; --fs-26: 20px; --fs-32: 24px; --fs-46: 33px; --fs-64: 46px; }
 body.fit .st-title h1, body.fit .instr, body.fit .dots, body.fit .dock-mid, body.fit .cap { zoom: var(--uz); }
-body.fit .st-title h1 { font-size: 33px; }
-body.fit .instr p { font-size: 22px; }
+body.fit .st-title h1 { font-size: 24px; }
+body.fit .instr p { font-size: 18px; }
 body.fit .stage-head { min-height: calc(62px * var(--uz)); margin-bottom: calc(14px * var(--uz)); }
 body.fit .stage-body .btn:not(.hold-btn), body.fit .stage-body details.read-again > summary { min-height: calc(41px / var(--fz, 1)); }
 body.fit .icon-btn { width: clamp(47px, 3.26vw, 62px); height: clamp(47px, 3.26vw, 62px); }
@@ -602,7 +602,7 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .panel { margin: 6px; min-height: calc(100dvh - 12px); border-radius: 22px; }
   .stage-head { flex-wrap: wrap; gap: 8px 10px; min-height: 0; }
   .st-title { order: 1; flex: 1 1 0; }
-  .st-title h1 { font-size: 20px; white-space: normal; }   /* a long stage name takes two lines instead of being cut */
+  .st-title h1 { font-size: 18px; white-space: normal; }   /* a long stage name takes two lines instead of being cut */
   .dots { order: 4; flex-basis: 100%; margin: 0; }
   .dots i { width: 8px; height: 8px; } .dots i.cur { width: 20px; }
   .audio-btns { order: 2; gap: 6px; }
@@ -620,6 +620,8 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .sum-grid, .sum-grid.eight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .clue-grid { grid-template-columns: 1fr; }
   .clue { min-height: 0; flex-direction: row; text-align: left; padding: 14px; flex-wrap: wrap; }
+  .clue > span:not(.ico):not(.clue-play) { flex: 1 1 100%; }   /* always under the title, however short it is */
+  .clue em { order: 1; }   /* the button first, then the example words */
   .clue .ico { width: 64px; height: 64px; border-radius: 18px; } .clue .ico svg { width: 36px; height: 36px; }
   .said-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* phones: two columns, so each word keeps its picture and stays on one line */
   .said-list .vcard { min-height: 44px; padding: 5px 10px; gap: 8px; }
@@ -636,7 +638,7 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .fb-msg { flex: 1 1 60%; }
   .fb .btn { margin-left: auto; }
   .dock { --dg: 8px; }
-  .nar-text { font-size: 15px; }
+  .nar-text { font-size: 14px; }
   .nar-pic { width: 40px; height: 40px; }
   .nar-count { min-width: 34px; }
   #narReplay { margin-left: 2px; }
@@ -790,9 +792,9 @@ body.fit .nboard-fig { min-height: 0; }
 @media (max-width: 640px) {
   .nboard-fig { height: clamp(170px, 30vh, 240px); }
   .nboard-card { gap: 10px; }
-  .nboard-card h2 { font-size: 19px; }
+  .nboard-card h2 { font-size: 18px; }
   .nboard-list { gap: 4px; }
-  .nboard-list li { font-size: 15.5px; padding: 5px 8px; }
+  .nboard-list li { font-size: 15px; padding: 5px 8px; }
   .nboard-dot { width: 10px; height: 10px; }
 }
 
@@ -826,7 +828,7 @@ body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; 
 @media (max-width: 640px) {
   /* the count stays on the instruction's line */
   .instr { flex-wrap: nowrap; gap: 10px; padding: 12px 14px; }
-  .instr p { flex: 1 1 0; min-width: 0; font-size: 17px; }
+  .instr p { flex: 1 1 0; min-width: 0; font-size: 16px; }
   /* listening rounds: situation and speaker side by side, so the four answers are in view without scrolling */
   .lay-listen { gap: 10px; }
   /* the listen card lies over the same two columns: the picture takes its empty first cell, the transcript its second row */
@@ -846,7 +848,7 @@ body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; 
   /* home: a compact list and overview, so Start is in view */
   .home-wrap { padding-top: 14px; gap: 12px; }
   .roadmap { padding-top: 0; }
-  .map-title { font-size: 32px; margin-top: 0; }
+  .map-title { font-size: 26px; margin-top: 0; }
   .rm-steps { margin-top: 10px; gap: 0; }
   .rm-step button { min-height: 46px; }
   .rm-txt { padding: 4px 14px; border-radius: 12px; }
@@ -854,9 +856,9 @@ body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; 
   .rm-txt small { font-size: 13px; line-height: 1.25; margin-top: 0; }
   .seg-prog { margin-top: 8px; }
   .overview { padding-top: 12px; }
-  .ov-title { font-size: 26px; letter-spacing: -.03em; }
+  .ov-title { font-size: 22px; letter-spacing: -.03em; }
   .ov-short { margin-top: 4px; line-height: 1.35; }
   .ov-stats { display: none; }          /* the list above already gives the time of each stage */
-  .ov-go { margin-top: 12px; min-height: 58px; font-size: 24px; }
+  .ov-go { margin-top: 12px; min-height: 54px; font-size: 20px; }
   .ov-note { margin-top: 8px; }
 }

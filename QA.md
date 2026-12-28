@@ -5,8 +5,8 @@ This file lists the tests that were actually run, their results, and what was no
 ## Summary
 
 - **This record is for the build with the supplied illustration set, the three.js walking game with its 3D endings, the six supplied word icons, the microphone bar from the Figma component, the layout matched to the course's Module 1 / Segment 1 build, and the narrator: her own screen at the segment opening and at every stage opening, her panel in the bottom dock, the overlap fixes, the tidied say round (2.2.8), and the second change of 28 December 2026: 24 generated action cards, larger and darker small text, fuller 2.2.9 / 2.4.8 / 2.6.5, and shorter phone layouts.** Every result in sections 1 and 2 comes from runs made on 28 December 2026 with the generated cards in place, unless a line says otherwise. The seven suites and the four audit sizes were run as separate processes side by side (`--only=… --port=…`), the audit with `--fast`. The walk, mic and gate suites ran just before the last cards were added. After the desktop runs there were two small edits: the phone-only layout of the listening rounds (layout suite and 375 × 667 audit run again after it) and a hairline at the edge of the generated cards (checked by screenshot on 2.3.2 only). Measured values quoted in the tables below (seconds, metres, colours) are from the earlier run the same day.
-- **Data validation:** 1,941 checks passed, 0 failed (20 of them check the narrator's lip sync).
-- **Browser smoke tests:** 101 checks passed, 0 failed, across seven suites (linear 32, walk 20, mic 9, gate 3, layout 4, access 14, narrator 18, plus 1 runtime check). All were repeated, with the four layout audits, after the narrator's lip sync was added, in headless Google Chrome with WebGL available.
+- **Data validation:** 2,063 checks passed, 0 failed (142 of them check the narrator's lip sync).
+- **Browser smoke tests:** 102 checks passed, 0 failed, across seven suites (linear 32, walk 20, mic 9, gate 3, layout 4, access 14, narrator 19, plus 1 runtime check). All were repeated, with the four layout audits, after the narrator's lip sync, the talking portrait and the smaller type sizes were added, in headless Google Chrome with WebGL available.
 - **Layout audit (separate command):** 232 screen states at each of 1440 × 900, 1280 × 720, 768 × 1024 and 375 × 667, with no overlap, clipping, covered control or unintended scrolling found by the script.
 - **All 49 screens** were played in order from a clean start, without debug mode, to the end state.
 - **Not verified by a person:** nobody has listened to the audio or used a real microphone, phone or screen reader. Details under [Not tested](#not-tested).
@@ -206,7 +206,7 @@ Screenshot review of the say round 2.2.8 after it was tidied (28 December 2026),
 - Found and fixed while looking: a tick showed on every chip; on the tablet six chips in one row squeezed the words to four lines and put the tick on top of “Stop”; “/ LOOK OUT” started a line with the slash.
 - Not looked at: the microphone error state on this card, the last word (no “Next word”), reduced motion, captions on, and a later review visit.
 
-### narrator — her own screen, the stage openings, the panel and the dock (18 checks, all pass)
+### narrator — her own screen, the stage openings, the panel and the dock (19 checks, all pass)
 
 Run at 1280 × 720 with audio in real time. The first six checks play the first screen as a learner; the rest open screens directly with the debug address, because a learner cannot jump to a locked screen.
 
@@ -216,6 +216,7 @@ Run at 1280 × 720 with audio in real time. The first six checks play the first 
 | Her clip (750 × 900 video) runs while her voice is heard | Pass |
 | Lip sync: the mouth on screen is the shape for the sound at the recording's playing position (measured frame by frame for about nine seconds) | Pass |
 | Her mouth is shut when she has finished | Pass |
+| The portrait in the dock talks too: its mouth follows her line on the story picture and is shut afterwards | Pass |
 | The four goals come up on the board as she says them; Continue is offered, with keyboard focus, when she has finished | Pass |
 | Continue brings back the story picture, the instruction bar and her panel; the panel follows her next line (“2 / 2”, Back / Next shown) | Pass |
 | When the screen is done the feedback bar takes the narrator's place (same slot; nothing is added over the stage) | Pass |
