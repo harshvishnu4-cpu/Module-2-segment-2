@@ -120,7 +120,7 @@ for (const w of WORDS) {
 }
 // The narrator figure on her own screen (2.1.1 opening) and in the dock portrait: made from the supplied drawing.
 {
-  const files = ['assets/art/narrator/narrator-vest-talk.webm', 'assets/art/narrator/narrator-vest-talk.webp', 'assets/art/narrator/narrator-vest-idle.webp'];
+  const files = ['assets/art/narrator/narrator-vest-body.webm', 'assets/art/narrator/narrator-vest-face.webp', 'assets/art/narrator/narrator-vest-idle.webp'];
   art.push({ id: 'narrator_figure', kind: 'character', status: files.every(f => existsSync(join(ROOT, f))) ? 'generated' : 'missing', files, sources: files.map(() => 'supplied narrator drawing (orange safety vest)'), note: 'supplied drawing; mouth shapes and blinks generated with ChatGPT; awaiting sign-off', usedBy: ['2.1.1', 'narrator panel portrait (every screen)'] });
 }
 // Needed by the design but not in the supplied set.

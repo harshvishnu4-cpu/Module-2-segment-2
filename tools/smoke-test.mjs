@@ -750,8 +750,22 @@ async function narratorSuite() {
     await t.wait(() => window.__watchOut.audio.voiceActive === true, 15000);
     const clip = await t.page.evaluate(() => new Promise(res => { const v = document.querySelector('.nfig > video'); if (!v) return res({ kind: 'no video' }); const t0 = v.currentTime; setTimeout(() => res({ kind: 'video', moved: v.currentTime !== t0, paused: v.paused, w: v.videoWidth, h: v.videoHeight }), 700); }));
     check(G, 'her clip (750 × 900) runs while her voice is heard', clip.kind === 'video' && clip.moved && clip.w === 750 && clip.h === 900, JSON.stringify(clip));
+    const lips = await t.page.evaluate(async () => {
+      const { mouthAt } = await import('/src/narrator-figure.js'), a = window.__watchOut.audio, fig = document.querySelector('.nfig');
+      let id = null, n = 0, wrong = 0; const shapes = new Set(), off = a.on(e => { if (e.type === 'voice') id = e.state === 'playing' ? e.id : null; });
+      const until = performance.now() + 9000;
+      while (performance.now() < until) {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        if (!id) continue;                                      // starts with the next line she says
+        const ms = a.el.currentTime * 1000, on = fig.dataset.mouth; n++; shapes.add(on);
+        if (![-50, -35, -17, 0, 5].some(d => mouthAt(id, ms + d) === on)) wrong++;      // the picture may be a frame or two behind the sound
+      }
+      off(); return { frames: n, wrong, shapes: [...shapes].join('') };
+    });
+    check(G, 'lip sync: the mouth on screen is the shape for the sound at the recording’s playing position', lips.frames > 60 && lips.wrong <= lips.frames * .02 && lips.shapes.length >= 5, JSON.stringify(lips));
     await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 60000);
-    const done = await t.page.evaluate(() => ({ goals: [...document.querySelectorAll('.nboard-list li.in')].map(li => li.textContent), focus: document.activeElement.className, speaking: window.__watchOut.audio.voiceActive }));
+    const done = await t.page.evaluate(() => ({ goals: [...document.querySelectorAll('.nboard-list li.in')].map(li => li.textContent), focus: document.activeElement.className, speaking: window.__watchOut.audio.voiceActive, mouth: document.querySelector('.nfig').dataset.mouth }));
+    check(G, 'her mouth is shut when she has finished', done.mouth === 'x', done.mouth);
     check(G, 'the four goals come up on the board as she says them; Continue is offered (and focused) when she has finished', done.goals.length === 4 && /nboard-go/.test(done.focus) && !done.speaking, done.goals.join(' | '));
     await t.page.click('.nboard-go');
     await t.wait(() => /2 \/ 2/.test(document.querySelector('#narCount').textContent), 30000);

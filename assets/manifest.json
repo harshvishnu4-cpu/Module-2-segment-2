@@ -3080,8 +3080,8 @@
    "kind": "character",
    "status": "generated",
    "files": [
-    "assets/art/narrator/narrator-vest-talk.webm",
-    "assets/art/narrator/narrator-vest-talk.webp",
+    "assets/art/narrator/narrator-vest-body.webm",
+    "assets/art/narrator/narrator-vest-face.webp",
     "assets/art/narrator/narrator-vest-idle.webp"
    ],
    "sources": [

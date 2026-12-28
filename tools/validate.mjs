@@ -8,6 +8,8 @@ import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, REA
 import { SCENES, cardFile } from '../src/content/scenes.js';
 import { WALK_ART, WORD_ART } from '../src/content/art-layers.js';
 import { NARRATOR_ART } from '../src/narrator-figure.js';
+import { LIPSYNC } from '../src/content/lipsync.js';
+import { lipLines, lipHash, lipFile } from './lipsync.mjs';
 import { BACKGROUNDS } from '../src/art/backgrounds.js';
 import { PROPS } from '../src/art/props.js';
 import { CHARS, POSES } from '../src/art/figure.js';
@@ -74,7 +76,13 @@ for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
   ok(SCREENS.filter(s => s.opening).length === 1 && SCREENS[0].opening === true, 'the segment opening belongs to the first screen only');
   // the narrator's own screen: her three pictures are in the project (no remote file), the board has a heading,
   // and the story component draws her there
-  for (const k of ['clip', 'anim', 'still']) { ok(existsSync(join(root, NARRATOR_ART[k])), `narrator figure: ${NARRATOR_ART[k]} is missing`); ok(!/^https?:/i.test(NARRATOR_ART[k]), `narrator figure: remote file (${k})`); }
+  for (const k of ['clip', 'face', 'still']) { ok(existsSync(join(root, NARRATOR_ART[k])), `narrator figure: ${NARRATOR_ART[k]} is missing`); ok(!/^https?:/i.test(NARRATOR_ART[k]), `narrator figure: remote file (${k})`); }
+  // lip sync: every line she speaks as a figure has mouth shapes made from the recording and text in use now
+  for (const id of lipLines()) {
+    const l = LIPSYNC[id], t = l ? l.track.split(' ') : [];
+    ok(!!l && existsSync(join(root, lipFile(id))) && l.hash === lipHash(id), `lip sync: "${id}" is missing or was made from another recording or text: run npm run lipsync`);
+    ok(t.length > 5 && t.every((s, i) => /^\d+[xsaoefg]$/.test(s) && (!i || parseInt(s, 10) > parseInt(t[i - 1], 10))) && t[t.length - 1].endsWith('x'), `lip sync: "${id}": times must rise and the mouth must end shut`);
+  }
   ok(/:$/.test(o.listTitle || ''), 'narrator opening: the board needs its heading');
   // every stage opens on the narrator's own screen: the first stage with the goals, each later stage with the
   // narrator line the script gives its first screen (so nothing new is spoken)
