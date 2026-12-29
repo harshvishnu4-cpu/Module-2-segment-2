@@ -203,8 +203,8 @@ h1, h2, h3, p { margin: 0; }
 .q2-frame { position: relative; width: 100%; border-radius: 22px; }
 .q2-frame > .scene { width: 100%; display: block; }
 .rec .q2-frame > .scene { max-width: none; margin: 0; border-radius: 22px; }   /* the picture always fills its frame, so the answer bar stays on the picture */
-/* The say card (2.2.8). One column, at most 680px wide and centred in the card: the picture with the word and its speaker beside it,
-   then the answer bar, then the bar's own row (a short note on the left, the buttons on the right). Every row has the same left and right edge. */
+/* The say card (2.2.8), as tablets and phones show it: the picture with the word and its Listen buttons beside it, then the answer bar,
+   then the bar's own row (a short note on the left, the buttons on the right). Desktop windows split it into two halves (see .say-wrap below). */
 .q2-frame.card { background: #fff; box-shadow: var(--shadow-box); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pic word" "pic spk" "stack stack"; align-content: center; align-items: center; column-gap: 28px; row-gap: 10px; text-align: left; padding: 22px max(22px, calc((100% - 680px) / 2)); min-height: 300px; }
 .q2-frame:not(.card)::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 38%; border-radius: 0 0 22px 22px; background: linear-gradient(to top, rgba(14,26,64,.3), rgba(14,26,64,0)); pointer-events: none; }
 .q2-frame { container-type: inline-size; }
@@ -217,6 +217,9 @@ h1, h2, h3, p { margin: 0; }
 /* on a card there is no picture to sit on: the stack is simply the card's last row */
 .q2-frame.card .ans-stack { --bh: clamp(52px, 7cqw, 64px); grid-area: stack; position: static; width: 100%; padding: 0; margin-top: 12px; align-items: stretch; gap: 10px; }
 .q2-frame.card .ans-bar { width: 100%; background: var(--soft); box-shadow: none; }
+.q2-frame.card .ans-mic { right: calc(var(--bh) * .08); width: calc(var(--bh) * .84); height: calc(var(--bh) * .84); border: 0; }   /* inside the bar with an even margin: a white ring would cut into the grey */
+.q2-frame.card .ans-mic .mic-wave { gap: calc(var(--bh) * .03); }
+.q2-frame.card .ans-mic .mic-wave i { width: max(2px, calc(var(--bh) * .034)); }
 .ans-text { flex: 1; min-width: 0; font-size: max(15px, calc(var(--bh) * .2667)); font-weight: 700; letter-spacing: -.008em; line-height: 1.2; color: var(--ink); }
 .ans-text.ph { color: #5B6275; font-weight: 600; }
 .ans-text .bars { vertical-align: -3px; margin-right: 8px; }
@@ -246,11 +249,11 @@ h1, h2, h3, p { margin: 0; }
 .ans-tip .btn.primary { background: var(--ink); color: #fff; box-shadow: none; font-weight: 600; }
 .ans-tip .btn.primary:hover:not(:disabled) { background: #1C2A5A; }
 .ans-tip .btn:disabled { background: #fff; color: var(--off); box-shadow: inset 0 0 0 1px var(--line); }
-.q2-frame.card .ans-tip { background: none; box-shadow: none; padding: 0 4px 0 calc(var(--bh) * .415); justify-content: flex-start; text-align: left; min-height: calc(41px / var(--tz, 1)); }   /* the note starts where the bar's words start */
+.q2-frame.card .ans-tip { background: none; box-shadow: none; padding: 0 0 0 calc(var(--bh) * .415); justify-content: flex-start; text-align: left; min-height: calc(41px / var(--tz, 1)); }   /* the note starts where the bar's words start */
 .q2-frame.card .ans-tip .tip-text { color: var(--muted); }
 .q2-frame.card .ans-tip .row-acts { margin-left: auto; }                                   /* buttons at the right end, under the microphone */
 .rec[data-state="compare"] .q2-frame.card .ans-tip .row-acts { margin-left: 0; margin-right: auto; }   /* comparing: the two clips on the left, Next word on the right */
-.q2-frame.card .ans-tip:has(.tip-text[hidden]) { padding-left: 4px; }
+.q2-frame.card .ans-tip:has(.tip-text[hidden]) { padding-left: 0; }
 .say-next[hidden] { display: none; }
 /* a narrow picture: the tip keeps to one row (the buttons), so it covers as little of the picture as it can */
 @media (min-width: 901px) { @container (max-width: 640px) { .q2-frame:not(.card) .ans-tip:has(.row-acts > *) .tip-text { display: none; } .q2-frame:not(.card) .ans-tip:has(.row-acts > *) { padding-left: 10px; } } }
@@ -334,7 +337,7 @@ h1, h2, h3, p { margin: 0; }
 .meaning b { color: var(--accent); }
 /* the six words as one quiet row of chips: small picture, word, a tick when said. The word on the card is the one outlined. */
 .said-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.said-list .vcard { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 16px; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.said-list .vcard { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 56px; padding: 8px 10px; border-radius: 16px; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .said-list .vcard:hover:not(:disabled) { transform: none; background: #F7F8FC; }
 .said-list .vcard > span:not(.tick) { flex: none; display: block; width: 36px; }
 .said-list .vcard svg { width: 100%; display: block; }
@@ -349,17 +352,26 @@ h1, h2, h3, p { margin: 0; }
 .say-pic { grid-area: pic; display: block; width: clamp(96px, 22cqw, 150px); }
 .say-pic svg { width: 100%; height: auto; display: block; }
 .say-word { grid-area: word; align-self: end; text-wrap: balance; font-size: var(--fs-32); font-weight: 700; color: var(--ink); letter-spacing: -.02em; line-height: 1.1; }
-.say-spk { grid-area: spk; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
-.say-spk .speaker { gap: 12px; }
-.say-spk .speaker-btn { width: 52px; height: 52px; box-shadow: 0 4px 0 #060C22; }
-.say-spk .speaker-btn svg { width: 24px; height: 24px; }
+.say-spk { grid-area: spk; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.say-listen { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 22px 8px 16px; border: 0; border-radius: 999px; background: #E9EEFC; color: #2B3FB4; font-size: var(--fs-18); font-weight: 600; line-height: 1.2; cursor: pointer; transition: background .15s, color .15s; }
+.say-listen svg { width: 22px; height: 22px; flex: none; }
+.say-listen:hover { background: #DCE4FA; }
+.say-listen.playing { background: var(--accent); color: #fff; }
 body.fit .say-host { flex: 1 1 0; }
 body.fit .say-host > .q2-scene { flex: 1 1 0; min-height: 0; }
 /* on a desktop window the picture follows the card's height, so a short window still shows the whole card */
 body.fit .q2-frame.card { padding-top: 14px; padding-bottom: 16px; }
 body.fit .q2-frame.card .say-pic { width: clamp(84px, 36cqh, 170px); }
-/* a tall card has room to spare: the word being learned and its picture grow into it */
-@container (min-height: 440px) { body.fit .q2-frame.card .say-pic { width: 200px; } body.fit .q2-frame.card .say-word { font-size: var(--fs-46); } body.fit .q2-frame.card { column-gap: 36px; row-gap: 14px; } body.fit .q2-frame.card .ans-stack { margin-top: 18px; } }
+/* desktop: two halves, like the other word screens. The picture has its own panel on the left; the word, Listen and Say share one left edge on the right.
+   The empty first and last rows keep that column in the middle of the card, whatever its height. */
+@media (min-width: 901px) {
+  .q2-frame.card, body.fit .q2-frame.card { grid-template-columns: 36% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); grid-template-areas: "pic ." "pic word" "pic spk" "pic stack" "pic ."; align-content: stretch; gap: 0; padding: 0 clamp(24px, 4cqw, 56px) 0 0; column-gap: clamp(24px, 4cqw, 56px); }
+  .q2-frame.card .say-pic, body.fit .q2-frame.card .say-pic { width: auto; align-self: stretch; display: grid; place-items: center; background: #F2F5FD; border-radius: 22px 0 0 22px; }
+  .q2-frame.card .say-pic svg { width: min(250px, 54cqh); }
+  body.fit .q2-frame.card .say-word { font-size: min(var(--fs-46), 11cqh); }
+  .q2-frame.card .say-spk { margin-top: min(16px, 4cqh); }
+  .q2-frame.card .ans-stack { margin-top: min(32px, 7cqh); }
+}
 
 /* ---------- summaries ---------- */
 .sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -627,11 +639,12 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .said-list .vcard { min-height: 44px; padding: 5px 10px; gap: 8px; }
   .said-list .vcard > span:not(.tick) { width: 28px; }
   .said-list .vcard b { font-size: 13px; }
-  /* phones: the card stacks — picture, word, speaker, bar, buttons — each centred */
-  .q2-frame.card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pic" "word" "spk" "stack"; justify-items: center; text-align: center; row-gap: 8px; }
-  .say-pic { width: min(40%, 132px); }
+  /* phones: a small picture beside the word, then the Listen buttons, the bar and its buttons, so the microphone is close to the top */
+  .q2-frame.card { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pic word" "spk spk" "stack stack"; column-gap: 14px; row-gap: 14px; padding: 16px; min-height: 0; }
+  .say-pic { width: 76px; }
   .say-word { align-self: center; }
-  .say-spk { justify-content: center; }
+  .say-listen { padding: 8px 16px 8px 12px; gap: 8px; }
+  .q2-frame.card .ans-stack { margin-top: 0; }
   .q2-frame.card .ans-tip, .q2-frame.card .ans-tip:has(.tip-text[hidden]) { padding: 0; justify-content: center; text-align: center; }
   .q2-frame.card .ans-tip .row-acts, .rec[data-state="compare"] .q2-frame.card .ans-tip .row-acts { margin: 0; }
   .fb { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }

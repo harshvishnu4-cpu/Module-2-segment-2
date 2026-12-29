@@ -75,8 +75,8 @@ export function vocabCard(ctx) {
 }
 
 // ---- 2.2.8 listen and say (six subrounds) -------------------------------------------
-// "Watch out / Look out": when it wraps, the slash stays at the end of the first line, never at the start of the second
-const noOrphanSlash = t => t.replace(/ \/ /g, '\u00A0/ ');
+// "Watch out / Look out" may only break after the slash, so it never takes more than two lines
+const noOrphanSlash = t => (t.includes(' / ') ? t.split(' / ').map(x => x.replace(/ /g, '\u00A0')).join('\u00A0/ ') : t);
 
 export function vocabSay(ctx) {
   const { screen, store } = ctx;
@@ -107,9 +107,9 @@ export function vocabSay(ctx) {
     const r = rounds[cur], w = wordOf(r.wordId);
     host.innerHTML = '';
     const btns = w.audio.map(a => {
-      const b = speakerBtn(`Listen to the example: ${ctx.line(a).text}`, () => playAll(ctx, [a], b));
-      // one speaker per example, labelled with its words only (the button's own label says "Listen to the example")
-      return h('div', { class: 'speaker' }, b, h('div', { class: 'speaker-txt' }, h('b', { text: ctx.line(a).text })));
+      // one button per example, with its words on it, so the whole pill can be tapped
+      const b = h('button', { class: 'say-listen', type: 'button', 'aria-label': `Listen to the example: ${ctx.line(a).text}`, onclick: () => playAll(ctx, [a], b), html: ICON.sound }, h('span', { text: ctx.line(a).text }));
+      return b;
     });
     const card = [h('span', { class: 'say-pic', html: PICTO[w.pictogram] }), h('b', { class: 'say-word', text: noOrphanSlash(w.word) }), h('div', { class: 'say-spk' }, btns)];
     const nextBtn = h('button', { class: 'btn primary say-next', type: 'button', hidden: true });
