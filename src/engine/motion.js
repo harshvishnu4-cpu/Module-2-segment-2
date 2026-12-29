@@ -28,8 +28,8 @@ const layerTransform = l => `translate(${l.x || 0},${l.y || 0}) rotate(${l.r || 
 
 // ---- Illustrated scenes ---------------------------------------------------------
 // A spec with `frames` ({ name: url }) is supplied artwork: full 16:9 frames (or a
-// square card when `square` is set) that are cross-faded between named states, with
-// camera moves on the viewBox. `voice` marks where a speaker indicator may appear.
+// square card when `square` is set) that are cross-faded between named states. The whole
+// picture is always shown (`meet`), never a part of it. `voice` marks where a speaker indicator may appear.
 const VOICE_ICON = '<circle r="46" fill="#fff"/><circle r="46" fill="none" stroke="#0E1A40" stroke-opacity=".12" stroke-width="3"/><g fill="none" stroke="#0E1A40" stroke-width="7" stroke-linecap="round"><path d="M-17,-9v18"/><path class="w1" d="M-3,-18v36"/><path class="w2" d="M11,-11v22"/><path class="w3" d="M24,-5v10"/></g>';
 function frameMarkup(spec, { title = '', only = null } = {}) {
   const names = Object.keys(spec.frames), first = spec.first || names[0];
@@ -39,12 +39,8 @@ function frameMarkup(spec, { title = '', only = null } = {}) {
   const box = `x="0" y="0" width="${bw}" height="${bh}"`;
   const shown = only ? [only] : names;
   const imgs = shown.map(n => `<image data-frame="${n}" href="${spec.frames[n]}" ${box} preserveAspectRatio="xMidYMid slice" opacity="${n === (only || first) ? 1 : 0}"/>`).join('');
-  // A square card in a wider frame leaves a strip at each side. On generated cards the outermost pixels are stretched
-  // over it, so a road or a counter runs on to the edge of the frame instead of stopping short.
-  const edge = (transform, inset) => `<image href="${spec.frames[shown[0]]}" ${box} transform="${transform}" style="clip-path:inset(${inset})"/>`;
-  const sides = spec.generated && sq ? edge('translate(-400,0) scale(100,1)', '0 99% 0 0') + edge('translate(-98600,0) scale(100,1)', '0 0 0 99%') : '';
   const voices = only ? '' : Object.entries(spec.voice || {}).map(([id, [x, y]]) => `<g class="voice" data-voice="${id}" transform="translate(${x},${y})" opacity="0">${VOICE_ICON}</g>`).join('');
-  return `<svg class="scene-svg${sq ? ' sq' : ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid ${sq ? 'meet' : 'slice'}"${sq && spec.bgc ? ` style="background:${spec.bgc}"` : ''} role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${sides}${imgs}</g>${voices}</svg>`;
+  return `<svg class="scene-svg${sq ? ' sq' : ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet"${sq && spec.bgc ? ` style="background:${spec.bgc}"` : ''} role="img" aria-label="${title.replace(/"/g, '&quot;')}"><g data-layer="bg">${imgs}</g>${voices}</svg>`;
 }
 
 // Static markup for a scene spec (used for cards and thumbnails).
@@ -81,7 +77,6 @@ export class Scene {
     if ('pose' in props) props = { ...props, pose: resolvePose(props.pose) };
     Object.assign(l, props); this.apply(l, redraw);
   }
-  setView(v) { this.view = v.slice(); this.svg.setAttribute('viewBox', v.join(' ')); }
   // Cross-fade an illustrated scene to another named frame (instant when reduced).
   show(name, ms = 500) {
     return new Promise(resolve => {
@@ -101,23 +96,6 @@ export class Scene {
         const t = Math.min(1, (now - t0) / ms);
         to.setAttribute('opacity', ease.inOut(t).toFixed(3));
         if (t < 1) { raf = requestAnimationFrame(step); this.rafs.add(raf); } else done();
-      };
-      let raf = requestAnimationFrame(step); this.rafs.add(raf);
-    });
-  }
-  // Camera move: tween the viewBox (shift focus between characters).
-  tweenView(to, ms = 900) {
-    return new Promise(resolve => {
-      if (this.dead) return;
-      const from = (this.view || this.svg.getAttribute('viewBox').split(/\s+/).map(Number)).slice();
-      if (this.reduced || ms <= 0) { this.setView(to); resolve(); return; }
-      const t0 = performance.now();
-      const step = now => {
-        this.rafs.delete(raf);
-        if (this.dead) return;
-        const t = Math.min(1, (now - t0) / ms), e = ease.inOut(t);
-        this.setView(from.map((v, i) => v + (to[i] - v) * e));
-        if (t < 1) { raf = requestAnimationFrame(step); this.rafs.add(raf); } else resolve();
       };
       let raf = requestAnimationFrame(step); this.rafs.add(raf);
     });

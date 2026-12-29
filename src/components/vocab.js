@@ -37,7 +37,7 @@ export function vocabHub(ctx) {
   const nextCard = WORDS.find(w => !seen(w));
   const foot = h('div', { class: 'hub-foot row center' }, h('span', { text: `${count()} of 6 cards explored` }),
     nextCard ? h('button', { class: 'btn ghost', type: 'button', text: 'Open the next card', onclick: () => ctx.goTo(nextCard.screenId) }) : null);
-  ctx.el.append(h('div', { class: 'hub' }, h('div', { class: 'hub-bg', html: sceneMarkup(sceneSpec(screen.visual)) }), grid, foot));
+  ctx.el.append(h('div', { class: 'hub' }, h('div', { class: 'hub-bg', html: sceneMarkup(sceneSpec(screen.visual)).replace('xMidYMid meet', 'none') }), grid, foot));
   ctx.setSub(`${count()}/6`);
   if (count() === WORDS.length) ctx.complete({ explored: 6 }, { title: 'All six cards explored', text: 'Next, say the warning words.' });
   else if (!store.response(screen.id).introHeard) ctx.say(screen.audio.intro).then(r => { if (r.ok) store.saveResponse(screen.id, { introHeard: true }); });
@@ -48,7 +48,7 @@ export function vocabCard(ctx) {
   const { screen, store } = ctx;
   const w = wordOf(screen.wordId);
   const panes = h('div', { class: 'panes' + (w.back.length > 1 ? ' two' : '') }, w.back.map(b => h('div', { class: 'pane', html: sceneMarkup(sceneSpec(b)) })));
-  const flip = h('button', { class: 'flip', type: 'button', 'aria-label': `${w.say} card. Shows the picture side after you listen.`, disabled: true },
+  const flip = h('button', { class: 'flip' + (w.back.length > 1 ? ' two' : ''), type: 'button', 'aria-label': `${w.say} card. Shows the picture side after you listen.`, disabled: true },
     h('span', { class: 'flip-in' },
       h('span', { class: 'flip-face flip-front' }, h('span', { html: PICTO[w.pictogram] }), h('b', { text: w.word })),
       h('span', { class: 'flip-face flip-back' }, panes)));
@@ -59,7 +59,7 @@ export function vocabCard(ctx) {
   // the way forward is the dark button: the next card while there is one, then back to the cards
   const backBtn = h('button', { class: 'btn ' + (nextW ? 'ghost' : 'primary'), type: 'button', text: 'Back to cards', onclick: () => ctx.goTo(screen.hub), hidden: true });
   const nextBtn = h('button', { class: 'btn primary', type: 'button', text: 'Next card', hidden: true, onclick: () => ctx.goTo((WORDS.find(x => x.id !== w.id && !store.isComplete(x.screenId)) || {}).screenId || screen.hub) });
-  ctx.el.append(h('div', { class: 'lay lay-word fill' }, h('div', { class: 'col' }, flip),
+  ctx.el.append(h('div', { class: 'lay lay-word fill-cq' + (w.back.length > 1 ? ' two' : '') }, h('div', { class: 'col' }, flip),
     h('section', { class: 'box col word-box' },
       h('div', { class: 'word-main' }, h('b', { class: 'word-name', text: noOrphanSlash(w.word) }), meaning, h('div', { class: 'say-spk' }, listenBtns)),
       h('div', { class: 'row' }, backBtn, nextBtn))));
@@ -166,7 +166,7 @@ export function vocabMatch(ctx) {
   const grid = h('div', { class: 'pic-grid six', role: 'group', 'aria-label': 'Action pictures' });
   const transcript = h('div', {});
   const nextBtn = h('button', { class: 'btn primary', type: 'button', hidden: true, text: 'Next warning' });
-  ctx.el.append(h('div', { class: 'lay lay-match fill' },
+  ctx.el.append(h('div', { class: 'lay lay-match fill-cq' },
     h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, spTxt), transcript, h('div', { class: 'row' }, nextBtn)),
     h('section', { class: 'box match-pics' }, h('p', { class: 'act-hint', text: 'Tap the picture that shows what to do.' }), grid)));
   const cards = {};

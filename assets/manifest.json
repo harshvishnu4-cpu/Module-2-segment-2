@@ -5,12 +5,12 @@
   "audio": 121,
   "audioMissing": 0,
   "ambience": 8,
-  "art": 98,
-  "artSupplied": 59,
-  "artDerived": 13,
-  "artGenerated": 26,
+  "art": 106,
+  "artSupplied": 66,
+  "artDerived": 5,
+  "artGenerated": 35,
   "artPreview": 0,
-  "artMissing": 12,
+  "artMissing": 11,
   "actionCards23": 32
  },
  "reading": {
@@ -1771,14 +1771,13 @@
   {
    "id": "v_stop",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s243_pantry_urgent.webp"
    ],
    "sources": [
     "Scenes/2.4.3_Pantry_feedback_urgent_stop.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.2.2",
     "2.2.9"
@@ -1803,14 +1802,13 @@
   {
    "id": "v_careful",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s242_pantry_calm.webp"
    ],
    "sources": [
     "Scenes/2.4.2_Pantry_feedback_calm_walk_carefully.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.2.4",
     "2.2.9"
@@ -1819,14 +1817,13 @@
   {
    "id": "v_fire",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s247_corridor_fire.webp"
    ],
    "sources": [
     "Scenes/2.4.7_Corridor_fire_feedback_exit.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.2.5",
     "2.2.9"
@@ -1835,14 +1832,13 @@
   {
    "id": "v_help",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s237_street.webp"
    ],
    "sources": [
     "Scenes/2.3.7_Warning6_Street.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.2.6",
     "2.2.9"
@@ -1851,14 +1847,13 @@
   {
    "id": "v_mind_step",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s244_door_step.webp"
    ],
    "sources": [
     "Scenes/2.4.4_Doorway_step_feedback.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.2.7"
    ]
@@ -1866,14 +1861,13 @@
   {
    "id": "v_mind_head",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s245_door_beam.webp"
    ],
    "sources": [
     "Scenes/2.4.5_Doorway_low_beam_feedback.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.2.9"
    ]
@@ -1992,119 +1986,127 @@
   },
   {
    "id": "a_market_aside",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c233_aside.webp"
+    "assets/art/generated/c233_aside.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning2_Market/A_correct_Stepping_aside.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.3"
    ]
   },
   {
    "id": "a_market_forward",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c233_forward.webp"
+    "assets/art/generated/c233_forward.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning2_Market/B_wrong_Continuing_forward.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.3"
    ]
   },
   {
    "id": "a_market_towards",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c233_towards.webp"
+    "assets/art/generated/c233_towards.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning2_Market/C_wrong_Walking_towards_cart.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.3"
    ]
   },
   {
    "id": "a_market_path",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c233_path.webp"
+    "assets/art/generated/c233_path.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning2_Market/D_wrong_Standing_in_path.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.3"
    ]
   },
   {
    "id": "a_fire_exit",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c235_exit.webp"
+    "assets/art/generated/c235_exit.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/A_correct_Leaving_by_safe_exit.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.5"
    ]
   },
   {
    "id": "a_fire_work",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c235_work.webp"
+    "assets/art/generated/c235_work.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/B_wrong_Continuing_work.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.5"
    ]
   },
   {
    "id": "a_fire_bag",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c235_bag.webp"
+    "assets/art/generated/c235_bag.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/C_wrong_Collecting_bag.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.5"
    ]
   },
   {
    "id": "a_fire_towards",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c235_towards.webp"
+    "assets/art/generated/c235_towards.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/D_wrong_Moving_towards_fire.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.3.5"
    ]
   },
   {
    "id": "a_road_stand",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c232_stand.webp"
@@ -2119,7 +2121,7 @@
   },
   {
    "id": "a_road_cross",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c232_cross.webp"
@@ -2134,7 +2136,7 @@
   },
   {
    "id": "a_road_run",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c232_run.webp"
@@ -2149,7 +2151,7 @@
   },
   {
    "id": "a_road_phone",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c232_phone.webp"
@@ -2164,7 +2166,7 @@
   },
   {
    "id": "a_kitchen_away",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c234_away.webp"
@@ -2179,7 +2181,7 @@
   },
   {
    "id": "a_kitchen_touch",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c234_touch.webp"
@@ -2194,7 +2196,7 @@
   },
   {
    "id": "a_kitchen_lift",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c234_lift.webp"
@@ -2209,7 +2211,7 @@
   },
   {
    "id": "a_kitchen_lean",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c234_lean.webp"
@@ -2224,7 +2226,7 @@
   },
   {
    "id": "a_home_bend",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c236_bend.webp"
@@ -2239,7 +2241,7 @@
   },
   {
    "id": "a_home_upright",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c236_upright.webp"
@@ -2254,7 +2256,7 @@
   },
   {
    "id": "a_home_jump",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c236_jump.webp"
@@ -2269,7 +2271,7 @@
   },
   {
    "id": "a_home_phone",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c236_phone.webp"
@@ -2284,7 +2286,7 @@
   },
   {
    "id": "a_help_offer",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c237_offer.webp"
@@ -2299,7 +2301,7 @@
   },
   {
    "id": "a_help_away",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c237_away.webp"
@@ -2314,7 +2316,7 @@
   },
   {
    "id": "a_help_photo",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c237_photo.webp"
@@ -2329,7 +2331,7 @@
   },
   {
    "id": "a_help_phone",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c237_phone.webp"
@@ -2344,7 +2346,7 @@
   },
   {
    "id": "a_stairs_look",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c238_look.webp"
@@ -2359,7 +2361,7 @@
   },
   {
    "id": "a_stairs_run",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c238_run.webp"
@@ -2374,7 +2376,7 @@
   },
   {
    "id": "a_stairs_phone",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c238_phone.webp"
@@ -2389,7 +2391,7 @@
   },
   {
    "id": "a_stairs_blind",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c238_blind.webp"
@@ -2404,7 +2406,7 @@
   },
   {
    "id": "a_store_away",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c239_away.webp"
@@ -2419,7 +2421,7 @@
   },
   {
    "id": "a_store_below",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c239_below.webp"
@@ -2434,7 +2436,7 @@
   },
   {
    "id": "a_store_catch",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c239_catch.webp"
@@ -2449,7 +2451,7 @@
   },
   {
    "id": "a_store_towards",
-   "kind": "card",
+   "kind": "scene",
    "status": "generated",
    "files": [
     "assets/art/generated/c239_towards.webp"
@@ -2465,14 +2467,13 @@
   {
    "id": "urgency_intro",
    "kind": "scene",
-   "status": "derived",
+   "status": "supplied",
    "files": [
     "assets/art/scenes/s215_desk.webp"
    ],
    "sources": [
     "Scenes/2.1.5_Desk_with_narrator.png"
    ],
-   "note": "crop of the supplied frame",
    "usedBy": [
     "2.4.1"
    ]
@@ -2535,14 +2536,16 @@
   {
    "id": "u_cable",
    "kind": "scene",
-   "status": "derived",
+   "status": "generated",
    "files": [
+    "assets/art/generated/u_cable_start.webp",
     "assets/art/scenes/s249_cable.webp"
    ],
    "sources": [
+    null,
     "Scenes/2.4.9_Corridor_cable_step_around.png"
    ],
-   "note": "crop of the supplied frame",
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.4.9"
    ]
@@ -2744,6 +2747,94 @@
    ],
    "sources": [
     "Cards/2.2.10_My_Words_icon.png"
+   ]
+  },
+  {
+   "id": "c233_aside",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_aside.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/A_correct_Stepping_aside.png"
+   ]
+  },
+  {
+   "id": "c233_forward",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_forward.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/B_wrong_Continuing_forward.png"
+   ]
+  },
+  {
+   "id": "c233_towards",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_towards.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/C_wrong_Walking_towards_cart.png"
+   ]
+  },
+  {
+   "id": "c233_path",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c233_path.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning2_Market/D_wrong_Standing_in_path.png"
+   ]
+  },
+  {
+   "id": "c235_exit",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_exit.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/A_correct_Leaving_by_safe_exit.png"
+   ]
+  },
+  {
+   "id": "c235_work",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_work.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/B_wrong_Continuing_work.png"
+   ]
+  },
+  {
+   "id": "c235_bag",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_bag.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/C_wrong_Collecting_bag.png"
+   ]
+  },
+  {
+   "id": "c235_towards",
+   "kind": "icon",
+   "status": "supplied",
+   "files": [
+    "assets/art/cards/c235_towards.webp"
+   ],
+   "sources": [
+    "Cards/2.3_Action_Cards/Warning4_Workplace_Fire/D_wrong_Moving_towards_fire.png"
    ]
   },
   {
@@ -3183,14 +3274,6 @@
    "need": "2.5.4 safe outcome frame (colleague walks round the wet patch)",
    "usedBy": [
     "2.5.4"
-   ]
-  },
-  {
-   "id": "u_cable_start",
-   "kind": "scene",
-   "need": "2.4.9 start frame without the cable (the supplied frame is opened on a tight crop meanwhile)",
-   "usedBy": [
-    "2.4.9"
    ]
   },
   {

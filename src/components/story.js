@@ -18,15 +18,13 @@ const SCRIPTS = {
     sc.talk('pic', false);
     await wait(250);
     await sc.show('carry', 700);
-    await sc.tweenView([58, 22, 1804, 1015], 1300);      // a step forward with the box
-    await wait(300);
+    await wait(1200);
   },
   // 2.1.5 — you reach the desk with the box; the narrator speaks.
   async deskArrive({ sc, say, wait }) {
     await wait(300);
-    await sc.tweenView([58, 22, 1804, 1015], 900);
+    await wait(600);
     await sc.show('desk', 700);
-    sc.setView([0, 0, 1920, 1080]);
     await wait(200);
     sc.talk('narrator', true);
     await say('s215_nar');

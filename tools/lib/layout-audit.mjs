@@ -8,6 +8,7 @@
 //   offscreen  something that runs past the left or right edge of the window
 //   hscroll    the page scrolls sideways
 //   vscroll    a desktop (one-window) screen that scrolls, in the page or inside the stage
+//   cropped    a picture of which a part is cut off by its frame
 //   collapsed  a content box squeezed to almost nothing
 //   tight      two separate controls closer than 3 px
 // Pictures are not counted as boxes: labels, bubbles and the answer bar sit on them on purpose.
@@ -144,6 +145,23 @@ export function layoutAudit() {
     if (b.contains('fit-scroll') || (sb && sb.scrollHeight > sb.clientHeight + 2)) say('vscroll', 'stage', '', `${sb.scrollHeight} > ${sb.clientHeight}`);
   }
   for (const e of root.querySelectorAll('#stBody > *, #stBody .box, #stBody .lay > *, .nar-card, #fb')) { if (!shown(e) || !e.textContent.trim()) continue; const r = e.getBoundingClientRect(); if (r.height < 10 || r.width < 40) say('collapsed', label(e), '', `${Math.round(r.width)}×${Math.round(r.height)}`); }
+
+  // every picture is shown whole: compare the full image with the frame (svg, card, box) that cuts it. A picture that is
+  // only scrolled out of view does not count, nor the walking game's moving layers and the blurred tints.
+  for (const im of root.querySelectorAll('#stBody svg image, #stBody img')) {
+    if (im.closest('.hub-bg, .is-3d, .t-walk, .nfig') || im.matches('.safe-fill') || !shown(im)) continue;
+    const r = im.getBoundingClientRect(); if (r.width < 24 || r.height < 24) continue;
+    let lost = 0;
+    if (im.tagName === 'IMG' && getComputedStyle(im).objectFit === 'cover' && im.naturalWidth) lost = Math.abs(1 - (im.naturalWidth / im.naturalHeight) / (r.width / r.height)) * r.width;
+    for (let n = im.parentElement; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (/auto|scroll/.test(cs.overflowX + cs.overflowY)) break;
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const c = n.getBoundingClientRect();
+      lost = Math.max(lost, c.left - r.left, c.top - r.top, r.right - c.right, r.bottom - c.bottom);
+    }
+    if (lost > 3) say('cropped', (im.getAttribute('href') || im.getAttribute('src') || '').split('/').pop(), '', `${Math.round(lost)} px cut off of ${Math.round(r.width)}×${Math.round(r.height)}`);
+  }
 
   // 4. can every control be reached? (its centre must not be under something else)
   for (const it of items) {

@@ -12,47 +12,39 @@ import { cardFile } from '../content/scenes.js';
 // speaker: who gives the warning (a voice marker shows there while it plays; null = the
 // wall loudspeaker). reveal(): show the relevant danger. resolve(): the safe response for
 // the correct level. Both come from the supplied feedback frames.
-const FULL = [0, 0, 1920, 1080];
 const SCRIPTS = {
   pantryCalm: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.show('calm', 600); },
-    async resolve({ sc }) { await sc.tweenView([150, 84, 1770, 996], 1600); }
+    async reveal({ sc }) { await sc.show('calm', 600); }
   },
   pantryUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.show('urgent', 250); },
-    async resolve({ sc }) { await sc.tweenView([0, 84, 1770, 996], 900); }
+    async reveal({ sc }) { await sc.show('urgent', 250); }
   },
   doorCalm: {
     speaker: 'colleague',
     async reveal() { /* the step is already in view; nothing else to reveal */ },
-    async resolve({ sc }) { await sc.show('step', 700); await sc.tweenView([150, 84, 1770, 996], 1400); }
+    async resolve({ sc }) { await sc.show('step', 700); }
   },
   doorUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.show('beam', 250); },
-    async resolve({ sc }) { await sc.tweenView([150, 30, 1770, 996], 900); }
+    async reveal({ sc }) { await sc.show('beam', 250); }
   },
   drillCalm: {
     speaker: null,
-    async reveal() { /* no immediate danger to reveal */ },
-    async resolve({ sc }) { await sc.tweenView([150, 84, 1770, 996], 1800); }      // the avatar carries on along the corridor
+    async reveal() { /* no immediate danger to reveal */ }
   },
   fireUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.show('fire', 300); },
-    async resolve({ sc }) { await sc.tweenView([360, 60, 1560, 878], 1000); }     // towards the exit door
+    async reveal({ sc }) { await sc.show('fire', 300); }
   },
   cableCalm: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.tweenView(FULL, 1100); },                      // the camera pulls back: the cable comes into view
-    async resolve({ sc }) { await sc.tweenView([0, 130, 1600, 900], 1500); }
+    async reveal({ sc }) { await sc.show('main', 600); }                       // the cable comes into view
   },
   shelfUrgent: {
     speaker: 'colleague',
-    async reveal({ sc }) { await sc.show('fall', 250); },
-    async resolve({ sc }) { await sc.tweenView([0, 60, 1760, 990], 900); }
+    async reveal({ sc }) { await sc.show('fall', 250); }
   }
 };
 
@@ -161,7 +153,7 @@ export function urgency(ctx) {
       ctx.feedback({ kind: 'good', text: fbText });
       await reveal();
       if (first) await ctx.say(screen.feedback.correct);     // already heard as coaching after a wrong first try
-      await script.resolve(api);
+      if (script.resolve) await script.resolve(api);
       busy = false; refresh();
       ctx.complete({ firstAttemptCorrect: resp.firstAttemptCorrect, attempts: resp.attempts, supported: !!resp.supported });
     } else {
@@ -184,7 +176,7 @@ export function urgency(ctx) {
     opts[screen.correctId].classList.add('good'); opts[screen.correctId].querySelector('.mark').innerHTML = ICON.check;
     for (const [k, b] of Object.entries(opts)) if (k !== screen.correctId) b.classList.add('dim');
     sc.reduced = true;
-    script.reveal(api).then(() => script.resolve(api));
+    script.reveal(api).then(() => script.resolve && script.resolve(api));
     refresh();
     ctx.feedback({ kind: 'good', text: ctx.line(screen.feedback.correct).text });
     ctx.complete({}, { noFocus: true });

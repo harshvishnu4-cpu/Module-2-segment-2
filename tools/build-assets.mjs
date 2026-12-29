@@ -108,7 +108,8 @@ const art = [];
 for (const [id, spec] of Object.entries(SCENES)) {
   if (spec.frames) {
     const files = Object.values(spec.frames); files.forEach(f => usedFiles.add(f));
-    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : spec.generated ? 'generated' : spec.view ? 'derived' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(spec.generated ? { note: 'generated with ChatGPT from the supplied scenes and cards; awaiting sign-off' } : {}), ...(spec.view && !spec.generated ? { note: 'crop of the supplied frame' } : {}), usedBy: usedBy(id) });
+    const gen = files.some(f => f.includes('/generated/'));
+    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : gen ? 'generated' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(gen ? { note: 'generated with ChatGPT from the supplied scenes and cards; awaiting sign-off' } : {}), usedBy: usedBy(id) });
   } else art.push({ id, kind: 'card', status: 'preview', source: `src/content/scenes.js#${id} (drawn in code)`, usedBy: usedBy(id) });
 }
 for (const [id, e] of Object.entries(artIndex.cards)) if (!usedFiles.has(e.file)) art.push({ id, kind: 'icon', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source] });
@@ -130,7 +131,6 @@ const artMissing = [
   { id: 'sp_kitchen_outcome', kind: 'scene', need: '2.5.2 safe outcome frame (hand pulled back from the hot pan)', usedBy: ['2.5.2'] },
   { id: 'sp_drain_outcome', kind: 'scene', need: '2.5.3 safe outcome frame (walker stops before the open drain)', usedBy: ['2.5.3'] },
   { id: 'sp_pantry_outcome', kind: 'scene', need: '2.5.4 safe outcome frame (colleague walks round the wet patch)', usedBy: ['2.5.4'] },
-  { id: 'u_cable_start', kind: 'scene', need: '2.4.9 start frame without the cable (the supplied frame is opened on a tight crop meanwhile)', usedBy: ['2.4.9'] },
   { id: 'videos', kind: 'video', need: 'The supplied Videos folder was empty', usedBy: [] }
 ];
 const references = ['image(1).webp', 'Workplace Safety Moments: Six-Panel Storyboard.png', 'Workplace Safety: Six-Panel Warning Storyboard.png'].map(name => ({ name, expectedAt: `references/${name}`, status: existsSync(join(ROOT, 'references', name)) ? 'present' : 'missing' }));

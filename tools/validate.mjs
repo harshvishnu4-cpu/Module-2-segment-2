@@ -168,7 +168,7 @@ for (const [id, spec] of Object.entries(SCENES)) {
   if (spec.frames) {
     if (spec.generated) generatedCards++; else suppliedScenes++;
     for (const [name, f] of Object.entries(spec.frames)) { ok(existsSync(join(root, f)), `scene ${id}: frame "${name}" file missing (${f})`); ok(!/^https?:/i.test(f), `scene ${id}: remote frame`); }
-    if (spec.view) ok(spec.view.length === 4 && spec.view[0] >= 0 && spec.view[1] >= 0 && spec.view[0] + spec.view[2] <= (spec.square ? 1000 : 1920) && spec.view[1] + spec.view[3] <= (spec.square ? 1000 : 1080), `scene ${id}: view is outside the artwork`);
+    ok(!spec.view, `scene ${id}: pictures are shown whole, so a spec must not set a crop (view)`);
   } else placeholderCards.push(id);
 }
 for (const s of SCREENS.filter(x => x.type === 'urgency')) { const spec = SCENES[s.visual]; ok(!!spec.frames, `${s.id}: urgency scene must be illustrated`); const first = spec.first || Object.keys(spec.frames)[0]; ok(!/calm|urgent|fire|fall|beam/.test(first), `${s.id}: the opening frame must be the neutral start frame`); }

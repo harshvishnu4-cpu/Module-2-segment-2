@@ -125,13 +125,9 @@ export function listen(ctx) {
     const over = h('div', { class: 'scene-host safe-layer' });
     sceneEl.append(over);
     const sc2 = ctx.makeScene(over, screen.safeAnim, { title: 'The safe action' });
-    // widen the 4:3 card framing to the 16:9 scene so the figure is not cropped
     const safeSpec = sceneSpec(screen.safeAnim);
-    if (!safeSpec.frames) {
-      const [vx, vy, vw, vh] = safeSpec.view || [0, 0, 1920, 1080];
-      const w16 = Math.min(1920, Math.max(vw, vh * 16 / 9));
-      sc2.setView([Math.max(0, Math.min(1920 - w16, vx - (w16 - vw) / 2)), vy, w16, vh]);
-    }
+    // the answer picture is 3:2 and the scene 16:9: it is shown whole, on a soft blurred copy of itself
+    if (safeSpec.size) over.prepend(h('img', { class: 'safe-fill', src: Object.values(safeSpec.frames)[0], alt: '' }));
     chip.textContent = 'Safe action'; chip.hidden = false;
     const p = sc2.get('p'), end = p && p.pose;
     const animate = !instant && !ctx.reduced && (p || safeSpec.frames);

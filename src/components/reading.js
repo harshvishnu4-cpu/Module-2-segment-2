@@ -53,7 +53,6 @@ export function reading(ctx) {
   const info = h('p', { class: 'note', text: 'There is no right or wrong answer here. This is not scored.' });
   // The picture sits with the question, so the passage card holds only the text (as in the reference reading card).
   const ship = h('div', { class: 'ship', html: sceneMarkup(sceneSpec('art_ship_radio'), { title: 'A sailor on a boat in a storm calls “Mayday, Mayday, Mayday” on the radio.' }) });
-  const shipSvg = ship.querySelector('svg'); if (shipSvg) shipSvg.setAttribute('preserveAspectRatio', 'xMidYMin slice');   // a shallower frame crops the bottom of the picture; it never leaves bars
   const side = h('section', { class: 'box col predict fit-in' }, ship, step, h('label', { class: 'predict-q', for: 'predictText', text: READING.prediction }), area, info, h('div', { class: 'row' }, go));
   ctx.el.append(h('div', { class: 'lay lay-read fill' }, panel, side));
 

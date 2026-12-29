@@ -7,46 +7,12 @@ import { ICON } from '../art/icons.js';
 import { UI } from '../content/segment2.js';
 import { scene as sceneSpec } from '../content/scenes.js';
 
-// Each scene is supplied artwork. intro(): bring the hazard into focus and hold there (the
-// frame is always before any contact). resolve(): the safe ending — the supplied outcome
-// frame where there is one, otherwise the camera eases back.
-const FULL = [0, 0, 1920, 1080];
+// Each scene is supplied artwork, always shown whole (no camera moves). The frame is always before any contact.
+// resolve(): the safe ending, where there is a supplied outcome frame; react(): the change while the learner's warning lands.
 const SCRIPTS = {
-  colleagueReply: {
-    async resolve({ sc }) { await sc.tweenView([190, 60, 1600, 900], 900); }
-  },
-  shopGlass: {
-    async intro({ sc }) { await sc.tweenView([120, 40, 1800, 1012], 1600); },
-    async resolve({ sc, wait }) { await sc.show('stop', 450); await wait(500); await sc.tweenView(FULL, 900); }
-  },
-  hotPan: {
-    async intro({ sc }) { await sc.tweenView([200, 30, 1720, 968], 1500); },
-    async resolve({ sc }) { await sc.tweenView(FULL, 900); }
-  },
-  openDrain: {
-    async intro({ sc }) { await sc.tweenView([60, 0, 1800, 1012], 1700); },
-    async resolve({ sc }) { await sc.tweenView(FULL, 900); }
-  },
-  wetFloor: {
-    async intro({ sc }) { await sc.tweenView([60, 0, 1800, 1012], 1500); },
-    async resolve({ sc }) { await sc.tweenView(FULL, 900); }
-  },
-  fallingBox: {
-    async intro({ sc }) { await sc.tweenView([120, 0, 1680, 945], 1200); },
-    async react({ sc, tone }) { await sc.show('clear', tone === 'urgent' ? 220 : 600); },
-    async resolve({ sc }) { await sc.tweenView(FULL, 800); }
-  },
-  relay: {
-    async afterPre({ sc }) { await sc.tweenView([840, 150, 1080, 608], 1100); },      // camera moves to the two colleagues
-    async resolve({ sc }) { await sc.tweenView(FULL, 1000); }
-  },
-  scooter: {
-    async intro({ sc }) { await sc.tweenView([0, 0, 1760, 990], 1300); },
-    async resolve({ sc, wait }) { await sc.show('after', 350); sc.setView(FULL); await wait(400); }
-  },
-  explain: {
-    async resolve({ sc }) { await sc.tweenView([330, 0, 1590, 894], 900); }
-  }
+  shopGlass: { async resolve({ sc, wait }) { await sc.show('stop', 450); await wait(500); } },
+  fallingBox: { async react({ sc, tone }) { await sc.show('clear', tone === 'urgent' ? 220 : 600); } },
+  scooter: { async resolve({ sc, wait }) { await sc.show('after', 350); await wait(400); } }
 };
 
 function bubble(sceneEl, text, cls, style) {
@@ -79,7 +45,6 @@ export function example(ctx) {
     const api = { sc, wait: ctx.wait };
     await ctx.say(screen.audio.intro);
     if (my !== runId) return;
-    await script.intro(api);
     // the artwork has an empty speech bubble: the example words are set inside it
     const at = sceneSpec(screen.visual).bubble;
     const said = at ? bubble(sceneEl, screen.bubble, 'drawn', `left:${at.left}%;top:${at.top}%;width:${at.width}%;height:${at.height}%`) : bubble(sceneEl, screen.bubble, 'you right', 'right:5%;bottom:9%');
@@ -168,14 +133,12 @@ export function speak(ctx) {
 
   async function intro() {
     rec.lock(true);
-    if (script.intro) await script.intro(api);          // hazard approaches, then freezes before contact
     for (const item of screen.audio.pre || []) {
       const text = ctx.line(item.line).text;
       const b = bubble(sceneEl, text, '', 'left:6%;top:8%');
       await sayAs(ctx, sc, item);
       b.remove();
     }
-    if (script.afterPre) await script.afterPre(api);
     await ctx.say(screen.audio.intro);
     if (!screen.tone) rec.lock(false); else if (!tone) rec.lock(true, 'Choose your tone first');
   }
