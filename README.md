@@ -60,7 +60,7 @@ src/app.js                 router, screen lifecycle, feedback sheet, menu, capti
 src/narrator.js            the narrator panel in the dock (follows the narrator's voice,
                            back / next, hear again, hide)
 src/narrator-figure.js     the narrator as a figure on her own screen (talking clip, still picture)
-src/narrator-board.js      her own screen: figure, board with points, Continue; the stage openings
+src/narrator-board.js      her own screen: figure, caption with the spoken word highlighted, Skip / Continue; the stage openings
 src/styles.css             design system (layout, type and spacing follow the reference site)
 src/content/segment2.js    SINGLE SOURCE OF TRUTH: 49 screen records, every spoken line,
                            options, answer keys, feedback, the reading passage, UI microcopy
@@ -123,10 +123,13 @@ The answer bar and microphone button keep the shape of the Figma component *Grou
   - On tablets the tip sits under the picture instead of on it, and on phones the answer bar does too. On a small picture they would cover the scene and the labels drawn in it.
   - On a desktop picture narrower than 640 px (the tone screens on a small laptop) the tip shows only its buttons, so it stays on one row.
 
+**Placement follows Segment 7 of the same module** (https://module-2-segment-7.vercel.app/, measured at 1440 × 900 on 29 December 2026): 60 px side margins, 44 px header buttons close to the top edge, the stage name in grey with “Stage *n* of 6” beside it, the task as a large plain heading instead of a white bar, 16 px between the two columns, the stage list centred on the home page, and the narrator, her caption and Skip at the same places on her own screen. Header buttons on every screen: listen again, captions, sound, full screen. Kept from this app: the narrator panel and the screen arrows at the foot, which Segment 7 does not have.
+
 Where this app differs from the reference on purpose:
 
 - **Previous / next arrows stay** at the bottom right. The reference has none; here they are the review navigation the build spec asks for (go back, or move on from a screen that is already complete).
 - **Captions button instead of Pause** in the header. The reference has Pause, Listen and Full screen; this app needs a captions switch within reach and has no global pause.
+- **Question screens fill the window** (desktop). Stage 2.4: the picture with the voice box under it on the left, the three answers at full height on the right; after an answer the warning's words appear beside the speaker. 2.6.4 and the matching game (2.2.9) fill the height the same way. Tablets and phones stack the same boxes.
 - **Answer letters stay** on the urgency and reading questions (A, B, C), as plain grey letters. The reference's answers carry no letter; the build spec names these answers by letter.
 - **A wrong pick keeps a small icon** as well as turning grey, and a correct one keeps its tick, so the result is not shown by colour alone.
 - The feedback bar keeps a **Continue** button on every screen. The learner chooses when to move on, because the feedback line is also spoken.
@@ -150,18 +153,19 @@ Added on 28 December 2026. The narrator follows the pattern of the Module 1 / Se
 
 **The narrator's own screen (segment opening and every stage opening)**
 
-Added on 28 December 2026 from a screenshot of the Module 1 / Segment 1 opening. The first screen (2.1.1) now opens on the narrator's own screen, built like that build's `board()` in `js/seg1.js`:
+Added on 28 December 2026; redesigned on 29 December 2026 after a supplied reference picture. The first screen (2.1.1) opens on it:
 
-- She stands on the left, on the bottom edge of a cream box, and speaks. Her lips move while her voice is heard.
-- A white board with a brown border on the right shows “In this segment, you will learn to:” and the four goals, which come up one by one as she says them (the one she is on is highlighted).
-- **Continue** on the board is offered when she has finished (at once on a later visit) and takes keyboard focus. It leads to the story picture, where she says the scene line and the person in charge speaks.
-- While she is on her own screen the instruction bar, her panel in the dock and “Skip animation” are not shown, as on the reference. With captions on, her words appear in the captions line.
+- She stands in the middle of a plain light screen that fills the whole panel, and speaks. Her lips move with her voice.
+- Her words are in a caption at the foot of the screen, one sentence at a time, with the word she is saying highlighted. On the first screen she says the welcome and then the four goals.
+- **Skip** (bottom right) goes on at any time. When she has finished it reads **Continue** and takes keyboard focus; her screen stays until it is pressed. It leads to the story picture, where she says the scene line and the person in charge speaks.
+- The header shows the stage name, “Stage *n* of 6”, and buttons for this screen: read her words in full, start again, pause / go on, sound on / off, full screen. The captions button is greyed out because her words are always shown here.
+- While she is on her own screen the instruction bar, her panel in the dock, the screen arrows and the captions line are not shown.
 - It is the first step of screen 2.1.1, not a 50th screen: the screen count, the progress dots and the saved data are unchanged. The same holds for the stage openings below.
-- **Her pictures** are in `assets/art/narrator/` and were made on 28 December 2026 from the supplied narrator drawing (orange safety vest, cream kurta), the same person as in the supplied desk scene (2.1.5): `narrator-vest-body.webm`, a 750 × 900 transparent clip with her mouth shut (breathing, blinks, small head and hand movements) that plays forward and then backward so it loops without a jump; `narrator-vest-face.webp`, her mouth shapes and eyelids cut out; and `narrator-vest-idle.webp`, one still frame. The mouth shapes and blinks were drawn by ChatGPT over the supplied face, the breathing was added with sprite-gen, and the head and hand movement with a separate script. **The generated mouth shapes and the finished animation need sign-off.**
-- **Lip sync.** [src/narrator-figure.js](src/narrator-figure.js) draws her body and, on top, the mouth shape for the sound being spoken, read at the recording's own playing position. The shapes and times are in `src/content/lipsync.js`, made from all 71 narrator recordings by `npm run lipsync` ([tools/lipsync.mjs](tools/lipsync.mjs); needs ffmpeg and `python3 -m pip install pocketsphinx`, on the author's machine only). The same data moves the mouth of her portrait in the dock. **Run it again whenever a narrator recording or its text changes**; `npm run validate` fails until that is done. It works with recorded voices as well as synthetic ones. If a recording cannot be played and the device voice takes over, her lips follow a general talking pattern. Safari cannot show the transparent clip, so there the still picture is the body, with the same lip sync and blinks. With reduced motion only the still frame is shown.
-- **Every later stage opens on the same screen** ([src/narrator-board.js](src/narrator-board.js), called from `openScreen` in [src/app.js](src/app.js)). The board shows “Stage 3 of 6”, the stage name, and the narrator line the script already gives that stage's first screen, one sentence per point:
+- **Her pictures** are in `assets/art/narrator/`: `narrator-talk-body.webm`, a 1122 × 1402 transparent clip of four seconds that loops (her hands move, her head keeps still); `narrator-talk-idle.webp`, one still frame; and `narrator-vest-face.webp`, her mouth shapes and eyelids cut out. The clip is the supplied talking animation (`assets/characters/narrator/talking`, 96 frames at 24 a second) with the mouth of each frame replaced by a shut one, because the mouth in those frames opens and closes without following any recording; the synced shape is drawn on top. The mouth shapes and blinks were drawn by ChatGPT over the supplied face. **The generated mouth shapes and the finished animation need sign-off.**
+- **Lip sync.** [src/narrator-figure.js](src/narrator-figure.js) draws her body and, on top, the mouth shape for the sound being spoken, read at the recording's own playing position. The shapes and times are in `src/content/lipsync.js`, made from all 71 narrator recordings by `npm run lipsync` ([tools/lipsync.mjs](tools/lipsync.mjs); needs ffmpeg and `python3 -m pip install pocketsphinx`, on the author's machine only). The same file has the start time of every word, for the highlighted word in the caption, and moves the mouth of her portrait in the dock. **Run it again whenever a narrator recording or its text changes**; `npm run validate` fails until that is done. It works with recorded voices as well as synthetic ones. If a recording cannot be played and the device voice takes over, her lips follow a general talking pattern. Safari cannot show the transparent clip, so there the still picture is the body, with the same lip sync and blinks. With reduced motion only the still frame is shown.
+- **Every later stage opens on the same screen** ([src/narrator-board.js](src/narrator-board.js), called from `openScreen` in [src/app.js](src/app.js)). The header shows “Stage 3 of 6” and the stage name, and she says the narrator line the script already gives that stage's first screen:
 
-  | Stage | First screen | Line on the board (unchanged from the script) |
+  | Stage | First screen | Line she says (unchanged from the script) |
   |---|---|---|
   | 2.2 Warning Word Game | 2.2.1 | “Tap each card. Listen to the warning and find out what it means.” |
   | 2.3 Hear it, act on it | 2.3.1 | “You will hear eight warnings. Listen for the important word. Choose the picture that shows what to do.” |
@@ -170,10 +174,8 @@ Added on 28 December 2026 from a screenshot of the Module 1 / Segment 1 opening.
   | 2.6 Why warnings are short | 2.6.1 | “You have heard and given short warnings. Why are warnings short? Read about a warning used by sailors and pilots.” |
 
   - **No new words are spoken.** The only added text is “Stage *n* of 6” (`NARRATION.stageKicker`), which the page already announced to screen readers. `npm run validate` fails if a stage's first screen has no narrator line.
-  - The line is one voice clip, so each sentence comes up when the clip has reached its share of the words (by the clock when the device voice or the text fallback is used). The timing is approximate.
   - The opening shows when the learner enters the stage from the home page or from the stage before. It does not show when they come back to the first screen from inside the stage (for example from a word card to the card hub).
   - After **Continue** the first screen starts without saying that line again; her panel in the dock shows it and can replay it. As a result screens 2.3.1 and 2.4.1, which only present that line, are complete as soon as they appear: the learner sees their picture and presses Start. 2.3.1 lists the same three sentences again as steps. Whether those two screens should keep their own wording is an open editorial point.
-  - On a later visit Continue is offered at once.
 - The other narrator moments inside a stage keep their own pictures (her desk in 2.1.5, the summaries) with her words in the dock panel. The reference's second narrator layout (narrator beside the stage picture with her words under it, word by word) is not built.
 
 **How the dock panel works**
@@ -181,7 +183,7 @@ Added on 28 December 2026 from a screenshot of the Module 1 / Segment 1 opening.
 - The panel shows one line at a time. It shows the screen's first line as soon as the screen opens and follows the voice as each new narrator line is spoken. **Back / Next** step through the lines said so far on this screen (with a count, “2 / 3”; they appear once there is more than one line), the speaker button plays the shown line again, and **Hide** folds the panel into a small “Narrator” button. Hiding is remembered (also a switch in the menu). A hint or note in the feedback bar has a close button (×) that gives the panel its place back; once **Continue** is offered, the bar stays.
 - **Audio hook.** The Module 1 / Segment 1 narrator uses recorded audio, so this one does too: a step with a line ID plays `assets/audio/narration/<line ID>.mp3` through the audio manager, with the device voice as the fallback, like every other line. The six new lines have synthetic preview clips made with `node tools/build-assets.mjs --audio=missing`. Text reminders have no voice.
 - **Never an assessed warning.** Only lines whose speaker is the narrator reach the panel, and the validator checks that no assessed line is a narrator line. The warnings in Stages 2.3, 2.4 and 2.6.4 are therefore never shown before the answer.
-- **Portrait.** A crop of her still frame (`assets/art/narrator/narrator-vest-idle.webp`), so the face in the dock is the figure from her own screen. It talks too: the mouth follows each line she says (`narratorPortrait` in `src/narrator-figure.js`) and she blinks while speaking. With reduced motion it stays still.
+- **Portrait.** A crop of her still frame (`assets/art/narrator/narrator-talk-idle.webp`), so the face in the dock is the figure from her own screen. It talks too: the mouth follows each line she says (`narratorPortrait` in `src/narrator-figure.js`) and she blinks while speaking. With reduced motion it stays still.
 - **The dock is in the page flow.** Menu, narrator panel and arrows are one grid row under the stage. The feedback sheet takes the narrator's place while it is up, so the stage does not change size when feedback appears. Captions are a line above that row; with captions on, the line keeps its place when empty. On a desktop window the row ends the one-window layout; on tablets, phones and short windows the page scrolls and the dock stays at the foot of the window as a solid bar, with the narrator's card on one row and her buttons between the menu and the arrows.
 - **Captions and the narrator.** While the panel is shown, the narrator's words are in the panel and the captions line carries the other voices. While the panel is hidden, or the feedback sheet has its place, the narrator's words go to the captions line (if captions are on).
 
@@ -205,7 +207,7 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 | 2.1.1, 2.1.4, 2.1.5, 2.6.5 | Supplied scenes, cross-faded between the supplied key frames |
 | 2.1.2 walking game | A 3D corridor drawn with three.js in the colours of the supplied corridor picture, with the supplied hands-and-box picture and the colleague cut out of the supplied frames: see below |
 | 2.1.3 replay | Supplied overhead map with a moving marker and labels drawn over it |
-| 2.2 vocabulary cards | **Card fronts** (hub 2.2.1, say round 2.2.8, summary 2.2.10, My Words) show the six supplied word icons: red raised palm, eye, caution triangle, flame, worker calling for help, boot on a marked step. Each sits on a tinted disc drawn in code. **Card backs:** "Watch out" uses a supplied card. The other six backs (Stop, Careful, Fire, Help, Mind the step, Mind your head) are **crops of supplied Stage 2.3 / 2.4 scenes**, because no vocabulary pictures were supplied |
+| 2.2 vocabulary cards | **Card fronts** (hub 2.2.1, say round 2.2.8, summary 2.2.10, My Words) show the six supplied word icons: red raised palm, eye, caution triangle, flame, worker calling for help, boot on a marked step. Each sits on a tinted disc drawn in code. **Card backs:** "Watch out" uses a picture generated with ChatGPT. The other six backs (Stop, Careful, Fire, Help, Mind the step, Mind your head) are **crops of supplied Stage 2.3 / 2.4 scenes**, because no vocabulary pictures were supplied |
 | 2.3 situations | Eight supplied scenes. Action cards: supplied for the market (2.3.3) and fire (2.3.5); generated with ChatGPT for the other six rounds |
 | 2.4 urgency | Supplied start and outcome frames for every pair; supplied pictures on the A / B / C options and the three clue cards |
 | 2.5 speaking | Supplied scenes; 2.5.1 sets the example words inside the empty speech bubble drawn in the picture |
@@ -226,6 +228,7 @@ The illustrations come from the shared Drive folder `Assets/` (40 scenes at 1672
 **Generated with ChatGPT (28 December 2026), awaiting sign-off:**
 
 - 24 action cards in Stage 2.3, in `assets/art/generated/`, made from the supplied scenes and market / fire cards as references: road (2.3.2), kitchen (2.3.4), home shelf (2.3.6), street help (2.3.7), stairs (2.3.8), store room (2.3.9), four cards each.
+- The “Watch out / Look out” picture (2.2.3 and the matching game 2.2.9), `assets/art/generated/v_watchout.webp`, made on 29 December 2026 from the supplied market scene and market card. The supplied card has a plain purple background and looked cut off beside the full scenes of the other words; it is still used in 2.3.3.
 
 **Still needed from the illustrator** (also listed under `artMissing` in `assets/manifest.json`):
 
@@ -333,7 +336,7 @@ A hamburger button in the top-left corner that lists Home and all 49 screens by 
 - Tested in one browser only (see above).
 - Sizes were matched to the reference at 1440 × 900. On larger windows the reference enlarges some text twice (by window width and by its zoom); this app enlarges text once, so on a 1920 × 1080 window body text here is somewhat smaller than on the reference. This was kept on purpose after the text was reported as too big.
 - The layout audit (`npm run audit`) was run at 1440 × 900, 1280 × 720, 768 × 1024 and 375 × 667 after the narrator and dock were added. The dock takes about 80 px of height, so on a short desktop window a few dense screens are drawn smaller to keep everything in one window: at 1280 × 720 the Stage 2.3 summary (2.3.10) and reading question 2.6.2 are drawn at 88 % and 2.6.3 at 84 %; every other screen is at full size. On shorter desktop windows screens are drawn smaller still (down to 70 %) before the stage starts to scroll. At 768 × 1024 and 375 × 667 the page scrolls on purpose and the dock stays at the foot of the window. 1366 × 768 and 1920 × 1080 were covered by the `layout` suite's simpler scan, not by the audit. Other window shapes, browser zoom levels and real projectors were not checked.
-- The narrator figure was run in headless Chrome only. Safari takes a different path (an animated picture instead of the transparent video) that was not run. Her lip movement is a looping clip, not matched to the words.
+- The narrator figure was run in headless Chrome only. Safari takes a different path (the still picture with moving lips instead of the transparent video) that was not run.
 - The narrator panel was checked by script and in screenshots only. Nobody has heard the six new opening clips, and the panel was not tried with a screen reader or on a real phone.
 - The reference site was copied by measurement, not from its source design files. Sizes are close to it but were not compared pixel by pixel, and the reference was measured at 1440 × 900 only (its phone and tablet layouts were not looked at).
 - The 3D walking game needs WebGL. It was run in desktop Chrome only; frame rate on phones and older laptops has not been measured. Without WebGL the flat version is used automatically.

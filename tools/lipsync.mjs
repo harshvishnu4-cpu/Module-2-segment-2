@@ -49,16 +49,24 @@ export function mouthTrack(phones, dur) {
   return track.filter((t, i) => !track[i + 1] || track[i + 1][0] > t[0]).map(([t, m]) => t + m).join(' ');
 }
 
+// Start (ms) of each word as it is shown (the text split at spaces), for the highlighted word on the narrator's own screen.
+// `spoken`: the start of each word the recogniser was given (a digit is a word of its own, as in tools/lib/align.py).
+export function wordStarts(text, spoken) {
+  let k = 0;
+  return text.split(/\s+/).map(shown => { const n = (shown.toLowerCase().replace(/’/g, "'").replace(/\d/g, ' a ').match(/[a-z']+/g) || []).filter(w => /[a-z]/.test(w)).length, at = spoken[Math.min(k, spoken.length - 1)]; k += n; return at; });
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ids = lipLines();
   const input = JSON.stringify(ids.map(id => ({ id, file: join(root, lipFile(id)), text: LINES[id].text })));
   let found;
   try { found = JSON.parse(execFileSync(process.env.LIPSYNC_PYTHON || 'python3', [join(root, 'tools/lib/align.py')], { input, encoding: 'utf8', maxBuffer: 1 << 26 })); }
   catch (e) { console.error('Lip sync was not updated. It needs ffmpeg and Python with pocketsphinx (python3 -m pip install pocketsphinx).\n' + (e.stderr || e.message)); process.exit(1); }
-  const rows = ids.map(id => `  ${id}: { hash: '${lipHash(id)}', track: '${mouthTrack(found[id].phones, found[id].dur)}' }`);
+  const rows = ids.map(id => `  ${id}: { hash: '${lipHash(id)}', track: '${mouthTrack(found[id].phones, found[id].dur)}', words: '${wordStarts(LINES[id].text, found[id].words).join(' ')}' }`);
   writeFileSync(join(root, 'src/content/lipsync.js'), `// Made by tools/lipsync.mjs (npm run lipsync) from the recordings; do not edit by hand.
 // track: milliseconds into the recording + mouth shape from then on
-// (x shut, s slightly open, a wide open, g open smile, e teeth, o round, f lip on teeth). hash: the text and recording it was made from.
+// (x shut, s slightly open, a wide open, g open smile, e teeth, o round, f lip on teeth). words: when each word of the text starts (ms).
+// hash: the text and recording it was made from.
 export const LIPSYNC = {\n${rows.join(',\n')}\n};\n`);
   console.log(`lip sync: ${ids.length} lines`);
 }

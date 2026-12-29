@@ -104,7 +104,7 @@ export function layoutAudit() {
       // outside the card or button it belongs to
       // the card, button or other filled box the words sit in (the nearest one)
       let home = el.parentElement;
-      while (home && home !== document.body && !(home.matches(CONTROL) || home.matches('.q2-frame.card, .nboard-card') || isBox(home))) home = home.parentElement;
+      while (home && home !== document.body && !(home.matches(CONTROL) || home.matches('.q2-frame.card, .nboard') || isBox(home))) home = home.parentElement;
       if (home === document.body) home = null;
       if (u && home && home !== el) { const hr = home.getBoundingClientRect(); u = drawn(el, u); if (u.right - u.left > 2 && u.bottom - u.top > 2 && hr.width > 0) if (u.left < hr.left - 2 || u.right > hr.right + 2 || u.top < hr.top - 2 || u.bottom > hr.bottom + 2) say('spill', label(el), label(home), `text ${Math.round(u.left)},${Math.round(u.top)}–${Math.round(u.right)},${Math.round(u.bottom)} box ${Math.round(hr.left)},${Math.round(hr.top)}–${Math.round(hr.right)},${Math.round(hr.bottom)}`); }
     }
@@ -132,7 +132,7 @@ export function layoutAudit() {
     for (const c of chrome) {
       const cr = c.getBoundingClientRect(); if (cr.width < 2 || cr.height < 2) continue;
       for (const it of items) { if (!body.contains(it.el)) continue; const o = lapAny({ rects: [cr] }, it); if (o.w > 2 && o.h > 2) say('chrome', label(c), label(it.el), `${Math.round(o.w)}×${Math.round(o.h)} px`); }
-      for (const pic of body.querySelectorAll('.scene, .pic-opt, .flip, .sum-card, .vcard, canvas')) { if (!shown(pic)) continue; const o = lap(cr, drawn(pic, pic.getBoundingClientRect())); if (o.w > 2 && o.h > 2) say('chrome', label(c), label(pic), `${Math.round(o.w)}×${Math.round(o.h)} px`); }
+      for (const pic of body.querySelectorAll('.scene, .pic-opt, .flip, .sum-card, .vcard, canvas')) { if (!shown(pic) || pic.closest('.nfig')) continue;   /* the narrator's own screen: header and menu button stand over her figure by design */ const o = lap(cr, drawn(pic, pic.getBoundingClientRect())); if (o.w > 2 && o.h > 2) say('chrome', label(c), label(pic), `${Math.round(o.w)}×${Math.round(o.h)} px`); }
     }
   }
   // 3. edges, scrolling, squeezed boxes
@@ -164,7 +164,7 @@ export function layoutAudit() {
     info: {
       fit, zoom: sb && sb.firstElementChild ? +(sb.firstElementChild.style.zoom || 1) : 1,
       pageScroll: Math.max(0, document.documentElement.scrollHeight - vh),
-      narrator: document.querySelector('.nboard:not([hidden])') ? 'on her own screen' : !nar ? 'none' : nar.hidden ? 'empty' : fb && !fb.hidden ? 'feedback in its place' : nar.classList.contains('min') ? 'hidden' : 'shown',
+      narrator: document.querySelector('.nboard') ? 'on her own screen' : !nar ? 'none' : nar.hidden ? 'empty' : fb && !fb.hidden ? 'feedback in its place' : nar.classList.contains('min') ? 'hidden' : 'shown',
       narStep: nar ? (document.querySelector('#narCount')?.textContent || '') : '',
       feedback: fb && !fb.hidden, items: items.length
     }

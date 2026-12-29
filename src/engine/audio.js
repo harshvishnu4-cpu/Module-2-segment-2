@@ -22,6 +22,7 @@ export class AudioManager {
     this.listeners = new Set();
     this.badFiles = new Set();
     this.voiceActive = false;
+    this.held = false; this.onResume = null;       // the voice is paused by the learner; what to start when it goes on
   }
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   emit(ev) { for (const fn of this.listeners) { try { fn(ev); } catch (e) { console.error(e); } } }
@@ -58,12 +59,33 @@ export class AudioManager {
   }
 
   // ---- voice -------------------------------------------------------------
+  // A line always ends, even if the browser never says so: `fn` runs after `ms` unless the line ends first. Pausing stops this clock.
+  arm(fn, ms) { clearTimeout(this.safety); this.safetyFn = fn; this.safetyEnd = performance.now() + ms; this.safety = setTimeout(fn, ms); }
+  // Pause the voice where it is. A line asked for meanwhile waits for resumeVoice().
+  pauseVoice() {
+    if (this.held) return;
+    this.held = true; this.safetyLeft = Math.max(0, this.safetyEnd - performance.now()); clearTimeout(this.safety);
+    if (this.voiceActive) { try { this.el.pause(); } catch { /* ignore */ } try { if (window.speechSynthesis) window.speechSynthesis.pause(); } catch { /* ignore */ } }
+    this.emit({ type: 'held', held: true });
+  }
+  resumeVoice() {
+    if (!this.held) return;
+    this.held = false;
+    const start = this.onResume; this.onResume = null;
+    try { if (window.speechSynthesis) window.speechSynthesis.resume(); } catch { /* ignore */ }
+    if (start) start();
+    else if (this.voiceActive && this.safetyFn) {
+      this.arm(this.safetyFn, this.safetyLeft);
+      if (this.method === 'file') this.el.play().catch(() => {});
+    }
+    this.emit({ type: 'held', held: false });
+  }
   stopVoice() {
     this.token++;
     try { this.el.pause(); } catch { /* ignore */ }
     try { this.recEl.pause(); } catch { /* ignore */ }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch { /* ignore */ }
-    clearTimeout(this.safety);
+    clearTimeout(this.safety); this.safetyFn = null; this.onResume = null;
     if (this.pending) { const p = this.pending; this.pending = null; p({ ok: false, cancelled: true }); }
     if (this.voiceActive) { this.voiceActive = false; this.duck(false); this.emit({ type: 'voice', state: 'idle' }); }
   }
@@ -76,16 +98,16 @@ export class AudioManager {
     const my = this.token;
     const meta = { id, text: line.text, speaker: line.speaker, caption: opts.caption !== false && !line.assess, log: opts.log !== false };   // log:false keeps a narrator line out of the narrator panel
     return new Promise(resolve => {
-      const done = res => { if (my !== this.token) return; clearTimeout(this.safety); this.pending = null; this.voiceActive = false; this.duck(false); this.emit({ type: 'voice', state: 'idle', ...meta }); resolve(res); };
+      const done = res => { if (my !== this.token) return; clearTimeout(this.safety); this.safetyFn = null; this.pending = null; this.voiceActive = false; this.duck(false); this.emit({ type: 'voice', state: 'idle', ...meta }); resolve(res); };
       this.pending = resolve;
       this.voiceActive = true;
       this.emit({ type: 'voice', state: 'loading', ...meta });
-      const started = method => { if (my !== this.token) return; this.duck(opts.duck !== false); this.emit({ type: 'voice', state: 'playing', method, ...meta }); if (opts.onStart) opts.onStart(method); };
+      const started = method => { if (my !== this.token) return; this.method = method; this.duck(opts.duck !== false); this.emit({ type: 'voice', state: 'playing', method, ...meta }); if (opts.onStart) opts.onStart(method); };
       const viaText = () => {
         // No audio route at all: timed text fallback (always visible unless assessment).
         if (my !== this.token) return;
         started('text');
-        this.safety = setTimeout(() => done({ ok: false, method: 'text' }), Math.min(9000, 900 + line.text.length * 55));
+        this.arm(() => done({ ok: false, method: 'text' }), Math.min(9000, 900 + line.text.length * 55));
       };
       const viaTts = () => {
         if (my !== this.token) return;
@@ -102,11 +124,11 @@ export class AudioManager {
           u.onend = () => done({ ok: true, method: 'tts' });
           u.onerror = () => { if (my === this.token) viaText(); };
           synth.speak(u);
-          this.safety = setTimeout(() => done({ ok: true, method: 'tts' }), 4000 + line.text.length * 110);
+          this.arm(() => done({ ok: true, method: 'tts' }), 4000 + line.text.length * 110);
         } catch { viaText(); }
       };
       const file = this.files[id];
-      if (!file || this.badFiles.has(id)) return viaTts();
+      if (!file || this.badFiles.has(id)) { if (this.held) this.onResume = viaTts; else viaTts(); return; }
       const el = this.el;
       el.onended = () => done({ ok: true, method: 'file' });
       el.onerror = () => { if (my !== this.token) return; this.badFiles.add(id); viaTts(); };
@@ -117,18 +139,18 @@ export class AudioManager {
         if (p && p.then) p.then(() => {
           started('file');
           const d = isFinite(el.duration) ? el.duration : 8;
-          this.safety = setTimeout(() => done({ ok: true, method: 'file' }), (d + 2.5) * 1000);
+          this.arm(() => done({ ok: true, method: 'file' }), (d + 2.5) * 1000);
         }).catch(err => {
           if (my !== this.token) return;
           if (err && err.name === 'NotAllowedError') {
             // Autoplay blocked: surface the persistent Enable sound control, then retry.
             this.unlocked = false; this.emit({ type: 'blocked' });
             this.whenUnlocked().then(() => { el.src = file; attempt(); });
-          } else if (err && err.name === 'AbortError') { /* superseded */ }
+          } else if (err && err.name === 'AbortError') { if (this.held) this.onResume = attempt; /* paused before it began; otherwise superseded */ }
           else { this.badFiles.add(id); viaTts(); }
         });
       };
-      attempt();
+      if (this.held) this.onResume = attempt; else attempt();
     });
   }
 

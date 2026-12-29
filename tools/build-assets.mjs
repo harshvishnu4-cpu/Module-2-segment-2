@@ -108,7 +108,7 @@ const art = [];
 for (const [id, spec] of Object.entries(SCENES)) {
   if (spec.frames) {
     const files = Object.values(spec.frames); files.forEach(f => usedFiles.add(f));
-    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : spec.generated ? 'generated' : spec.view ? 'derived' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(spec.generated ? { note: 'generated with ChatGPT from the supplied scenes and cards; awaiting sign-off' } : {}), ...(spec.view ? { note: 'crop of the supplied frame' } : {}), usedBy: usedBy(id) });
+    art.push({ id, kind: spec.square ? 'card' : 'scene', status: !files.every(f => existsSync(join(ROOT, f))) ? 'missing' : spec.generated ? 'generated' : spec.view ? 'derived' : 'supplied', files, sources: files.map(f => byFile[f] || null), ...(spec.generated ? { note: 'generated with ChatGPT from the supplied scenes and cards; awaiting sign-off' } : {}), ...(spec.view && !spec.generated ? { note: 'crop of the supplied frame' } : {}), usedBy: usedBy(id) });
   } else art.push({ id, kind: 'card', status: 'preview', source: `src/content/scenes.js#${id} (drawn in code)`, usedBy: usedBy(id) });
 }
 for (const [id, e] of Object.entries(artIndex.cards)) if (!usedFiles.has(e.file)) art.push({ id, kind: 'icon', status: existsSync(join(ROOT, e.file)) ? 'supplied' : 'missing', files: [e.file], sources: [e.source] });
@@ -120,13 +120,13 @@ for (const w of WORDS) {
 }
 // The narrator figure on her own screen (2.1.1 opening) and in the dock portrait: made from the supplied drawing.
 {
-  const files = ['assets/art/narrator/narrator-vest-body.webm', 'assets/art/narrator/narrator-vest-face.webp', 'assets/art/narrator/narrator-vest-idle.webp'];
-  art.push({ id: 'narrator_figure', kind: 'character', status: files.every(f => existsSync(join(ROOT, f))) ? 'generated' : 'missing', files, sources: files.map(() => 'supplied narrator drawing (orange safety vest)'), note: 'supplied drawing; mouth shapes and blinks generated with ChatGPT; awaiting sign-off', usedBy: ['2.1.1', 'narrator panel portrait (every screen)'] });
+  const files = ['assets/art/narrator/narrator-talk-body.webm', 'assets/art/narrator/narrator-vest-face.webp', 'assets/art/narrator/narrator-talk-idle.webp'];
+  art.push({ id: 'narrator_figure', kind: 'character', status: files.every(f => existsSync(join(ROOT, f))) ? 'generated' : 'missing', files, sources: files.map(() => 'supplied talking animation of the narrator (assets/characters/narrator/talking)'), note: 'supplied animation; mouth shapes and blinks generated with ChatGPT; awaiting sign-off', usedBy: ['2.1.1', 'narrator panel portrait (every screen)'] });
 }
 // Needed by the design but not in the supplied set.
 const artMissing = [
   ...Object.entries(SCENES).filter(([k, v]) => k.startsWith('a_') && !v.frames).map(([k]) => ({ id: k, kind: 'card', need: 'Stage 2.3 action card (square, same style as the market and fire cards)', usedBy: usedBy(k) })),
-  ...WORDS.flatMap(w => w.back.map(bk => ({ id: bk, kind: 'card', need: `Vocabulary picture for “${w.say}” (a crop of a supplied scene is used meanwhile)`, usedBy: [w.screenId, '2.2.9'] }))),
+  ...WORDS.flatMap(w => w.back.map(bk => ({ id: bk, kind: 'card', need: `Vocabulary picture for “${w.say}” (${SCENES[bk].generated ? 'a ChatGPT picture' : 'a crop of a supplied scene'} is used meanwhile)`, usedBy: [w.screenId, '2.2.9'] }))),
   { id: 'sp_kitchen_outcome', kind: 'scene', need: '2.5.2 safe outcome frame (hand pulled back from the hot pan)', usedBy: ['2.5.2'] },
   { id: 'sp_drain_outcome', kind: 'scene', need: '2.5.3 safe outcome frame (walker stops before the open drain)', usedBy: ['2.5.3'] },
   { id: 'sp_pantry_outcome', kind: 'scene', need: '2.5.4 safe outcome frame (colleague walks round the wet patch)', usedBy: ['2.5.4'] },

@@ -21,7 +21,7 @@ const SPEAKER_NAMES = { narrator: 'Narrator', pic: 'Person in charge', trolley: 
 
 const ui = {
   home: $('#homeView'), stage: $('#stageView'), steps: $('#rmSteps'), overview: $('#overview'), segProg: $('#segProg'),
-  back: $('#backBtn'), dots: $('#stDots'), name: $('#stName'), where: $('#stWhere'), listen: $('#listenBtn'), cc: $('#ccBtn'),
+  back: $('#backBtn'), dots: $('#stDots'), name: $('#stName'), where: $('#stWhere'), listen: $('#listenBtn'), cc: $('#ccBtn'), chip: $('#stChip'), nWords: $('#nWordsBtn'), nAgain: $('#nAgainBtn'), nPause: $('#nPauseBtn'), nSound: $('#nSoundBtn'),
   instr: $('#instr'), instrText: $('#instrText'), instrSub: $('#instrSub'), body: $('#stBody'),
   fb: $('#fb'), fbIco: $('#fbIco'), fbMsg: $('#fbMsg'), fbNext: $('#fbNext'), fbClose: $('#fbClose'),
   gate: $('#soundGate'), gateBtn: $('#soundGateBtn'),
@@ -44,7 +44,7 @@ const Fit = {
     const b = document.body.classList;
     if (b.contains('fit') !== on) b.toggle('fit', on);
     const kids = [...host.children];
-    const set = z => { host.style.setProperty('--fz', Math.min(1, z)); host.style.setProperty('--tz', z); for (const k of kids) { const v = z === 1 ? '' : String(z); if (k.style.zoom !== v) k.style.zoom = v; } };   // --fz keeps buttons at a 40 px touch height when the content is drawn smaller
+    const set = z => { host.style.setProperty('--fz', Math.min(1, z)); host.style.setProperty('--tz', z); for (const k of kids) { const v = z === 1 || k.classList.contains('nboard') ? '' : String(z); if (k.style.zoom !== v) k.style.zoom = v; } };   // --fz keeps buttons at a 40 px touch height when the content is drawn smaller
     if (!on) { set(1); if (b.contains('fit-scroll')) b.remove('fit-scroll'); return; }
     let z = this.uz();
     document.documentElement.style.setProperty('--uz', z);
@@ -68,6 +68,7 @@ const Fit = {
 
 let current = null;          // { screen, scope, cleanup[] }
 let narrator = null;         // the narrator panel in the dock (src/narrator.js)
+let onStage = null;          // the narrator's own screen, while it is up: { texts, restart, done }
 let selectedStage = null;
 let modalReturnFocus = null;
 
@@ -109,6 +110,15 @@ function applySettings() {
   document.body.classList.toggle('cc-on', !!s.captions);   // the dock keeps a line free for captions, so the stage does not jump when one appears
   audio.applyVolume();
   if (!s.captions) ui.cap.hidden = true;
+  syncNarratorTools();
+}
+// The header buttons: sound (every screen) and pause (the narrator's own screen).
+function syncNarratorTools() {
+  const held = audio.held, muted = store.state.settings.muted;
+  const set = (b, icon, label) => { b.innerHTML = icon; b.title = label; b.setAttribute('aria-label', label); };
+  set(ui.nPause, held ? ICON.play : ICON.pause, held ? 'Go on' : 'Pause');
+  ui.nPause.disabled = !onStage || !!onStage.done;
+  set(ui.nSound, muted ? ICON.soundOff : ICON.sound, muted ? 'Turn the sound on' : 'Turn the sound off');
 }
 function announce(text) { ui.live.textContent = ''; setTimeout(() => { ui.live.textContent = text; }, 30); }
 
@@ -219,6 +229,7 @@ function openScreen(id, { opener = true } = {}) {
   ui.home.hidden = true; ui.stage.hidden = false;
   document.title = `${stage.title} · ${SEGMENT.title}`;   // no screen IDs or author labels in learner-visible chrome
   ui.name.textContent = stage.title;
+  ui.chip.textContent = NARRATION.stageKicker(STAGES.indexOf(stage) + 1, STAGES.length);
   ui.where.textContent = `Stage ${STAGES.indexOf(stage) + 1} of ${STAGES.length}, screen ${list.indexOf(screen) + 1} of ${list.length}: ${screen.title}`;
   ui.dots.innerHTML = list.map(s => `<i class="${s.id === id ? 'cur' : isDone(s.id) ? 'done' : ''}"></i>`).join('');
   ui.instrText.textContent = screen.instruction || '';
@@ -250,8 +261,18 @@ function openScreen(id, { opener = true } = {}) {
     line: lineId => LINES[lineId],
     setInstruction(text, sub = '') { ui.instrText.textContent = text; ui.instrSub.textContent = sub; },
     setSub(sub) { ui.instrSub.textContent = sub || ''; },
-    // The narrator's own screen: she stands on the stage, so the instruction bar and her panel in the dock step aside.
-    narratorOnStage(on) { ui.instr.hidden = !!on; narrator.setOnStage(on); Fit.later(); },
+    // The narrator's own screen fills the panel: the instruction bar, her panel in the dock and the screen arrows step
+    // aside, and the header shows the stage number and her controls. t: { texts, restart }.
+    narratorOnStage(on, t = null) {
+      ui.instr.hidden = !!on; narrator.setOnStage(on);
+      document.body.classList.toggle('nar-stage', !!on);
+      onStage = on ? t : null;
+      ui.cc.disabled = !!on; ui.cc.title = on ? 'Her words are always shown on this screen' : store.state.settings.captions ? 'Captions on' : 'Captions off';
+      if (on) ui.cap.hidden = true;
+      syncNarratorTools();
+      Fit.later();
+      return { sync(done) { if (onStage === t) { t.done = done; syncNarratorTools(); } } };
+    },
     narratorToStart() { narrator.toStart(); },
     setListen(fn) { listenFn = fn; ui.listen.disabled = !fn; },
     feedback: showFb,
@@ -299,7 +320,7 @@ function openScreen(id, { opener = true } = {}) {
   const line = opener && !screen.opening && list[0].id === id && cameFrom !== stage.id && typeof screen.audio?.intro === 'string' && LINES[screen.audio.intro]?.speaker === 'narrator' ? screen.audio.intro : null;
   if (line) {
     ui.body.className = 'stage-body t-opener';
-    stageOpener(ctx, { kicker: NARRATION.stageKicker(STAGES.indexOf(stage) + 1, STAGES.length), heading: stage.title, line, seen: review }).then(() => {
+    stageOpener(ctx, { heading: stage.title, line }).then(() => {
       if (!scope.alive) return;
       justSaid = line; justSaidUntil = performance.now() + 1500;
       ui.body.innerHTML = '';
@@ -423,7 +444,7 @@ function confirmReset() {
 // ---------------------------------------------------------------------------
 function init() {
   ensureArtDefs();
-  ui.back.innerHTML = ICON.back; ui.listen.innerHTML = ICON.sound; ui.cc.innerHTML = ICON.cc;
+  ui.back.innerHTML = ICON.back; ui.listen.innerHTML = ICON.redo; ui.cc.innerHTML = ICON.cc;
   ui.menu.innerHTML = ICON.menu; ui.prev.innerHTML = ICON.back; ui.next.innerHTML = ICON.next;
   ui.modalClose.innerHTML = ICON.close; $('#soundGateIco').innerHTML = ICON.sound;
   $('#crumb').textContent = `${SEGMENT.module} · ${SEGMENT.segmentLabel}`;
@@ -443,6 +464,11 @@ function init() {
     const to = [$('#narHide'), $('#narShow')].find(b => b && !b.hidden && b.offsetParent);   // the closed button is gone: keep the keyboard somewhere sensible
     if (to) to.focus({ preventScroll: true });
   });
+  ui.nWords.innerHTML = ICON.notes; ui.nAgain.innerHTML = ICON.redo;
+  ui.nWords.addEventListener('click', () => { if (onStage) openModal({ title: 'What the narrator says', body: h('div', { class: 'nar-words' }, onStage.texts.map(t => h('p', { text: t }))), buttons: [{ label: 'Close', primary: true, onclick: closeModal }] }); });
+  ui.nAgain.addEventListener('click', () => { audio.unlock(); if (onStage) onStage.restart(); });
+  ui.nPause.addEventListener('click', () => { if (audio.held) audio.resumeVoice(); else audio.pauseVoice(); });
+  ui.nSound.addEventListener('click', () => { store.setSetting('muted', !store.state.settings.muted); applySettings(); syncNarratorTools(); });
   ui.listen.addEventListener('click', () => { audio.unlock(); current && current.listen && current.listen(); });
   ui.cc.addEventListener('click', () => { store.setSetting('captions', !store.state.settings.captions); applySettings(); });
   ui.menu.addEventListener('click', openMenu);
@@ -464,13 +490,14 @@ function init() {
   audio.on(ev => {
     if (ev.type === 'blocked') { ui.gate.hidden = false; ui.gateBtn.focus(); }
     if (ev.type === 'unlocked') ui.gate.hidden = true;
+    if (ev.type === 'held') syncNarratorTools();
     if (ev.type === 'voice') {
       const speakingNarr = ev.state === 'playing' && ev.speaker === 'narrator';
       ui.instr.classList.toggle('speaking', !!speakingNarr);
       // The narrator's words are in the narrator panel. The captions line carries the other voices, and the
       // narrator's too while the panel is hidden or the feedback sheet has its place.
       const inPanel = ev.speaker === 'narrator' && !narrator.hidden && ui.fb.hidden && ev.log !== false && !(LINES[ev.id] && LINES[ev.id].fromPassage);
-      const show = ev.state === 'playing' && ev.caption && ev.text && !inPanel && (store.state.settings.captions || ev.method === 'text');
+      const show = ev.state === 'playing' && ev.caption && ev.text && !inPanel && !onStage && (store.state.settings.captions || ev.method === 'text');
       if (show) { ui.cap.innerHTML = `<b>${esc(SPEAKER_NAMES[ev.speaker] || 'Voice')}:</b>${esc(ev.text)}`; ui.cap.hidden = false; }
       else if (ev.state !== 'loading') ui.cap.hidden = true;
     }

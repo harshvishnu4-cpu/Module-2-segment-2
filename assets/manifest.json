@@ -6,9 +6,9 @@
   "audioMissing": 0,
   "ambience": 8,
   "art": 98,
-  "artSupplied": 60,
+  "artSupplied": 59,
   "artDerived": 13,
-  "artGenerated": 25,
+  "artGenerated": 26,
   "artPreview": 0,
   "artMissing": 12,
   "actionCards23": 32
@@ -1786,14 +1786,15 @@
   },
   {
    "id": "v_watchout",
-   "kind": "card",
-   "status": "supplied",
+   "kind": "scene",
+   "status": "generated",
    "files": [
-    "assets/art/cards/c233_aside.webp"
+    "assets/art/generated/v_watchout.webp"
    ],
    "sources": [
-    "Cards/2.3_Action_Cards/Warning2_Market/A_correct_Stepping_aside.png"
+    null
    ],
+   "note": "generated with ChatGPT from the supplied scenes and cards; awaiting sign-off",
    "usedBy": [
     "2.2.3",
     "2.2.9"
@@ -3080,16 +3081,16 @@
    "kind": "character",
    "status": "generated",
    "files": [
-    "assets/art/narrator/narrator-vest-body.webm",
+    "assets/art/narrator/narrator-talk-body.webm",
     "assets/art/narrator/narrator-vest-face.webp",
-    "assets/art/narrator/narrator-vest-idle.webp"
+    "assets/art/narrator/narrator-talk-idle.webp"
    ],
    "sources": [
-    "supplied narrator drawing (orange safety vest)",
-    "supplied narrator drawing (orange safety vest)",
-    "supplied narrator drawing (orange safety vest)"
+    "supplied talking animation of the narrator (assets/characters/narrator/talking)",
+    "supplied talking animation of the narrator (assets/characters/narrator/talking)",
+    "supplied talking animation of the narrator (assets/characters/narrator/talking)"
    ],
-   "note": "supplied drawing; mouth shapes and blinks generated with ChatGPT; awaiting sign-off",
+   "note": "supplied animation; mouth shapes and blinks generated with ChatGPT; awaiting sign-off",
    "usedBy": [
     "2.1.1",
     "narrator panel portrait (every screen)"
@@ -3109,7 +3110,7 @@
   {
    "id": "v_watchout",
    "kind": "card",
-   "need": "Vocabulary picture for “Watch out / Look out” (a crop of a supplied scene is used meanwhile)",
+   "need": "Vocabulary picture for “Watch out / Look out” (a ChatGPT picture is used meanwhile)",
    "usedBy": [
     "2.2.3",
     "2.2.9"

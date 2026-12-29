@@ -62,7 +62,7 @@ async function open({ autoplay = true, fakeMic = true, viewport = [1440, 900], i
     cur: () => page.evaluate(() => (document.body.classList.contains('in-stage') ? window.__watchOut.store.state.currentScreenId : 'home')),
     wait: (fn, timeout = 60000, ...a) => page.waitForFunction(fn, { timeout }, ...a),
     // Continue is "visible" once the feedback sheet has finished sliding in (it starts below the viewport).
-    nextVisible: (timeout = 90000) => page.waitForFunction(() => { const go = document.querySelector('.nboard:not([hidden]) .nboard-go'); if (go && !go.disabled) go.click();   // the narrator's own screen (2.1.1): press its Continue once it is offered
+    nextVisible: (timeout = 90000) => page.waitForFunction(() => { const go = document.querySelector('.nboard[data-state="done"] .nboard-go'); if (go) go.click();   // the narrator's own screen (2.1.1): press its Continue once it is offered
       const b = document.querySelector('#fbNext'); if (b.hidden) return false; const r = b.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight && document.querySelector('#fb').getAnimations().every(a => a.playState !== 'running'); }, { timeout }),
     clickText: text => page.evaluate(t => { const b = [...document.querySelectorAll('#stBody button')].find(x => x.textContent.trim() === t && !x.disabled && !x.hidden); if (!b) throw new Error('button not found: ' + t); b.click(); }, text),
     lms: () => page.evaluate(() => window.__watchOut.lms.log.reduce((a, e) => (a[e.name] = (a[e.name] || 0) + 1, a), {})),
@@ -96,8 +96,8 @@ async function speakOnce(t, useMic) {
 // A stage opening: the narrator's own screen comes before the first screen of Stages 2.2 – 2.6. Wait for her to finish, then Continue.
 async function passOpener(t, log) {
   if (!await t.page.evaluate(() => !!document.querySelector('#stBody > .opener'))) return false;
-  await t.wait(() => { const go = document.querySelector('.opener .nboard-go'); return go && !go.disabled; }, 90000);
-  if (log) (log.openers ||= []).push(await t.page.evaluate(() => ({ stage: document.querySelector('#stName').textContent, kicker: document.querySelector('.nboard-kicker').textContent, points: document.querySelectorAll('.nboard-list li.in').length, panel: !!document.querySelector('.nar-card').offsetParent, instr: !document.querySelector('#instr').hidden })));
+  await t.wait(() => document.querySelector('.opener')?.dataset.state === 'done', 90000);
+  if (log) (log.openers ||= []).push(await t.page.evaluate(() => ({ stage: document.querySelector('#stName').textContent, kicker: document.querySelector('#stChip').textContent, said: document.querySelector('.nboard').dataset.said, words: document.querySelector('.nboard-cap').textContent, go: document.querySelector('.nboard-go').textContent, panel: !!document.querySelector('.nar-card').offsetParent, instr: !document.querySelector('#instr').hidden })));
   await t.mark('stage opening');
   await t.page.click('.opener .nboard-go'); await sleep(400);
   return true;
@@ -119,8 +119,8 @@ async function wrongFirst(t, sel, correctId) {
 const HANDLERS = {
   story: async t => {
     // 2.1.1 opens on the narrator's own screen: wait for her to finish, then Continue to the story picture
-    if (await t.page.evaluate(() => !!document.querySelector('.nboard:not([hidden])'))) {
-      await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 90000);
+    if (await t.page.evaluate(() => !!document.querySelector('.nboard'))) {
+      await t.wait(() => document.querySelector('.nboard')?.dataset.state === 'done', 90000);
       await t.mark('narrator screen');
       await t.page.click('.nboard-go'); await sleep(900);
       await t.mark('story picture');
@@ -280,7 +280,7 @@ async function linear() {
     }
     const s = await t.st();
     const ops = log.openers || [];
-    check(G, 'the narrator’s own screen opens each of Stages 2.2 – 2.6 (stage number, all her sentences, no panel or instruction bar meanwhile)', ops.length === 5 && ops.every((o, i) => o.kicker === `Stage ${i + 2} of 6` && o.points >= 2 && !o.panel && !o.instr), ops.map(o => `${o.kicker}: ${o.stage} (${o.points})`).join(' | '));
+    check(G, 'the narrator’s own screen opens each of Stages 2.2 – 2.6 (stage number, her line said to the end, Continue, no panel or instruction bar meanwhile)', ops.length === 5 && ops.every((o, i) => o.kicker === `Stage ${i + 2} of 6` && o.said === '1' && o.words.length > 10 && o.go === 'Continue' && !o.panel && !o.instr), ops.map(o => `${o.kicker}: ${o.stage}`).join(' | '));
     const unique = [...new Set(log.visited)];
     check(G, 'all 49 unique screen IDs were visited', unique.length === 49 && expected.every(id => unique.includes(id)), `${unique.length} visited`);
     const cards = log.visited.filter(id => /^2\.2\.[2-7]$/.test(id));
@@ -525,7 +525,7 @@ async function layout() {
         if (await t.page.evaluate(() => !!document.querySelector('#stBody > .opener'))) {
           openings++;
           const o = await t.overflow();
-          const board = await t.page.evaluate(() => { const b = document.querySelector('.nboard').getBoundingClientRect(), c = document.querySelector('.nboard-card').getBoundingClientRect(), g = document.querySelector('.nboard-go').getBoundingClientRect(), f = document.querySelector('.nfig').getBoundingClientRect(); const out = []; if (c.bottom > b.bottom + 1 || c.right > b.right + 1 || c.left < b.left - 1) out.push('board outside its box'); if (g.height < 40 || g.bottom > c.bottom) out.push('Continue ' + Math.round(g.height) + 'px'); if (f.height < 150) out.push('figure ' + Math.round(f.height) + 'px'); if (document.querySelector('.nboard-go').disabled) out.push('Continue not offered on a later visit'); return out; });
+          const board = await t.page.evaluate(() => { const R = q => document.querySelector(q).getBoundingClientRect(), b = R('.nboard'), g = R('.nboard-go'), f = R('.nfig'), m = R('#menuBtn'), hd = R('.stage-head'); const cap = document.querySelector('.nboard-cap'), c = cap.hidden ? null : cap.getBoundingClientRect(); const out = [], hit = (x, y) => x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom; if (g.height < 40 || g.bottom > b.bottom || g.right > b.right) out.push('Skip ' + Math.round(g.height) + 'px'); if (document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) !== document.querySelector('.nboard-go')) out.push('Skip is covered'); if (c && (c.left < b.left || c.right > b.right || hit(c, g) || hit(c, m))) out.push('caption overlaps or runs out'); if (f.height < 150) out.push('figure ' + Math.round(f.height) + 'px'); if (f.top + f.height * .02 < hd.bottom) out.push('her head is under the header'); return out; });
           if (o.scroll || o.wide.length || board.length) bad.push(`${id} opening ${JSON.stringify({ ...o, board })}`);
           if (shotsDir) await t.shot(`${name}_${id}_opening`);
           await t.page.click('.opener .nboard-go'); await sleep(300);
@@ -557,7 +557,7 @@ async function access() {
     const ring = await t.page.evaluate(() => { const cs = getComputedStyle(document.activeElement); return cs.outlineStyle !== 'none' || cs.boxShadow !== 'none'; });
     check(G, 'keyboard: focused control has a visible focus indicator', ring);
     await t.page.keyboard.press('Enter');
-    await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 90000);
+    await t.wait(() => document.querySelector('.nboard')?.dataset.state === 'done', 90000);
     await sleep(150);
     check(G, 'keyboard: Continue on the narrator’s screen receives focus when she has finished', await t.page.evaluate(() => document.activeElement.classList.contains('nboard-go')));
     await t.page.keyboard.press('Enter');
@@ -743,13 +743,13 @@ async function narratorSuite() {
   try {
     await t.fresh();
     await t.page.click('.ov-go');
-    // opening: the narrator has her own screen (figure on the left, the goals on a board, Continue), then the story picture
+    // opening: the narrator has her own screen (she stands in the middle, her words in a caption, Skip / Continue), then the story picture
     await sleep(900);
-    const own = await t.page.evaluate(() => { const b = document.querySelector('.nboard'), f = b && b.querySelector('.nfig > video, .nfig > img'); const fr = f ? f.getBoundingClientRect() : { width: 0, height: 0 }; return { board: !!b && !b.hidden && !!b.offsetParent, figure: fr.width > 100 && fr.height > 150, goDisabled: b ? b.querySelector('.nboard-go').disabled : null, instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, title: b ? b.querySelector('h2').textContent : '', points: b ? b.querySelectorAll('li.in').length : -1 }; });
-    check(G, 'first screen opens on the narrator’s own screen: her figure, the board, Continue not yet offered; instruction bar and dock panel step aside', own.board && own.figure && own.goDisabled === true && !own.instr && !own.panel && /you will learn to:/.test(own.title), JSON.stringify(own));
+    const own = await t.page.evaluate(() => { const b = document.querySelector('.nboard'), f = b && b.querySelector('.nfig > canvas'), r = f ? f.getBoundingClientRect() : { width: 0, height: 0, left: 0 }, p = document.querySelector('#panel').getBoundingClientRect(); return { figure: r.width > 100 && r.height > 150, middle: Math.abs(r.left + r.width / 2 - p.left - p.width / 2) < 3, go: b ? b.querySelector('.nboard-go').textContent : '', goOn: b ? !b.querySelector('.nboard-go').disabled : false, instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, chip: document.querySelector('#stChip').textContent, tools: [...document.querySelectorAll('.nar-tool')].filter(e => e.offsetParent).length }; });
+    check(G, 'first screen opens on the narrator’s own screen: she stands in the middle, Skip is offered, stage number and her controls in the header; instruction bar and dock panel step aside', own.figure && own.middle && own.go === 'Skip' && own.goOn && !own.instr && !own.panel && own.chip === 'Stage 1 of 6' && own.tools === 3, JSON.stringify(own));
     await t.wait(() => window.__watchOut.audio.voiceActive === true, 15000);
     const clip = await t.page.evaluate(() => new Promise(res => { const v = document.querySelector('.nfig > video'); if (!v) return res({ kind: 'no video' }); const t0 = v.currentTime; setTimeout(() => res({ kind: 'video', moved: v.currentTime !== t0, paused: v.paused, w: v.videoWidth, h: v.videoHeight }), 700); }));
-    check(G, 'her clip (750 × 900) runs while her voice is heard', clip.kind === 'video' && clip.moved && clip.w === 750 && clip.h === 900, JSON.stringify(clip));
+    check(G, 'her clip (1122 × 1402) runs while her voice is heard', clip.kind === 'video' && clip.moved && clip.w === 1122 && clip.h === 1402, JSON.stringify(clip));
     const lips = await t.page.evaluate(async () => {
       const { mouthAt } = await import('/src/narrator-figure.js'), a = window.__watchOut.audio, fig = document.querySelector('.nfig');
       let id = null, n = 0, wrong = 0; const shapes = new Set(), off = a.on(e => { if (e.type === 'voice') id = e.state === 'playing' ? e.id : null; });
@@ -763,10 +763,24 @@ async function narratorSuite() {
       off(); return { frames: n, wrong, shapes: [...shapes].join('') };
     });
     check(G, 'lip sync: the mouth on screen is the shape for the sound at the recording’s playing position', lips.frames > 60 && lips.wrong <= lips.frames * .02 && lips.shapes.length >= 5, JSON.stringify(lips));
-    await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 60000);
-    const done = await t.page.evaluate(() => ({ goals: [...document.querySelectorAll('.nboard-list li.in')].map(li => li.textContent), focus: document.activeElement.className, speaking: window.__watchOut.audio.voiceActive, mouth: document.querySelector('.nfig').dataset.mouth }));
+    const words = await t.page.evaluate(async () => {        // the highlighted word against the recording's playing position
+      const { LIPSYNC } = await import('/src/content/lipsync.js'), w = window.__watchOut, a = w.audio, cap = document.querySelector('.nboard-cap');
+      let id = null, n = 0, wrong = 0; const seen = new Set(), off = a.on(e => { if (e.type === 'voice') id = e.state === 'playing' ? e.id : null; });
+      const until = performance.now() + 5000;
+      while (performance.now() < until) {
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+        if (!id) continue;
+        const list = a.lines[id].text.split(/\s+/), at = LIPSYNC[id].words.split(' ').map(Number), ms = a.el.currentTime * 1000, on = cap.querySelector('.now')?.textContent;
+        const word = t => { let i = 0; while (i + 1 < at.length && at[i + 1] <= t) i++; return list[i]; };
+        n++; seen.add(on); if (![-50, -35, -17, 0, 5].some(d => word(ms + d) === on)) wrong++;
+      }
+      off(); return { frames: n, wrong, words: seen.size };
+    });
+    check(G, 'the caption highlights the word she is saying, read at the recording’s playing position', words.frames > 60 && words.wrong <= words.frames * .02 && words.words >= 5, JSON.stringify(words));
+    await t.wait(() => document.querySelector('.nboard').dataset.state === 'done', 60000);
+    const done = await t.page.evaluate(() => ({ said: document.querySelector('.nboard').dataset.said, go: document.querySelector('.nboard-go').textContent, focus: document.activeElement.className, speaking: window.__watchOut.audio.voiceActive, mouth: document.querySelector('.nfig').dataset.mouth, lit: document.querySelectorAll('.nboard-cap .now').length }));
     check(G, 'her mouth is shut when she has finished', done.mouth === 'x', done.mouth);
-    check(G, 'the four goals come up on the board as she says them; Continue is offered (and focused) when she has finished', done.goals.length === 4 && /nboard-go/.test(done.focus) && !done.speaking, done.goals.join(' | '));
+    check(G, 'she says the welcome and the four goals; Skip then becomes Continue and takes the keyboard', done.said === '5' && done.go === 'Continue' && /nboard-go/.test(done.focus) && !done.speaking && done.lit === 0, JSON.stringify(done));
     await t.page.click('.nboard-go');
     const talking = t.page.evaluate(async () => {        // measured while the next check looks at the panel
       const { mouthAt } = await import('/src/narrator-figure.js'), a = window.__watchOut.audio, pic = document.querySelector('.nar-card .nar-pic');
@@ -783,7 +797,7 @@ async function narratorSuite() {
     });
     await t.wait(() => /2 \/ 2/.test(document.querySelector('#narCount').textContent), 30000);
     const second = await nar();
-    check(G, 'Continue brings the story picture, the instruction bar and her panel back; the panel follows her next line (2 / 2)', /Monday morning/.test(second.text) && second.speaking && second.steps && second.shown && await t.page.evaluate(() => document.querySelector('.nboard').hidden && !document.querySelector('#instr').hidden && getComputedStyle(document.querySelector('#stBody .scene')).visibility === 'visible'));
+    check(G, 'Continue brings the story picture, the instruction bar and her panel back; the panel follows her next line (2 / 2)', /Monday morning/.test(second.text) && second.speaking && second.steps && second.shown && await t.page.evaluate(() => !document.querySelector('.nboard') && !document.body.classList.contains('nar-stage') && !document.querySelector('#instr').hidden && getComputedStyle(document.querySelector('#stBody .scene')).visibility === 'visible'));
     const face = await talking;
     check(G, 'the portrait in the dock talks too: its mouth follows her line on the story picture and is shut afterwards', face.frames > 60 && face.wrong <= face.frames * .02 && face.shapes.length >= 5 && face.after === 'x', JSON.stringify(face));
     await t.nextVisible();
@@ -840,16 +854,41 @@ async function narratorSuite() {
     await t.page.click('#fbNext');
     await t.wait(() => document.querySelector('#stBody > .opener'), 5000);
     await sleep(700);
-    const so = await t.page.evaluate(() => ({ kicker: document.querySelector('.nboard-kicker').textContent, head: document.querySelector('.nboard-card h2').textContent, points: [...document.querySelectorAll('.nboard-list li span')].map(e => e.textContent), go: document.querySelector('.nboard-go').disabled, hub: !!document.querySelector('.hub'), instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, fig: !!document.querySelector('.nfig > video, .nfig > img') }));
-    check(G, 'a stage opens on the narrator’s own screen: stage number and name, her line for that stage as points, Continue not yet offered, the activity not yet shown', so.kicker === 'Stage 2 of 6' && so.head === 'Warning Word Game' && so.points.join(' ') === 'Tap each card. Listen to the warning and find out what it means.' && so.go && !so.hub && !so.instr && !so.panel && so.fig, JSON.stringify(so));
-    await t.wait(() => { const go = document.querySelector('.nboard-go'); return go && !go.disabled; }, 30000);
-    const said = await t.page.evaluate(() => document.querySelectorAll('.nboard-list li.in').length);
+    const so = await t.page.evaluate(() => ({ chip: document.querySelector('#stChip').textContent, head: document.querySelector('#stName').textContent, cap: document.querySelector('.nboard-cap').textContent, go: document.querySelector('.nboard-go').textContent, hub: !!document.querySelector('.hub'), instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, fig: !!document.querySelector('.nfig > canvas') }));
+    check(G, 'a stage opens on the narrator’s own screen: stage number and name, her words in the caption, Skip, the activity not yet shown', so.chip === 'Stage 2 of 6' && so.head === 'Warning Word Game' && so.cap === 'Tap each card.' && so.go === 'Skip' && !so.hub && !so.instr && !so.panel && so.fig, JSON.stringify(so));
+    const pos = () => t.page.evaluate(() => window.__watchOut.audio.el.currentTime);
+    await t.page.click('#nPauseBtn'); await sleep(150);
+    const p1 = await pos(); await sleep(700); const p2 = await pos();
+    await t.page.click('#nPauseBtn'); await sleep(500); const p3 = await pos();
+    check(G, 'Pause holds her voice where it is and Go on carries on from there', p1 > 0 && p1 === p2 && p3 > p2, `${p1} ${p2} ${p3}`);
+    await t.page.click('#nAgainBtn'); await sleep(250);
+    const p4 = await t.page.evaluate(() => ({ state: document.querySelector('.nboard').dataset.state, said: document.querySelector('.nboard').dataset.said, voice: window.__watchOut.audio.voiceActive }));
+    await t.wait(() => window.__watchOut.audio.voiceActive && window.__watchOut.audio.el.currentTime > 0, 5000); const p5 = await pos();
+    check(G, 'Start again says her line from the beginning', p4.state === 'speaking' && p4.said === '0' && !p4.voice && p5 < p3, `${JSON.stringify(p4)} ${p5}`);
+    await t.page.click('#nPauseBtn'); await t.page.click('#nAgainBtn'); await t.page.click('#nPauseBtn'); await sleep(900);
+    const heldStart = await t.page.evaluate(() => ({ held: window.__watchOut.audio.held, t: window.__watchOut.audio.el.currentTime, paused: window.__watchOut.audio.el.paused }));
+    await t.page.click('#nPauseBtn'); await sleep(500);
+    check(G, 'paused before her line begins, she waits, and starts when told to go on', heldStart.held && heldStart.paused && await t.page.evaluate(() => !window.__watchOut.audio.held && !window.__watchOut.audio.el.paused), JSON.stringify(heldStart));
+    await t.page.click('#nWordsBtn'); await sleep(150);
+    const read = await t.page.evaluate(() => document.querySelector('#modalBody').textContent);
+    await t.page.click('#modalClose');
+    check(G, 'her words can be read in full', read === 'Tap each card. Listen to the warning and find out what it means.', read);
+    await t.wait(() => document.querySelector('.nboard').dataset.state === 'done', 30000);
+    const said = await t.page.evaluate(() => document.querySelector('.nboard').dataset.said);
     await t.page.click('.opener .nboard-go'); await sleep(900);
     const after = await t.page.evaluate(() => ({ hub: !!document.querySelector('.hub'), opener: !!document.querySelector('.opener'), voice: window.__watchOut.audio.voiceActive, heard: window.__watchOut.store.response('2.2.1').introHeard === true, panel: document.querySelector('#narText').textContent, instr: !document.querySelector('#instr').hidden }));
-    check(G, 'Continue brings the activity; the line she has just said is not said again, and her panel keeps it', said === 2 && after.hub && !after.opener && !after.voice && after.heard && /^Tap each card\./.test(after.panel) && after.instr, JSON.stringify(after));
+    check(G, 'Continue brings the activity; the line she has just said is not said again, and her panel keeps it', said === '1' && after.hub && !after.opener && !after.voice && after.heard && /^Tap each card\./.test(after.panel) && after.instr, JSON.stringify(after));
     await t.page.evaluate(() => window.__watchOut.openScreen('2.2.2')); await sleep(300);
     await t.page.evaluate(() => window.__watchOut.openScreen('2.2.1')); await sleep(400);
     check(G, 'coming back to the first screen from inside the stage (a word card) does not show the opening again', await t.page.evaluate(() => !document.querySelector('.opener') && !!document.querySelector('.hub')));
+    // Skip while she is speaking, and leaving her screen while she is paused
+    await t.page.evaluate(() => { window.__watchOut.showHome(); window.__watchOut.openScreen('2.2.1'); }); await sleep(1100);
+    await t.page.click('.nboard-go'); await sleep(700);
+    const skip = await t.page.evaluate(() => ({ hub: !!document.querySelector('.hub'), voice: window.__watchOut.audio.voiceActive, mode: document.body.classList.contains('nar-stage') }));
+    await t.page.evaluate(() => { window.__watchOut.showHome(); window.__watchOut.openScreen('2.2.1'); }); await sleep(1000);
+    await t.page.click('#nPauseBtn'); await t.page.click('#backBtn'); await sleep(300);
+    const left = await t.page.evaluate(() => ({ held: window.__watchOut.audio.held, voice: window.__watchOut.audio.voiceActive, mode: document.body.classList.contains('nar-stage'), home: !document.querySelector('#homeView').hidden }));
+    check(G, 'Skip goes straight to the activity and stops her voice; leaving while she is paused leaves nothing paused', skip.hub && !skip.voice && !skip.mode && !left.held && !left.voice && !left.mode && left.home, JSON.stringify({ skip, left }));
   } catch (e) { check(G, 'narrator tests finished without a driver error', false, e.message); await t.shot('narrator_error'); }
   await t.browser.close();
 }

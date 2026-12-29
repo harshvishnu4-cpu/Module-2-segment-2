@@ -1,5 +1,5 @@
 # Finds when each speech sound of a known line is spoken in its recording (offline, with pocketsphinx).
-# stdin: [{"id", "file", "text"}]   stdout: {"id": {"dur": ms, "phones": [["AA", startMs, endMs], ...]}}
+# stdin: [{"id", "file", "text"}]   stdout: {"id": {"dur": ms, "phones": [["AA", startMs, endMs], ...], "words": [startMs, ...]}}   (words: one per spoken word)
 # Called by tools/lipsync.mjs. Needs ffmpeg and:  python3 -m pip install pocketsphinx
 import json, re, subprocess, sys
 from pocketsphinx import Decoder
@@ -24,9 +24,11 @@ for job in json.load(sys.stdin):
             d.set_alignment(); run()                      # second pass: sounds
             dur = len(pcm) // 32
             at = lambda f: min(dur, max(0, f * 10 - pad))
+            spoken = [at(w.start) for w in d.get_alignment() if re.match(r"[a-z']", w.name)]
             align = [[p.name, at(p.start), at(p.start + p.duration)] for w in d.get_alignment() for p in w if at(p.start + p.duration) > at(p.start)]
             break
         except RuntimeError: continue
+    if align and len(spoken) != len(words): sys.exit(f"{job['id']}: {len(words)} words in the text, {len(spoken)} found in the recording")
     if not align: sys.exit(f"{job['id']}: the recording does not match its text")
-    out[job['id']] = {'dur': len(pcm) // 32, 'phones': align}
+    out[job['id']] = {'dur': len(pcm) // 32, 'phones': align, 'words': spoken}
 json.dump(out, sys.stdout)

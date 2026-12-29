@@ -225,8 +225,8 @@ export function compare(ctx) {
   }
   const hint = h('p', { class: 'act-hint', 'aria-live': 'polite', text: 'Listen to A and B first.' });
   const wordsBtn = h('button', { class: 'link-btn', type: 'button', hidden: true, text: 'Show the words (supported practice)', onclick: () => { store.saveResponse(screen.id, { supported: true }); showTranscripts(); refresh(); } });
-  ctx.el.append(h('div', { class: 'lay lay-cmp' }, h('div', { class: 'col' }, sceneEl),
-    h('section', { class: 'col' }, hint, h('div', { class: 'ab-row' }, cards.A.el, cards.B.el), wordsBtn)));
+  ctx.el.append(h('div', { class: 'lay lay-cmp fill-cq' }, h('div', { class: 'col' }, sceneEl),
+    h('section', { class: 'col cmp-side fit-in' }, hint, h('div', { class: 'ab-row' }, cards.A.el, cards.B.el), wordsBtn)));
 
   const canAnswer = () => state === 'awaiting' && !busy && (heard.size === screen.choices.length || !!resp.supported && shown);
   function refresh() {
@@ -238,6 +238,7 @@ export function compare(ctx) {
     }
     const ready = heard.size === screen.choices.length || (!!resp.supported && shown);
     if (state === 'awaiting') hint.textContent = ready ? 'Which one helps you act sooner?' : failed && !busy ? 'The sound did not play. Tap a speaker to try again.' : 'Listen to A and B first.';
+    else if (state === 'resolved') hint.textContent = 'Tap a speaker to hear it again.';
     wordsBtn.hidden = !(state === 'awaiting' && !shown && !(resp.attempts) && (support() || failed));
   }
   function showTranscripts() {

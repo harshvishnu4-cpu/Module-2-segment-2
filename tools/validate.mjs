@@ -82,6 +82,8 @@ for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
     const l = LIPSYNC[id], t = l ? l.track.split(' ') : [];
     ok(!!l && existsSync(join(root, lipFile(id))) && l.hash === lipHash(id), `lip sync: "${id}" is missing or was made from another recording or text: run npm run lipsync`);
     ok(t.length > 2 && t.every((s, i) => /^\d+[xsaoefg]$/.test(s) && (!i || parseInt(s, 10) > parseInt(t[i - 1], 10))) && t[t.length - 1].endsWith('x'), `lip sync: "${id}": times must rise and the mouth must end shut`);
+    const w = l && l.words ? l.words.split(' ').map(Number) : [];
+    ok(w.length === LINES[id].text.split(/\s+/).length && w.every((n, i) => n >= 0 && (!i || n >= w[i - 1])), `lip sync: "${id}": every word of the text needs its start time, in order: run npm run lipsync`);
   }
   ok(/:$/.test(o.listTitle || ''), 'narrator opening: the board needs its heading');
   // every stage opens on the narrator's own screen: the first stage with the goals, each later stage with the
@@ -93,7 +95,7 @@ for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
   }
   ok(typeof NARRATION.stageKicker === 'function' && NARRATION.stageKicker(2, 6) === 'Stage 2 of 6', 'narrator: stage kicker text');
   { const src = readFileSync(join(root, 'src/app.js'), 'utf8'); ok(/stageOpener\(ctx/.test(src), 'app.js: stage openings must use the narrator\'s own screen'); }
-  { const story = readFileSync(join(root, 'src/components/story.js'), 'utf8'), board = readFileSync(join(root, 'src/narrator-board.js'), 'utf8'); ok(/narratorBoard\(/.test(story) && /narratorFigure\(/.test(board) && /nboard-go/.test(board), 'the opening must draw the narrator figure and a Continue button on her screen (story.js, narrator-board.js)'); }
+  { const story = readFileSync(join(root, 'src/components/story.js'), 'utf8'), board = readFileSync(join(root, 'src/narrator-board.js'), 'utf8'); ok(/narratorScreen\(/.test(story) && /narratorFigure\(/.test(board) && /nboard-go/.test(board), 'the opening must draw the narrator figure and a Continue button on her screen (story.js, narrator-board.js)'); }
   ok(!/https?:\/\//.test(readFileSync(join(root, 'src/narrator-figure.js'), 'utf8')), 'narrator-figure.js: remote reference found');
   for (const s of SCREENS) {
     const seed = narratorSeed(s);

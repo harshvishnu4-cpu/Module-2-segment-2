@@ -9,7 +9,8 @@
   --r-xl: 28px; --r-lg: 18px; --r-md: 14px;
   --shadow: 0 1px 2px rgba(0,0,0,.05), 1px 2px 8px rgba(0,0,0,.08);
   --shadow-box: 2px 4px 12px rgba(0,0,0,.08);
-  --pad-x: clamp(14px, 8.4vw, 120px);
+  --pad-x: clamp(58px, 4.2vw, 84px);        /* side margin of every screen (as in Segment 7) */
+  --ru: clamp(12px, min(.88vw, 1.56vh), 15px);   /* Segment 7's unit for sizes on the narrator's own screen */
   --font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* type scale of the course: exact px at a 1440px window, grows with the window, never below 90% */
   --fs-13: clamp(13px, 0.9028vw, 16px); --fs-14: clamp(13.5px, 0.9375vw, 17px); --fs-16: clamp(14px, 1vw, 18px);
@@ -17,6 +18,7 @@
   --fs-32: clamp(24px, 1.75vw, 33px); --fs-46: clamp(33px, 2.3611vw, 45px); --fs-64: clamp(46px, 3.3333vw, 64px);
   --uz: 1;
 }
+@media (max-width: 900px) { :root { --pad-x: clamp(12px, 3.5vw, 40px); } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { font-size: clamp(15px, 1.22vw, 18px); }
@@ -52,7 +54,7 @@ h1, h2, h3, p { margin: 0; }
 .link-btn:disabled { opacity: .5; cursor: default; }
 
 /* ---------- home: roadmap + overview ---------- */
-.home-wrap { flex: 1; display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); padding: 24px var(--pad-x) 8px; position: relative; }
+.home-wrap { flex: 1; display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); padding: 24px clamp(14px, 8.4vw, 120px) 8px; position: relative; }
 .fs-home { position: absolute; right: 36px; top: 30px; }
 .roadmap { padding: clamp(8px, 2.4vh, 22px) clamp(20px, 3.6vw, 51px) 0 0; display: flex; flex-direction: column; }
 .crumb { color: #7C8294; font-size: var(--fs-16); font-weight: 600; letter-spacing: .03em; }
@@ -92,25 +94,29 @@ h1, h2, h3, p { margin: 0; }
 .ov-art::after { content: ""; position: absolute; inset: 16%; border-radius: 50%; border: 2px solid #F6E6D6; }
 .ov-art svg { width: 62%; position: relative; z-index: 1; filter: drop-shadow(0 14px 14px rgba(14,26,64,.18)); }
 
+@media (min-width: 901px) { .roadmap { justify-content: center; } }
+
 /* ---------- stage frame ---------- */
 .stage-view { flex: 1; display: flex; flex-direction: column; padding: 14px var(--pad-x) 0; min-width: 0; }   /* the dock below is in the flow, so no space has to be kept free for floating buttons */
-.stage-head { display: flex; align-items: center; gap: 12px; min-height: 62px; margin-bottom: 14px; }
-.st-title { flex: 1; min-width: 0; }
-.st-title h1 { font-size: clamp(20px, 2.7vw, 26px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: #16181D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-head { display: flex; align-items: center; gap: 14px; min-height: 46px; margin-bottom: 10px; }
+.st-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.st-chip { flex: none; background: #E7EDFD; color: #304492; border-radius: 99px; padding: 6px 16px 7px; font-size: var(--fs-16); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.st-title h1 { font-size: clamp(16px, 1.33vw, 22px); font-weight: 600; line-height: 1.2; color: #5D6476; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-title h1:focus { outline: none; }
 .dots { display: flex; gap: 7px; margin: 0 6px 0 4px; align-items: center; }
 .dots i { width: 11px; height: 11px; border-radius: 50%; background: #D9DCE2; transition: width .2s; }
 .dots i.done { background: var(--path); }
 .dots i.cur { width: 27px; border-radius: 99px; background: var(--ink); }
 .audio-btns { display: flex; gap: 8px; margin-left: auto; }
-.instr { background: #fff; border-radius: 16px; padding: 14px 22px; margin-bottom: 14px; border-left: 6px solid var(--accent); box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 24px -16px rgba(14,26,64,.3); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; transition: box-shadow .25s; }
-.instr p { font-size: var(--fs-22); font-weight: 650; line-height: 1.35; color: #0B1A4D; flex: 1 1 auto; }
-.instr-sub { font-size: var(--fs-14); font-weight: 600; color: var(--ink); background: var(--soft); border-radius: 99px; padding: 5px 14px; white-space: nowrap; }
+/* the task: the screen's heading, plain on the panel */
+.instr { padding: 0 0 4px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
+.instr p { font-size: clamp(22px, 2.36vw, 40px); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; color: var(--ink); text-wrap: balance; }
+.instr-sub { font-size: var(--fs-14); font-weight: 600; color: var(--ink); background: #fff; box-shadow: var(--shadow); border-radius: 99px; padding: 5px 14px; white-space: nowrap; }
 .instr-sub:empty { display: none; }
 .stage-body { flex: 1; display: flex; flex-direction: column; min-height: 320px; min-width: 0; }
 
 /* ---------- shared layout ---------- */
-.lay { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: stretch; align-content: start; }
+.lay { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; align-content: start; }
 .lay.w60 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 .lay.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .box { background: #fff; border-radius: 18px; padding: 16px; box-shadow: var(--shadow-box); min-width: 0; }
@@ -333,8 +339,17 @@ h1, h2, h3, p { margin: 0; }
 .flip-back .pane { position: relative; overflow: hidden; }
 .flip-back .pane svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .reduced .flip-in { transition: none; }
-.meaning { font-size: var(--fs-22); font-weight: 600; color: var(--ink); line-height: 1.3; }
-.meaning b { color: var(--accent); }
+.meaning { font-size: var(--fs-26); font-weight: 500; color: var(--ink); line-height: 1.35; text-wrap: balance; }
+.meaning.wait { color: var(--muted); }
+/* a word card (2.2.2 – 2.2.7): the picture on the left; the word, its meaning and its Listen buttons as one group in the middle of the right side, the way on at the bottom */
+.lay-word { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+.word-box { padding: clamp(18px, 2.6vw, 40px); }
+.word-main { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; min-width: 0; }
+.word-name { font-size: var(--fs-46); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); }
+.word-main .say-spk { margin-top: 12px; }
+body.fit .lay-word > .col:first-child, body.fit .lay-word .flip, body.fit .lay-word .flip-in { height: 100%; }
+body.fit .lay-word .flip { width: 100%; }
+body.fit .lay-word .flip-in { aspect-ratio: auto; }
 /* the six words as one quiet row of chips: small picture, word, a tick when said. The word on the card is the one outlined. */
 .said-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .said-list .vcard { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 56px; padding: 8px 10px; border-radius: 16px; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
@@ -581,12 +596,12 @@ body.fit .t-reading .lay.fill .predict > .row:last-child { margin-top: 0; }
    then its value × the zoom: body text (--fs-18) is 15 px at 1366 × 768, 17 px at 1440 × 900 and 22 px at 1920 × 1080. */
 .stage-body { font-size: var(--fs-18); }
 body.fit .stage-view, body.fit .dock { --fs-13: 13px; --fs-14: 13.5px; --fs-16: 14px; --fs-18: 15px; --fs-22: 17px; --fs-26: 20px; --fs-32: 24px; --fs-46: 33px; --fs-64: 46px; }
-body.fit .st-title h1, body.fit .instr, body.fit .dots, body.fit .dock-mid, body.fit .cap { zoom: var(--uz); }
-body.fit .st-title h1 { font-size: 24px; }
-body.fit .instr p { font-size: 18px; }
-body.fit .stage-head { min-height: calc(62px * var(--uz)); margin-bottom: calc(14px * var(--uz)); }
+body.fit .st-title h1, body.fit .st-chip, body.fit .instr, body.fit .dots, body.fit .dock-mid, body.fit .cap { zoom: var(--uz); }
+body.fit .st-title h1 { font-size: 17px; }
+body.fit .instr p { font-size: 30px; }
+body.fit .stage-head { min-height: calc(46px * var(--uz)); margin-bottom: calc(10px * var(--uz)); }
 body.fit .stage-body .btn:not(.hold-btn), body.fit .stage-body details.read-again > summary { min-height: calc(41px / var(--fz, 1)); }
-body.fit .icon-btn { width: clamp(47px, 3.26vw, 62px); height: clamp(47px, 3.26vw, 62px); }
+body.fit .icon-btn { width: clamp(44px, 3.05vw, 58px); height: clamp(44px, 3.05vw, 58px); }
 body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1.53vw, 29px); }
 
 /* ---------- responsive ---------- */
@@ -613,14 +628,16 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .fb-msg { font-size: var(--fs-18); }
   .panel { margin: 6px; min-height: calc(100dvh - 12px); border-radius: 22px; }
   .stage-head { flex-wrap: wrap; gap: 8px 10px; min-height: 0; }
-  .st-title { order: 1; flex: 1 1 0; }
-  .st-title h1 { font-size: 18px; white-space: normal; }   /* a long stage name takes two lines instead of being cut */
-  .dots { order: 4; flex-basis: 100%; margin: 0; }
+  .st-title { display: contents; }
+  .st-title h1 { order: 1; flex: 1 1 0; font-size: 17px; white-space: normal; }   /* a long stage name takes two lines instead of being cut */
+  body.nar-stage .st-title h1 { flex-basis: 60%; }
+  .dots { order: 4; flex: 1 0 calc(100% - 110px); margin: 0; }
+  .st-chip { order: 5; font-size: 13px; padding: 4px 12px 5px; }   /* phones: the stage number ends the row of dots */
   .dots i { width: 8px; height: 8px; } .dots i.cur { width: 20px; }
   .audio-btns { order: 2; gap: 6px; }
   .icon-btn { width: 44px; height: 44px; }
   .fs-btn { display: none; }
-  .instr { padding: 12px 16px; margin-bottom: 14px; }
+  .instr { margin-bottom: 14px; }
   .ov-in { grid-template-columns: 1fr; }
   .ov-art { display: none; }
   .ov-go { margin-top: 24px; }
@@ -775,41 +792,32 @@ details.read-again .passage-box { max-height: calc(100vh - 350px); max-height: c
 .scene canvas.walk3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .scene.is-3d > svg { z-index: 1; }
 
-/* ---- segment opening (2.1.1): the narrator's own screen, in the picture's place. She stands on the left (bottom edge of
-   the box); the goals come up on the board beside her as she says them (after the opening of Module 1 / Segment 1) ---- */
 .scene-fit > * { grid-area: 1 / 1; }
-.nboard { z-index: 2; align-self: stretch; justify-self: stretch; box-sizing: border-box; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); padding: clamp(14px, 2.4vw, 32px) clamp(16px, 3vw, 44px) 0; border-radius: 18px; overflow: hidden; background: linear-gradient(#FBF6EC, #F4EBDA); box-shadow: var(--shadow-box); }
-.nboard-fig { position: relative; min-height: 260px; }
-.nfig { position: absolute; left: 50%; bottom: 0; height: min(100%, 560px); aspect-ratio: 750 / 900; transform: translateX(-50%); pointer-events: none; }
-.nfig > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; transition: opacity .16s linear; }
-.nboard-card { align-self: center; box-sizing: border-box; min-width: 0; background: #fff; border: 8px solid #B98852; border-radius: 18px; padding: clamp(16px, 2.2vw, 30px); margin-bottom: clamp(14px, 2.4vw, 32px); box-shadow: 0 18px 36px -20px rgba(14,26,64,.5); display: grid; gap: 14px; }
-.nboard-kicker { font-size: var(--fs-14); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: -6px; }
-.nboard-card h2 { font-size: var(--fs-26); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--ink); }
-.nboard-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.nboard-list li { display: flex; gap: 14px; align-items: center; padding: 7px 14px; border-radius: 14px; font-size: var(--fs-22); font-weight: 600; line-height: 1.35; color: #2B3040; opacity: 0; transform: translateX(16px); transition: opacity .4s, transform .4s, background .3s; }
-.nboard-list li.in { opacity: 1; transform: none; }
-.nboard-list li.now { background: #FFF1B8; color: var(--ink); }
-.nboard-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
-.nboard-row { display: flex; justify-content: flex-end; }
-body.reduced .nboard-list li { transition: none; }
-.story.board-on .story-row { display: none; }          /* her screen has its own Continue */
-body.fit .nboard-fig { min-height: 0; }
-/* a stage opening: her screen is the whole stage body until Continue */
-.stage-body > .opener { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+/* ---- the narrator's own screen (segment opening, every stage opening): she stands in the middle of the whole panel, her
+   words in a caption at its foot, Skip / Continue at the bottom right; header and menu button stay on top ---- */
+.nar-tool { display: none; }
+body.nar-stage .panel { overflow: hidden; background: radial-gradient(46% 24% at 50% 98%, rgba(53,87,197,.17), rgba(53,87,197,0)), radial-gradient(60% 62% at 50% 46%, #fff 0, #EEF1FA 58%, #DFE5F5 100%); }
+body.nar-stage .stage-head, body.nar-stage .dock { position: relative; z-index: 2; }
+body.nar-stage .nar-tool { display: grid; }
+body.nar-stage #listenBtn, body.nar-stage .dots, body.nar-stage .dock-mid, body.nar-stage .part-nav, body.nar-stage .dock .cap { display: none !important; }
+body.nar-stage .dock, body.in-stage.nar-stage:not(.fit) .dock { background: none; box-shadow: none; pointer-events: none; }
+@media (max-width: 640px) { body:not(.nar-stage) #nSoundBtn { display: none; } }   /* phones: sound is in the menu */
+body.nar-stage #menuBtn { pointer-events: auto; }
+.story.own-screen { visibility: hidden; }
+.nboard { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; container-type: size; }
+.nfig { position: absolute; left: 50%; bottom: 0; height: min(calc((100cqh - 64px) * .84), 104cqw); aspect-ratio: 1122 / 1402; transform: translateX(-50%); pointer-events: none; }
+.nfig > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity .16s linear; }
+.nboard-cap { position: absolute; left: 50%; bottom: calc(2.6 * var(--ru)); transform: translateX(-50%); width: max-content; max-width: min(calc(46 * var(--ru)), calc(100cqw - 2 * var(--pad-x) - 13 * var(--ru) - 60px)); padding: calc(.75 * var(--ru)) calc(1.7 * var(--ru)); border: 1.5px solid rgba(255,255,255,.9); border-radius: calc(1.5 * var(--ru)); background: rgba(247,248,254,.84); box-shadow: 0 24px 50px -24px rgba(14,26,64,.45), inset 0 1px 0 #fff; color: var(--ink); font-size: calc(1.9 * var(--ru)); font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; }
+.nboard-cap span { border-radius: .3em; padding: .12em .16em; margin: 0 -.16em; transition: background .12s, color .12s; }
+.nboard-cap .now { background: #DCE3FD; color: #243A8C; }
+.nboard-go { position: absolute; right: var(--pad-x); bottom: calc(2.6 * var(--ru)); min-height: 44px; padding: 8px 22px; font-size: calc(1.5 * var(--ru)); }
 @media (max-width: 900px) {
-  .nboard { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 0; padding: 12px 14px 0; }
-  .nboard-fig { height: clamp(210px, 34vh, 320px); min-height: 0; }
-  .nboard-card { margin-bottom: 14px; padding: 14px; border-width: 6px; }
-  .nboard-list li { padding: 6px 10px; gap: 10px; }
+  .nboard-cap { bottom: 78px; max-width: calc(100cqw - 28px); font-size: clamp(19px, 2.6cqw, 24px); padding: 10px 20px; border-radius: 18px; }
+  .nboard-go { bottom: 12px; right: 14px; font-size: 16px; }
 }
-@media (max-width: 640px) {
-  .nboard-fig { height: clamp(170px, 30vh, 240px); }
-  .nboard-card { gap: 10px; }
-  .nboard-card h2 { font-size: 18px; }
-  .nboard-list { gap: 4px; }
-  .nboard-list li { font-size: 15px; padding: 5px 8px; }
-  .nboard-dot { width: 10px; height: 10px; }
-}
+@media (min-width: 641px) and (max-width: 900px) { .st-title { flex-direction: column; align-items: flex-start; gap: 4px; } }
+@media (max-width: 640px) { body.nar-stage .st-chip { order: 1; margin-right: auto; } body.nar-stage .audio-btns { gap: 4px; } body.nar-stage .stage-head { column-gap: 6px; } body.nar-stage .st-title h1 { flex-basis: calc(100% - 60px); } }
+.nar-words { display: grid; gap: 12px; font-size: var(--fs-18); }
 
 /* ---- space and phone fixes (28 December 2026) ---- */
 /* 2.2.9: the listen card is as tall as the pictures, so its content sits in the middle of it with a larger speaker */
@@ -840,8 +848,8 @@ body.fit .story.has-icons .sum-ico span.art { width: 84px; height: 84px; border-
 body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; }
 @media (max-width: 640px) {
   /* the count stays on the instruction's line */
-  .instr { flex-wrap: nowrap; gap: 10px; padding: 12px 14px; }
-  .instr p { flex: 1 1 0; min-width: 0; font-size: 16px; }
+  .instr { flex-wrap: nowrap; gap: 10px; padding: 0; }
+  .instr p { flex: 1 1 0; min-width: 0; font-size: 20px; }
   /* listening rounds: situation and speaker side by side, so the four answers are in view without scrolling */
   .lay-listen { gap: 10px; }
   /* the listen card lies over the same two columns: the picture takes its empty first cell, the transcript its second row */
@@ -875,3 +883,31 @@ body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; 
   .ov-go { margin-top: 12px; min-height: 54px; font-size: 20px; }
   .ov-note { margin-top: 8px; }
 }
+
+/* ---------- question screens that fill the window: picture and voice on the left, answers on the right ----------
+   2.4 (lay-ask): the picture is as wide as the window's height allows with the voice box under it, so people at its edges are never cut off;
+   the answers share the full height beside them. 2.6.4 (lay-cmp) and 2.2.9 (lay-match) fill the height the same way. */
+.ask-box { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+.ask-words { flex: 1 1 150px; min-width: 0; }
+.ask-words:empty { display: none; }
+.ask-box:has(.ask-words > *) .speaker-txt { display: none; }   /* the words take the place of the hint beside the speaker */
+.ask-answers .act-hint { margin-bottom: 0; }
+body.fit .lay-ask { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+body.fit .lay-ask > *, body.fit .lay-cmp > * { min-height: 0; }
+body.fit .ask-left { width: clamp(44cqw, calc((100cqh - 122px) * 16 / 9), 57cqw); }
+body.fit .ask-left .scene { flex: 0 1 auto; min-height: 0; box-shadow: var(--shadow-box); }
+body.fit .ask-box { flex: 1 0 auto; min-height: 104px; padding: 12px 20px; }
+body.fit .ask-answers .opts { flex: 1 1 auto; grid-auto-rows: minmax(0, 1fr); }
+body.fit .ask-answers .opt .opt-ico.art { width: min(84px, 17cqh); height: min(84px, 17cqh); border-radius: 14px; }
+body.fit .lay-cmp { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+body.fit .lay-cmp > .col:first-child { width: min(42cqw, 100cqh); }
+body.fit .lay-cmp .scene { flex: 1 1 0; aspect-ratio: auto; min-height: 0; box-shadow: var(--shadow-box); }
+body.fit .lay-cmp .ab-row { flex: 1 1 auto; }
+body.fit .lay-cmp .ab { justify-content: center; }
+body.fit .lay-cmp .ab .transcript { min-height: calc(2.7em + 24px); }   /* room for two lines in both, so A and B stay level */
+body.fit .lay-cmp .ab .letter { font-size: var(--fs-46); }
+body.fit .lay-cmp .ab .speaker-btn { width: 88px; height: 88px; }
+body.fit .lay-cmp .ab .speaker-btn svg { width: 38px; height: 38px; }
+body.fit .match-pics { display: flex; flex-direction: column; }
+body.fit .match-pics .pic-grid.six { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+body.fit .match-pics .pic-opt { aspect-ratio: auto; min-height: 0; height: 100%; }

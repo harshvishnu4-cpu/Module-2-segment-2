@@ -66,8 +66,9 @@ export function urgencyIntro(ctx) {
   const sc = ctx.makeScene(sceneEl.firstChild, 'urgency_intro', { title: 'The narrator' });
   const rows = URGENCY_LEVELS.map(lv => levelButton(lv, { disabled: true, tabindex: '-1' }));
   rows.forEach(r => r.classList.add('demo'));
-  ctx.el.append(h('div', { class: 'lay even' }, h('div', { class: 'col' }, sceneEl),
-    h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'You will use these three answers each time.' }), h('div', { class: 'opts', role: 'list' }, rows))));
+  ctx.el.append(h('div', { class: 'lay lay-ask fill-cq' }, h('div', { class: 'col ask-left' }, sceneEl,
+    h('section', { class: 'box ask-box fit-in' }, h('div', { class: 'speaker' }, h('span', { class: 'speaker-btn demo', 'aria-hidden': 'true', html: ICON.sound }), h('div', { class: 'speaker-txt' }, h('b', { text: 'Listen to each voice' }), h('span', { text: 'Then choose one of these three answers.' }))))),
+    h('section', { class: 'box col ask-answers fit-in' }, h('p', { class: 'act-hint', text: 'You will use these three answers each time.' }), h('div', { class: 'opts', role: 'list' }, rows))));
   const run = async () => {
     rows.forEach(r => r.classList.remove('on'));
     sc.talk('narrator', true);
@@ -98,12 +99,14 @@ export function urgency(ctx) {
   const api = { sc, wait: ctx.wait };
   const speaker = h('button', { class: 'speaker-btn', type: 'button', 'aria-label': 'Play the warning', disabled: true, onclick: () => replay(), html: ICON.sound });
   const spTitle = h('b', {}), spHint = h('span', {});
-  const transcript = h('div', { 'aria-live': 'polite' });
+  const transcript = h('div', { class: 'ask-words', 'aria-live': 'polite' });
   const wordsBtn = h('button', { class: 'link-btn', type: 'button', hidden: true, text: 'Show the words (supported practice)', onclick: () => { if (!resp.supported) store.saveResponse(screen.id, { supported: true }); revealTranscript(); wordsBtn.hidden = true; } });
   const opts = {};
   const optRow = h('div', { class: 'opts', role: 'group', 'aria-label': 'How quickly should you act?' }, screen.choices.map(lv => (opts[lv.id] = levelButton(lv, { disabled: true, onclick: () => choose(lv.id) }))));
-  ctx.el.append(h('div', { class: 'lay' }, h('div', { class: 'col' }, sceneEl),
-    h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, h('div', { class: 'speaker-txt' }, spTitle, spHint)), optRow, transcript, wordsBtn)));
+  ctx.el.append(h('div', { class: 'lay lay-ask fill-cq' }, h('div', { class: 'col ask-left' }, sceneEl,
+    // the voice sits under the picture; once the learner has answered, its words appear beside the speaker
+    h('section', { class: 'box ask-box fit-in' }, h('div', { class: 'speaker' }, speaker, h('div', { class: 'speaker-txt' }, spTitle, spHint)), transcript, wordsBtn)),
+    h('section', { class: 'box col ask-answers fit-in' }, h('p', { class: 'act-hint', text: 'Choose one answer.' }), optRow)));
 
   const setOpts = on => { for (const [id, b] of Object.entries(opts)) b.disabled = !on || tried.has(id); };
   function revealTranscript() {
@@ -115,8 +118,8 @@ export function urgency(ctx) {
     if (state === 'intro') { title = 'Get ready'; hint = 'Listen to the voice.'; }
     else if (state === 'awaiting' || state === 'resolved') {
       can = true;
-      title = audioFailed ? 'Play the warning' : attempts || state === 'resolved' ? 'Listen again' : 'How quickly should you act?';
-      hint = audioFailed ? 'The sound did not play. Tap to try again.' : 'Tap to hear the voice again.';
+      title = audioFailed ? 'Play the warning' : 'Listen again';   // the question itself is in the bar at the top
+      hint = audioFailed ? 'The sound did not play. Tap to try again.' : 'Tap to hear the voice.';
     } else if (state === 'reviewing') { hint = ''; }
     speaker.disabled = !can || busy;
     spTitle.textContent = title; spHint.textContent = hint;

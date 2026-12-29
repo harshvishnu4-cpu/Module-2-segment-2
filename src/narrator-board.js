@@ -1,75 +1,103 @@
-// The narrator's own screen: she stands on the left of a cream box and speaks; a board beside her shows a heading
-// and her points, which come up one by one as she says them; Continue (on the board) goes on.
-// After the opening of Module 1 / Segment 1 (its board() in js/seg1.js). Used for
-//   - the segment opening on the first screen (components/story.js): the four goals, one spoken line each
+// The narrator's own screen: she stands in the middle of a plain light screen and speaks. Her words are in a caption at
+// the foot of the screen, one sentence at a time, with the word she is saying highlighted. Skip (bottom right) goes on
+// at any time and reads Continue once she has finished. The header carries the stage number and, for this screen only,
+// the words, start again, pause and sound (app.js: narratorOnStage). Used for
+//   - the segment opening on the first screen (components/story.js): the welcome and the four goals
 //   - every later stage opening (stageOpener below, called from app.js): the narrator line the script already
-//     gives that stage's first screen, one sentence per point. No new words are spoken.
+//     gives that stage's first screen. No new words are spoken.
 import { h } from './engine/dom.js';
 import { narratorFigure } from './narrator-figure.js';
+import { LIPSYNC } from './content/lipsync.js';
 
-export function narratorBoard({ audio, reduced = false, kicker = '', heading, points, label = 'Continue' }) {
-  const go = h('button', { class: 'btn primary nboard-go', type: 'button', text: label });
-  go.disabled = true;
-  const items = points.map(text => h('li', {}, h('i', { class: 'nboard-dot' }), h('span', { text })));
-  const figHost = h('div', { class: 'nfig' });
-  const el = h('div', { class: 'nboard fit-in' },
+// The sentences of one narrator line.
+export const sentencesOf = text => (String(text).match(/[^.!?]+[.!?]+[’'”"]?/g) || [String(text)]).map(s => s.trim()).filter(Boolean);
+
+// The caption: follows the voice (the recording's own playing position; by the clock for the device voice or text only).
+function caption(host, audio) {
+  let line = null, raf = 0, shown = -1;
+  const open = ev => {
+    const words = ev.text.split(/\s+/), chars = ev.text.length;
+    let starts = ev.method === 'file' && LIPSYNC[ev.id]?.words ? LIPSYNC[ev.id].words.split(' ').map(Number) : null;
+    if (!starts || starts.length !== words.length) {          // no word times: each word gets its share of the line
+      const total = ev.method === 'file' && isFinite(audio.el.duration) ? audio.el.duration * 1000 : Math.max(1800, chars * 62);
+      let n = 0; starts = words.map(w => { const at = n / chars * total; n += w.length + 1; return at; });
+    }
+    let n = 0;
+    const sentences = sentencesOf(ev.text).map(s => { const first = n; n += s.split(/\s+/).length; return { first, end: n }; });
+    line = { words, starts, sentences, file: ev.method === 'file', ms: 0, last: performance.now() };
+    shown = -1; cancelAnimationFrame(raf); tick(line.last);
+  };
+  const tick = now => {
+    if (!line) return;
+    if (!audio.held) line.ms += now - line.last;
+    line.last = now;
+    const ms = line.file ? audio.el.currentTime * 1000 : line.ms;
+    let i = 0; while (i + 1 < line.starts.length && line.starts[i + 1] <= ms) i++;
+    if (i !== shown) {
+      const s = line.sentences.find(x => i < x.end) || { first: 0, end: line.words.length };
+      if (shown < s.first || shown >= s.end) host.replaceChildren(...line.words.slice(s.first, s.end).flatMap((w, k) => [k ? ' ' : '', h('span', { text: w })]));
+      [...host.children].forEach((e, k) => e.classList.toggle('now', k === i - s.first));
+      host.hidden = false; shown = i;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const close = () => { line = null; cancelAnimationFrame(raf); for (const e of host.children) e.classList.remove('now'); };   // the last sentence stays, with nothing highlighted
+  const off = audio.on(ev => { if (ev.type !== 'voice') return; if (ev.state === 'playing' && ev.speaker === 'narrator') open(ev); else if (ev.state === 'idle') close(); });
+  return { clear() { close(); host.hidden = true; host.replaceChildren(); }, destroy() { off(); close(); } };
+}
+
+// lines: [{ id, log }] in the order she says them (log: false keeps a line out of her panel in the dock).
+// run() resolves when the learner presses Skip or Continue, or when alive() turns false.
+export function narratorScreen(ctx, { heading, lines }) {
+  const { audio } = ctx;
+  const texts = lines.map(l => ctx.line(l.id).text);
+  const figHost = h('div', { class: 'nfig' }), words = h('p', { class: 'nboard-cap', hidden: true });
+  const go = h('button', { class: 'btn white nboard-go', type: 'button', text: 'Skip' });
+  const el = h('div', { class: 'nboard' },
+    h('h2', { class: 'sr-only', text: heading }),
     h('div', { class: 'nboard-fig', role: 'img', 'aria-label': 'The narrator' }, figHost),
-    h('div', { class: 'nboard-card' },
-      kicker ? h('p', { class: 'nboard-kicker', text: kicker }) : null,
-      h('h2', { text: heading }),
-      h('ul', { class: 'nboard-list' }, items),
-      h('div', { class: 'nboard-row' }, go)));
-  let figure = null;
+    words, go);
+  let figure = null, cap = null, over = false;
+  const destroy = () => {
+    if (over) return; over = true;
+    if (figure) figure.destroy(); if (cap) cap.destroy();
+    audio.resumeVoice(); ctx.narratorOnStage(false); el.remove();
+  };
+  ctx.onCleanup(destroy);
   return {
-    el, go, items,
-    start() { if (!figure) figure = narratorFigure(figHost, { audio, reduced }); },      // her pictures load when her screen is first shown
-    reset() { items.forEach(li => li.classList.remove('in', 'now')); },
-    point(i) { items.forEach(li => li.classList.remove('now')); for (let k = 0; k <= i && k < items.length; k++) items[k].classList.add('in'); if (items[i]) items[i].classList.add('now'); },
-    all() { items.forEach(li => { li.classList.add('in'); li.classList.remove('now'); }); },
-    // Continue is offered: it takes the keyboard, and on a page that scrolls (phones) it is brought into view
-    offer() {
-      go.disabled = false;
-      if (!document.querySelector('.modal:not([hidden]), .sound-gate:not([hidden])')) go.focus({ preventScroll: true });
-      if (!document.body.classList.contains('fit')) go.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
-    },
-    destroy() { if (figure) figure.destroy(); figure = null; }
+    el, destroy,
+    async run({ alive = ctx.alive } = {}) {
+      let pressed = false, round = 0;
+      const state = s => { el.dataset.state = s; const done = s === 'done'; go.textContent = done ? 'Continue' : 'Skip'; go.classList.toggle('primary', done); go.classList.toggle('white', !done); controls.sync(done); };
+      const controls = ctx.narratorOnStage(true, {
+        texts,
+        restart() { round++; ctx.stopVoice(); audio.resumeVoice(); }
+      });
+      figure = narratorFigure(figHost, { audio, reduced: ctx.reduced });
+      cap = caption(words, audio);
+      go.onclick = () => { pressed = true; ctx.stopVoice(); audio.resumeVoice(); };
+      while (alive() && !pressed) {
+        const my = round, on = () => alive() && !pressed && my === round;
+        cap.clear(); state('speaking'); el.dataset.said = 0;
+        await ctx.wait(450);
+        for (let i = 0; i < lines.length && on(); i++) {
+          await ctx.say(lines[i].id, { log: lines[i].log !== false });
+          if (on()) { el.dataset.said = i + 1; if (i < lines.length - 1) await ctx.wait(250); }
+        }
+        if (!on()) continue;
+        state('done');
+        if (!document.querySelector('.modal:not([hidden]), .sound-gate:not([hidden])')) go.focus({ preventScroll: true });
+        while (on()) await ctx.wait(80);          // her screen stays until Continue
+      }
+      destroy();
+    }
   };
 }
 
-// The sentences of one narrator line, for the board.
-export const sentencesOf = text => (String(text).match(/[^.!?]+[.!?]+[’'”"]?/g) || [String(text)]).map(s => s.trim()).filter(Boolean);
-
-// A stage opening. Resolves when the learner presses Continue. `seen`: this is a later visit, so Continue is there at once.
-// The line is one voice clip, so each sentence comes up when the clip has reached its share of the words
-// (by the clock when the line is spoken by the device voice or shown as text).
-export async function stageOpener(ctx, { kicker, heading, line, seen = false }) {
-  const text = ctx.line(line).text, parts = sentencesOf(text);
-  const board = narratorBoard({ audio: ctx.audio, reduced: ctx.reduced, kicker, heading, points: parts });
-  ctx.el.append(h('div', { class: 'fill opener' }, board.el));
-  ctx.onCleanup(() => board.destroy());
-  ctx.narratorOnStage(true);
-  board.start();
-  let pressed = false;
-  board.go.disabled = !seen;
-  board.go.onclick = () => { pressed = true; ctx.stopVoice(); };
-  await ctx.wait(450);
-  if (!pressed) {
-    const total = parts.reduce((n, p) => n + p.length, 0) || 1;
-    const starts = []; parts.reduce((n, p) => { starts.push(n / total); return n + p.length; }, 0);
-    let done = false, shown = -1;
-    const saying = ctx.say(line).then(r => { done = true; return r; });
-    const t0 = performance.now(), guess = Math.max(1800, text.length * 62);
-    while (!done && !pressed && ctx.alive()) {
-      const el = ctx.audio.el;
-      const at = el && !el.paused && el.duration > 0 ? el.currentTime / el.duration : Math.min(.999, (performance.now() - t0) / guess);
-      let i = 0; while (i + 1 < starts.length && starts[i + 1] <= at) i++;
-      if (i > shown) { shown = i; board.point(i); }
-      await ctx.wait(80);
-    }
-    await saying;
-  }
-  board.all();
-  if (!pressed) { board.offer(); while (!pressed) await ctx.wait(80); }
-  ctx.narratorOnStage(false);
-  board.destroy();
+// A stage opening. Resolves when the learner presses Skip or Continue.
+export async function stageOpener(ctx, { heading, line }) {
+  const screen = narratorScreen(ctx, { heading, lines: [{ id: line }] });
+  screen.el.classList.add('opener');
+  ctx.el.append(screen.el);
+  await screen.run();
 }

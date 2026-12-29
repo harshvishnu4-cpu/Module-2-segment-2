@@ -31,7 +31,7 @@ export const SCENES = {
   // No vocabulary pictures were supplied. These are crops of supplied scenes that show
   // the same action (flagged for sign-off in the README).
   v_stop: pic('s243_pantry_urgent', { view: [0, 100, 1200, 900] }),
-  v_watchout: card('c233_aside'),
+  v_watchout: { frames: { main: generatedFile('v_watchout') }, size: [1536, 1024], view: [85, 0, 1365, 1024], generated: true },   // the market card's action, drawn in the full market lane
   v_careful: pic('s242_pantry_calm', { view: [180, 110, 1200, 900] }),
   v_fire: pic('s247_corridor_fire', { view: [720, 150, 1200, 900] }),
   v_help: pic('s237_street', { view: [720, 130, 1200, 900] }),

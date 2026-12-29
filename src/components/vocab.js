@@ -11,6 +11,11 @@ const wordOf = id => WORDS.find(w => w.id === id);
 const tick = () => h('span', { class: 'tick', html: ICON.check });
 const speakerBtn = (label, onclick) => h('button', { class: 'speaker-btn', type: 'button', 'aria-label': label, onclick, html: ICON.sound });
 
+// "Watch out / Look out" may only break after the slash, so it never takes more than two lines
+const noOrphanSlash = t => (t.includes(' / ') ? t.split(' / ').map(x => x.replace(/ /g, '\u00A0')).join('\u00A0/ ') : t);
+// a Listen button with the words on it, so the whole pill can be tapped
+const listenPill = (ctx, id, label) => { const b = h('button', { class: 'say-listen', type: 'button', 'aria-label': label, onclick: () => playAll(ctx, [id], b), html: ICON.sound }, h('span', { text: ctx.line(id).text })); return b; };
+
 async function playAll(ctx, ids, btn) {
   if (btn) btn.classList.add('playing');
   let last = { ok: true };
@@ -47,24 +52,29 @@ export function vocabCard(ctx) {
     h('span', { class: 'flip-in' },
       h('span', { class: 'flip-face flip-front' }, h('span', { html: PICTO[w.pictogram] }), h('b', { text: w.word })),
       h('span', { class: 'flip-face flip-back' }, panes)));
-  const listenBtn = speakerBtn(`Listen to ${w.say}`, () => play());
-  const meaning = h('p', { class: 'meaning', 'aria-live': 'polite', text: 'Listen to the warning…' });
-  const backBtn = h('button', { class: 'btn primary', type: 'button', text: 'Back to cards', onclick: () => ctx.goTo(screen.hub), hidden: true });
+  // one Listen button per recording, as on the say card (2.2.8); each lights up while its own words play
+  const listenBtns = w.audio.map(a => listenPill(ctx, a, `Listen: ${ctx.line(a).text}`));
+  const meaning = h('p', { class: 'meaning wait', 'aria-live': 'polite', text: 'Listen to the warning…' });
   const nextW = WORDS.find(x => x.id !== w.id && !store.isComplete(x.screenId));
-  const nextBtn = h('button', { class: 'btn ghost', type: 'button', text: 'Next card', hidden: true, onclick: () => ctx.goTo((WORDS.find(x => x.id !== w.id && !store.isComplete(x.screenId)) || {}).screenId || screen.hub) });
-  ctx.el.append(h('div', { class: 'lay even' }, h('div', { class: 'col' }, flip),
-    h('section', { class: 'box col' }, h('div', { class: 'speaker' }, listenBtn, h('div', { class: 'speaker-txt' }, h('b', { text: 'Listen' }), h('span', { text: 'Tap to hear it again.' }))), meaning, h('div', { class: 'row' }, backBtn, nextBtn))));
+  // the way forward is the dark button: the next card while there is one, then back to the cards
+  const backBtn = h('button', { class: 'btn ' + (nextW ? 'ghost' : 'primary'), type: 'button', text: 'Back to cards', onclick: () => ctx.goTo(screen.hub), hidden: true });
+  const nextBtn = h('button', { class: 'btn primary', type: 'button', text: 'Next card', hidden: true, onclick: () => ctx.goTo((WORDS.find(x => x.id !== w.id && !store.isComplete(x.screenId)) || {}).screenId || screen.hub) });
+  ctx.el.append(h('div', { class: 'lay lay-word fill' }, h('div', { class: 'col' }, flip),
+    h('section', { class: 'box col word-box' },
+      h('div', { class: 'word-main' }, h('b', { class: 'word-name', text: noOrphanSlash(w.word) }), meaning, h('div', { class: 'say-spk' }, listenBtns)),
+      h('div', { class: 'row' }, backBtn, nextBtn))));
 
   function reveal() {
     flip.classList.add('flipped'); flip.disabled = false;
-    const [head, rest] = w.meaning.split(' – ');
-    meaning.innerHTML = `<b>${esc(head)}</b> – ${esc(rest)}`;
+    meaning.textContent = w.meaning.split(' – ')[1];   // the word itself is the heading above it
+    meaning.classList.remove('wait');
     backBtn.hidden = false; nextBtn.hidden = !nextW;
     store.addUnique('exposedWordIds', w.id);
     ctx.complete({ wordId: w.id }, { silent: true });
   }
   async function play() {
-    const r = await playAll(ctx, w.audio, listenBtn);
+    let r = { ok: true };
+    for (const [i, a] of w.audio.entries()) { r = await playAll(ctx, [a], listenBtns[i]); if (r.cancelled) break; }
     // audio first, then the back of the card (text fallback still reveals the meaning)
     if (!flip.classList.contains('flipped') && !r.cancelled) reveal();
   }
@@ -75,9 +85,6 @@ export function vocabCard(ctx) {
 }
 
 // ---- 2.2.8 listen and say (six subrounds) -------------------------------------------
-// "Watch out / Look out" may only break after the slash, so it never takes more than two lines
-const noOrphanSlash = t => (t.includes(' / ') ? t.split(' / ').map(x => x.replace(/ /g, '\u00A0')).join('\u00A0/ ') : t);
-
 export function vocabSay(ctx) {
   const { screen, store } = ctx;
   const rounds = screen.subrounds;
@@ -106,11 +113,7 @@ export function vocabSay(ctx) {
     renderStrip();
     const r = rounds[cur], w = wordOf(r.wordId);
     host.innerHTML = '';
-    const btns = w.audio.map(a => {
-      // one button per example, with its words on it, so the whole pill can be tapped
-      const b = h('button', { class: 'say-listen', type: 'button', 'aria-label': `Listen to the example: ${ctx.line(a).text}`, onclick: () => playAll(ctx, [a], b), html: ICON.sound }, h('span', { text: ctx.line(a).text }));
-      return b;
-    });
+    const btns = w.audio.map(a => listenPill(ctx, a, `Listen to the example: ${ctx.line(a).text}`));
     const card = [h('span', { class: 'say-pic', html: PICTO[w.pictogram] }), h('b', { class: 'say-word', text: noOrphanSlash(w.word) }), h('div', { class: 'say-spk' }, btns)];
     const nextBtn = h('button', { class: 'btn primary say-next', type: 'button', hidden: true });
     const rec = createRecorder(ctx, {
@@ -163,9 +166,9 @@ export function vocabMatch(ctx) {
   const grid = h('div', { class: 'pic-grid six', role: 'group', 'aria-label': 'Action pictures' });
   const transcript = h('div', {});
   const nextBtn = h('button', { class: 'btn primary', type: 'button', hidden: true, text: 'Next warning' });
-  ctx.el.append(h('div', { class: 'lay lay-match' },
+  ctx.el.append(h('div', { class: 'lay lay-match fill' },
     h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, spTxt), transcript, h('div', { class: 'row' }, nextBtn)),
-    h('section', { class: 'box' }, h('p', { class: 'act-hint', text: 'Tap the picture that shows what to do.' }), grid)));
+    h('section', { class: 'box match-pics' }, h('p', { class: 'act-hint', text: 'Tap the picture that shows what to do.' }), grid)));
   const cards = {};
   resp.positions.forEach((id, i) => {
     const c = screen.choices.find(x => x.id === id);

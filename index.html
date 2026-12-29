@@ -27,10 +27,15 @@
     <header class="stage-head">
       <button class="icon-btn light" id="backBtn" type="button" title="Back to the stages" aria-label="Back to the stages"></button>
       <div class="dots" id="stDots" aria-hidden="true"></div>
-      <div class="st-title"><h1 id="stName"></h1><span class="sr-only" id="stWhere"></span></div>
+      <div class="st-title"><h1 id="stName"></h1><span class="st-chip" id="stChip"></span><span class="sr-only" id="stWhere"></span></div>
       <div class="audio-btns">
+        <!-- on the narrator's own screen only -->
+        <button class="icon-btn light nar-tool" id="nWordsBtn" type="button" title="Read her words" aria-label="Read her words"></button>
+        <button class="icon-btn light nar-tool" id="nAgainBtn" type="button" title="Start again" aria-label="Start again"></button>
+        <button class="icon-btn light nar-tool" id="nPauseBtn" type="button" title="Pause" aria-label="Pause"></button>
         <button class="icon-btn light" id="listenBtn" type="button" title="Listen again" aria-label="Listen again"></button>
         <button class="icon-btn light" id="ccBtn" type="button" title="Captions" aria-label="Captions" aria-pressed="false"></button>
+        <button class="icon-btn light" id="nSoundBtn" type="button" title="Turn the sound off" aria-label="Turn the sound off"></button>
         <button class="icon-btn light fs-btn" type="button" data-act="fullscreen" title="Full screen" aria-label="Full screen"></button>
       </div>
     </header>
