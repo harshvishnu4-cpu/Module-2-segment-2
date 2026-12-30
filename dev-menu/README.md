@@ -1,6 +1,6 @@
 # Testing menu (dev only)
 
-A hamburger menu in the top-left corner for jumping to any page while testing. It is not part of the learner's build and must be removed before release, because it shows screen IDs.
+A hamburger menu at the top edge for jumping to any page while testing. It is not part of the learner's build and must be removed before release, because it shows screen IDs.
 
 ## Files
 

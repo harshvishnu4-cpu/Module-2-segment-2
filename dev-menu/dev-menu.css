@@ -1,9 +1,9 @@
 /* DEV ONLY — styles for the page-jump menu. Loaded by dev-menu.js; delete with the folder. */
 
-/* A tab in the top-left corner. On a desktop window it sits on the dark frame, above the page's own header. */
-.devmenu { position: fixed; top: 0; left: 0; z-index: 1000; font: 600 13px/1.2 var(--font, system-ui, sans-serif); color: #0E1A40; }
+/* A tab at the top edge, right of the middle: the free part of the page's own header (back button and stage name at the left, tools at the right). */
+.devmenu { position: fixed; top: 0; left: 56%; z-index: 1000; font: 600 13px/1.2 var(--font, system-ui, sans-serif); color: #0E1A40; }
 
-.devmenu-btn { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 10px; border: 0; border-radius: 0 0 12px 0; background: #F5B83D; color: #0E1A40; font: inherit; font-weight: 800; letter-spacing: .02em; cursor: pointer; }
+.devmenu-btn { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 10px; border: 0; border-radius: 0 0 12px 12px; background: #F5B83D; color: #0E1A40; font: inherit; font-weight: 800; letter-spacing: .02em; cursor: pointer; }
 .devmenu-btn:hover { background: #FFCB5C; }
 .devmenu-btn:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .devmenu-btn[aria-expanded="true"] { background: #fff; }
@@ -32,7 +32,7 @@
 
 /* Tablet, phone and short windows: the page's own back button is in the corner, so the tab gets a strip of its own above the page. */
 @media (max-width: 900px), (max-height: 559px) {
-  .devmenu { position: sticky; height: 30px; background: #0E1A40; }
+  .devmenu { position: sticky; left: 0; height: 30px; background: #0E1A40; }
   .devmenu-item { min-height: 40px; }
 }
 

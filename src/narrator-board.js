@@ -1,7 +1,7 @@
 // The narrator's own screen: she stands in the middle of a plain light screen and speaks. Her words are in a caption at
 // the foot of the screen, one sentence at a time, with the word she is saying highlighted. Skip (bottom right) goes on
-// at any time and reads Continue once she has finished. The header carries the stage number and, for this screen only,
-// the words, start again, pause and sound (app.js: narratorOnStage). Used for
+// at any time and reads Continue once she has finished. The header carries, for this screen only,
+// the words, pause and start again (app.js: narratorOnStage). Used for
 //   - the segment opening on the first screen (components/story.js): the welcome and the four goals
 //   - every later stage opening (stageOpener below, called from app.js): the narrator line the script already
 //     gives that stage's first screen. No new words are spoken.
@@ -12,8 +12,9 @@ import { LIPSYNC } from './content/lipsync.js';
 // The sentences of one narrator line.
 export const sentencesOf = text => (String(text).match(/[^.!?]+[.!?]+[’'”"]?/g) || [String(text)]).map(s => s.trim()).filter(Boolean);
 
-// The caption: follows the voice (the recording's own playing position; by the clock for the device voice or text only).
-function caption(host, audio) {
+// Her words in `host`, following the voice (the recording's own playing position; by the clock for the device voice or text only).
+// One sentence at a time on her own screen; the whole line at once in the instruction bar (whole: true).
+export function followWords(host, audio, { whole = false } = {}) {
   let line = null, raf = 0, shown = -1;
   const open = ev => {
     const words = ev.text.split(/\s+/), chars = ev.text.length;
@@ -23,7 +24,7 @@ function caption(host, audio) {
       let n = 0; starts = words.map(w => { const at = n / chars * total; n += w.length + 1; return at; });
     }
     let n = 0;
-    const sentences = sentencesOf(ev.text).map(s => { const first = n; n += s.split(/\s+/).length; return { first, end: n }; });
+    const sentences = (whole ? [ev.text] : sentencesOf(ev.text)).map(s => { const first = n; n += s.split(/\s+/).length; return { first, end: n }; });
     line = { words, starts, sentences, file: ev.method === 'file', ms: 0, last: performance.now() };
     shown = -1; cancelAnimationFrame(raf); tick(line.last);
   };
@@ -42,11 +43,10 @@ function caption(host, audio) {
     raf = requestAnimationFrame(tick);
   };
   const close = () => { line = null; cancelAnimationFrame(raf); for (const e of host.children) e.classList.remove('now'); };   // the last sentence stays, with nothing highlighted
-  const off = audio.on(ev => { if (ev.type !== 'voice') return; if (ev.state === 'playing' && ev.speaker === 'narrator') open(ev); else if (ev.state === 'idle') close(); });
-  return { clear() { close(); host.hidden = true; host.replaceChildren(); }, destroy() { off(); close(); } };
+  return { open, close, clear() { close(); host.hidden = true; host.replaceChildren(); }, destroy: close };
 }
 
-// lines: [{ id, log }] in the order she says them (log: false keeps a line out of her panel in the dock).
+// lines: [{ id, log }] in the order she says them (log: false: the line is for this screen only).
 // run() resolves when the learner presses Skip or Continue, or when alive() turns false.
 export function narratorScreen(ctx, { heading, lines }) {
   const { audio } = ctx;
@@ -57,10 +57,10 @@ export function narratorScreen(ctx, { heading, lines }) {
     h('h2', { class: 'sr-only', text: heading }),
     h('div', { class: 'nboard-fig', role: 'img', 'aria-label': 'The narrator' }, figHost),
     words, go);
-  let figure = null, cap = null, over = false;
+  let figure = null, cap = null, offVoice = null, over = false;
   const destroy = () => {
     if (over) return; over = true;
-    if (figure) figure.destroy(); if (cap) cap.destroy();
+    if (figure) figure.destroy(); if (offVoice) offVoice(); if (cap) cap.destroy();
     audio.resumeVoice(); ctx.narratorOnStage(false); el.remove();
   };
   ctx.onCleanup(destroy);
@@ -74,7 +74,8 @@ export function narratorScreen(ctx, { heading, lines }) {
         restart() { round++; ctx.stopVoice(); audio.resumeVoice(); }
       });
       figure = narratorFigure(figHost, { audio, reduced: ctx.reduced });
-      cap = caption(words, audio);
+      cap = followWords(words, audio);
+      offVoice = audio.on(ev => { if (ev.type !== 'voice') return; if (ev.state === 'playing' && ev.speaker === 'narrator') cap.open(ev); else if (ev.state === 'idle') cap.close(); });
       go.onclick = () => { pressed = true; ctx.stopVoice(); audio.resumeVoice(); };
       while (alive() && !pressed) {
         const my = round, on = () => alive() && !pressed && my === round;

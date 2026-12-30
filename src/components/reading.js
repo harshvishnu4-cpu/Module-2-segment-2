@@ -49,17 +49,15 @@ export function reading(ctx) {
   area.addEventListener('input', () => { clearTimeout(saveT); saveT = setTimeout(() => store.saveResponse(screen.id, { prediction: area.value.trim() }), 400); });
   ctx.onCleanup(() => { clearTimeout(saveT); if (area.value.trim() !== (resp.prediction || '')) store.saveResponse(screen.id, { prediction: area.value.trim() }); });
   const go = h('button', { class: 'btn primary', type: 'button', text: 'Read the passage' });
-  const step = h('p', { class: 'act-hint', text: 'Before you read' });
   const info = h('p', { class: 'note', text: 'There is no right or wrong answer here. This is not scored.' });
   // The picture sits with the question, so the passage card holds only the text (as in the reference reading card).
   const ship = h('div', { class: 'ship', html: sceneMarkup(sceneSpec('art_ship_radio'), { title: 'A sailor on a boat in a storm calls “Mayday, Mayday, Mayday” on the radio.' }) });
-  const side = h('section', { class: 'box col predict fit-in' }, ship, step, h('label', { class: 'predict-q', for: 'predictText', text: READING.prediction }), area, info, h('div', { class: 'row' }, go));
+  const side = h('section', { class: 'box col predict fit-in' }, ship, h('label', { class: 'predict-q', for: 'predictText', text: READING.prediction }), area, info, h('div', { class: 'row' }, go));
   ctx.el.append(h('div', { class: 'lay lay-read fill' }, panel, side));
 
   function reveal(focus) {
     passage.hidden = false; readBtn.hidden = false; hold.remove();
-    step.textContent = 'Now read';
-    info.textContent = 'Read the passage. You can also listen to it.';
+    info.hidden = true;
     go.textContent = 'I have finished reading';
     go.onclick = () => { store.saveResponse(screen.id, { prediction: area.value.trim(), predictionGiven: !!area.value.trim(), read: true }); go.disabled = true; ctx.complete({ predictionGiven: !!area.value.trim() }, { title: 'Good reading', text: 'The passage stays with you for the next questions.' }); };
     if (focus) passage.focus({ preventScroll: true });
@@ -82,7 +80,7 @@ export function mcq(ctx) {
   const opts = {};
   const row = h('div', { class: 'opts', role: 'group', 'aria-label': screen.instruction }, screen.choices.map(c => (opts[c.id] = h('button', { class: 'opt', type: 'button', disabled: true, 'data-choice': c.id, onclick: () => choose(c.id) },
     h('span', { class: 'badge', text: c.id }), h('span', { text: c.label }), h('span', { class: 'mark' })))));
-  ctx.el.append(h('div', { class: 'lay fill-cq fit-in' }, readAgain(ctx), h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Choose one answer.' }), row)));
+  ctx.el.append(h('div', { class: 'lay fill-cq fit-in' }, readAgain(ctx), h('section', { class: 'box col' }, row)));
   const setOpts = on => { for (const [id, b] of Object.entries(opts)) b.disabled = !on || tried.has(id); };
   const showRight = () => { opts[screen.correctId].classList.add('good'); opts[screen.correctId].querySelector('.mark').innerHTML = ICON.check; for (const [k, b] of Object.entries(opts)) if (k !== screen.correctId) b.classList.add('dim'); };
 
@@ -127,7 +125,7 @@ export function reasonSort(ctx) {
   const count = h('span', { class: 'note', 'aria-live': 'polite' });
   const box = h('div', { class: 'sort-box', role: 'group', 'aria-label': `${screen.boxLabel} Answer box, ${SLOTS} places.` }, h('h3', { text: screen.boxLabel }), slotsEl);
   ctx.el.append(h('div', { class: 'lay fill-cq fit-in' }, readAgain(ctx),
-    h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Drag a card into the box, or tap it. Tap a card in the box to take it out.' }), box, bankEl, h('div', { class: 'row act-row' }, count, check))));
+    h('section', { class: 'box col' }, h('p', { class: 'act-hint', text: 'Tap or drag three cards into the box.' }), box, bankEl, h('div', { class: 'row act-row' }, count, check))));
 
   function chip(id, where) {
     const c = byId[id], inSlot = where === 'slot';
@@ -155,7 +153,6 @@ export function reasonSort(ctx) {
     check.disabled = locked || busy || placed.length !== SLOTS;
     check.hidden = locked;
     count.textContent = locked ? '' : `${placed.length} of ${SLOTS} chosen`;
-    ctx.setSub(`${placed.length}/${SLOTS}`);
     if (focusId) { const el = ctx.el.querySelector(`button[data-chip="${focusId}"]`) || (placed.length === SLOTS ? check : bankEl.querySelector('button:not(:disabled)')); if (el) el.focus({ preventScroll: true }); }
   }
   function persist() { store.saveResponse(screen.id, { placed: placed.slice() }); }
@@ -222,7 +219,7 @@ export function compare(ctx) {
     const pick = h('button', { class: 'btn primary', type: 'button', disabled: true, 'data-choice': c.id, text: `Choose ${c.id}`, onclick: () => choose(c.id) });
     cards[c.id] = { el: h('div', { class: 'ab' }, h('span', { class: 'letter', text: c.id }), sp, status, tr, pick), sp, status, tr, pick };
   }
-  const hint = h('p', { class: 'act-hint', 'aria-live': 'polite', text: 'Listen to A and B first.' });
+  const hint = h('p', { class: 'act-hint', role: 'status', hidden: true })   // only when a sound did not play: the bar at the top says what to do;
   const wordsBtn = h('button', { class: 'link-btn', type: 'button', hidden: true, text: 'Show the words (supported practice)', onclick: () => { store.saveResponse(screen.id, { supported: true }); showTranscripts(); refresh(); } });
   ctx.el.append(h('div', { class: 'lay lay-cmp fill-cq' }, h('div', { class: 'col' }, sceneEl),
     h('section', { class: 'col cmp-side fit-in' }, hint, h('div', { class: 'ab-row' }, cards.A.el, cards.B.el), wordsBtn)));
@@ -235,9 +232,8 @@ export function compare(ctx) {
       c.pick.hidden = state === 'resolved';
       c.status.textContent = heard.has(id) ? 'Heard' : '';
     }
-    const ready = heard.size === screen.choices.length || (!!resp.supported && shown);
-    if (state === 'awaiting') hint.textContent = ready ? 'Which one helps you act sooner?' : failed && !busy ? 'The sound did not play. Tap a speaker to try again.' : 'Listen to A and B first.';
-    else if (state === 'resolved') hint.textContent = 'Tap a speaker to hear it again.';
+    const stuck = state === 'awaiting' && failed && !busy && heard.size < screen.choices.length && !shown;
+    hint.hidden = !stuck; hint.textContent = stuck ? 'The sound did not play. Tap a speaker to try again.' : '';
     wordsBtn.hidden = !(state === 'awaiting' && !shown && !(resp.attempts) && (support() || failed));
   }
   function showTranscripts() {

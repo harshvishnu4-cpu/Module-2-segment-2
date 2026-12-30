@@ -34,11 +34,7 @@ export function vocabHub(ctx) {
     grid.append(h('button', { class: 'vcard' + (seen(w) ? ' seen' : ''), type: 'button', 'aria-label': `${w.say}${seen(w) ? ', explored' : ''}`, onclick: () => ctx.goTo(w.screenId) },
       tick(), h('span', { html: PICTO[w.pictogram] }), h('b', { text: w.word })));
   }
-  const nextCard = WORDS.find(w => !seen(w));
-  const foot = h('div', { class: 'hub-foot row center' }, h('span', { text: `${count()} of 6 cards explored` }),
-    nextCard ? h('button', { class: 'btn ghost', type: 'button', text: 'Open the next card', onclick: () => ctx.goTo(nextCard.screenId) }) : null);
-  ctx.el.append(h('div', { class: 'hub' }, h('div', { class: 'hub-bg', html: sceneMarkup(sceneSpec(screen.visual)).replace('xMidYMid meet', 'none') }), grid, foot));
-  ctx.setSub(`${count()}/6`);
+  ctx.el.append(h('div', { class: 'hub' }, h('div', { class: 'hub-bg', html: sceneMarkup(sceneSpec(screen.visual)).replace('xMidYMid meet', 'none') }), grid));
   if (count() === WORDS.length) ctx.complete({ explored: 6 }, { title: 'All six cards explored', text: 'Next, say the warning words.' });
   else if (!store.response(screen.id).introHeard) ctx.say(screen.audio.intro).then(r => { if (r.ok) store.saveResponse(screen.id, { introHeard: true }); });
 }
@@ -80,7 +76,6 @@ export function vocabCard(ctx) {
   }
   flip.addEventListener('click', () => { if (flip.classList.contains('revealed-once') || flip.classList.contains('flipped')) { flip.classList.add('revealed-once'); flip.classList.toggle('flipped'); } });
   ctx.setListen(play);
-  ctx.setSub(w.say);
   if (ctx.review) { reveal(); } else ctx.wait(350).then(play);
 }
 
@@ -103,13 +98,10 @@ export function vocabSay(ctx) {
       strip.append(h('button', { class: 'vcard small' + (done(r) ? ' seen' : '') + (i === cur ? ' cur' : ''), type: 'button', 'aria-label': `${w.say}${done(r) ? ', said' : ''}`, 'aria-current': i === cur ? 'true' : null, onclick: () => { cur = i; renderRound(); } },
         tick(), h('span', { html: PICTO[w.pictogram] }), h('b', { text: noOrphanSlash(w.say) })));
     });
-    const n = rounds.filter(done).length;
-    ctx.setSub(`${n}/6`);
   }
 
   function renderRound() {
     ctx.stopVoice();
-    ctx.narratorToStart();   // a new word: the narrator shows “Listen to the word…” again, not the line about the last recording
     renderStrip();
     const r = rounds[cur], w = wordOf(r.wordId);
     host.innerHTML = '';
@@ -117,7 +109,7 @@ export function vocabSay(ctx) {
     const card = [h('span', { class: 'say-pic', html: PICTO[w.pictogram] }), h('b', { class: 'say-word', text: noOrphanSlash(w.word) }), h('div', { class: 'say-spk' }, btns)];
     const nextBtn = h('button', { class: 'btn primary say-next', type: 'button', hidden: true });
     const rec = createRecorder(ctx, {
-      maxSeconds: screen.recorder.maxSeconds, prompt: `Say: ${w.say}`,
+      maxSeconds: screen.recorder.maxSeconds, prompt: `Say: ${w.say}`, card: true,
       onSubmit: async res => {
         const first = !done(r);
         store.saveResponse(screen.id, { mode: res.mode, attempts: res.attempts, completed: true, selfCompared: true }, r.id);
@@ -162,13 +154,13 @@ export function vocabMatch(ctx) {
   const done = r => !!store.round(screen.id, r.id).completed;
   let cur = order.findIndex(r => !done(r));
   const speaker = speakerBtn('Play the warning', () => play());
-  const spTxt = h('div', { class: 'speaker-txt' }, h('b', { text: 'Listen' }), h('span', { text: 'Tap to hear the warning again.' }));
+  const spTxt = h('div', { class: 'speaker-txt' }, h('b', { text: 'Listen' }));
   const grid = h('div', { class: 'pic-grid six', role: 'group', 'aria-label': 'Action pictures' });
   const transcript = h('div', {});
   const nextBtn = h('button', { class: 'btn primary', type: 'button', hidden: true, text: 'Next warning' });
   ctx.el.append(h('div', { class: 'lay lay-match fill-cq' },
     h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, spTxt), transcript, h('div', { class: 'row' }, nextBtn)),
-    h('section', { class: 'box match-pics' }, h('p', { class: 'act-hint', text: 'Tap the picture that shows what to do.' }), grid)));
+    h('section', { class: 'box match-pics' }, grid)));
   const cards = {};
   resp.positions.forEach((id, i) => {
     const c = screen.choices.find(x => x.id === id);
@@ -183,7 +175,7 @@ export function vocabMatch(ctx) {
   function summary() {
     ctx.setSub('6/6');
     transcript.innerHTML = ''; nextBtn.hidden = true; speaker.disabled = true;
-    spTxt.firstChild.textContent = 'All six matched'; spTxt.lastChild.textContent = 'Each picture shows its warning word.';
+    spTxt.firstChild.textContent = 'All six matched';
     for (const [id, b] of Object.entries(cards)) {
       const w = wordOf(id);
       b.disabled = true; b.className = 'pic-opt good'; b.querySelector('.mark').innerHTML = ICON.check;
@@ -215,7 +207,7 @@ export function vocabMatch(ctx) {
     if (correct) {
       cards[id].classList.add('good'); cards[id].querySelector('.mark').innerHTML = ICON.check;
       for (const [k, b] of Object.entries(cards)) if (k !== id) b.classList.add('dim');
-      transcript.innerHTML = `<div class="transcript"><small>The warning</small>${esc(`“${ctx.line(r.audio).text}”`)}</div>`;
+      transcript.innerHTML = `<div class="transcript">${esc(`“${ctx.line(r.audio).text}”`)}</div>`;
       ctx.audio.tone('ok');
       ctx.feedback({ kind: 'good', text: ctx.line(r.feedback).text });
       await ctx.say(r.feedback);

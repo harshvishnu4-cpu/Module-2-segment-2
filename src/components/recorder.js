@@ -15,7 +15,7 @@ import { UI } from '../content/segment2.js';
 
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', onSubmit, onStart }) {
+export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', card = false, onSubmit, onStart }) {
   const rec = new Recorder();
   let state = 'idle', attempts = 0, url = null, mode = null, locked = false, lockText = '', compare = null, modelReplays = 0, busy = false;
   // the answer bar (sits on the picture) and the row under the picture
@@ -36,7 +36,6 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', 
   ctx.onCleanup(() => rec.dispose());
 
   const btn = (label, icon, onclick, cls = 'ghost', attrs = {}) => h('button', { class: 'btn ' + cls, type: 'button', onclick, html: `${icon || ''}<span>${label}</span>`, ...attrs });
-  const limit = `Up to ${maxSeconds} seconds. Your recording stays on this device.`;
   mic.addEventListener('click', () => { if (state === 'recording') rec.stop(); else startRecording(); });
 
   function set(next, extra = {}) { state = next; render(extra); }
@@ -90,19 +89,17 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', 
     text.classList.toggle('ph', state === 'idle' && !unsupported);
     if (state === 'idle') {
       say(unsupported ? 'Recording is not available here.' : locked ? (lockText || 'Listen first…') : prompt);
-      hint.textContent = limit;
-      acts.append(btn(UI.practiseAloud, '', () => { mode = 'aloud'; set('aloud'); }, 'ghost', { 'data-act': 'aloud-link', disabled: locked }));
+      // the way to answer without a microphone is a quiet link: under the picture, or in the card under its bar
+      (card ? acts : note).append(h('button', { class: 'link-btn quiet', type: 'button', 'data-act': 'aloud-link', disabled: locked, text: UI.practiseAloud, onclick: () => { mode = 'aloud'; set('aloud'); } }));
     } else if (state === 'permission') {
       say('Waiting for the microphone…');
-      hint.textContent = 'Choose “Allow” if your browser asks.';
+      hint.textContent = 'Choose “Allow” if your browser asks. Your recording stays on this device.';
     } else if (state === 'recording') {
       say('Recording… Tap the mic to stop.');
       time.textContent = `0:00 / ${mmss(maxSeconds * 1000)}`;
-      hint.textContent = limit;
       mic.focus({ preventScroll: true });
     } else if (state === 'review') {
       say('Your recording is ready.');
-      hint.textContent = 'Tap the mic to record again.';
       acts.append(btn('Listen', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }), btn('Use this recording', '', submit, 'primary', { 'data-act': 'submit' }));
       acts.querySelector('[data-act="submit"]').focus({ preventScroll: true });
     } else if (state === 'aloud') {
@@ -114,7 +111,7 @@ export function createRecorder(ctx, { maxSeconds = 15, prompt = 'Tap to speak', 
     } else if (state === 'compare') {
       say(mode === 'aloud' ? 'Say it again and compare with the example.' : UI.compare);
       // the example's words under the picture; a caller that already shows them beside its own speaker leaves html out
-      if (compare.html) note.append(h('div', { class: 'transcript model', html: `<small>${compare.label || 'Example'}</small>${compare.html}` }));
+      if (compare.html) note.append(h('div', { class: 'transcript model', html: `${compare.bare ? '' : `<small>${compare.label || 'Example'}</small>`}${compare.html}` }));
       if (url && mode === 'recorded') acts.append(btn('My recording', ICON.play, playMine, 'ghost', { 'data-act': 'play-mine' }));   // (append(null) would print the word "null")
       acts.append(btn('Example', ICON.sound, playModel, 'ghost', { 'data-act': 'play-model' }));
     } else if (state === 'error') {

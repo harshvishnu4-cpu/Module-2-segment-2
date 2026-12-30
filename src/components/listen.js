@@ -15,12 +15,11 @@ export function listenIntro(ctx) {
   const { screen } = ctx;
   const steps = [['ear', 'You will hear eight warnings.'], ['wave', 'Listen for the important word.'], ['hand', 'Choose the picture that shows what to do.']]
     .map(([ic, text]) => h('li', { class: 'step' }, h('span', { html: ICON[ic] }), text));
-  const demoSpeaker = h('div', { class: 'speaker' }, h('span', { class: 'speaker-btn demo', 'aria-hidden': 'true', html: ICON.sound }), h('div', { class: 'speaker-txt' }, h('b', { text: 'Listen' }), h('span', { text: 'The warning plays once.' })));
+  const demoSpeaker = h('div', { class: 'speaker' }, h('span', { class: 'speaker-btn demo', 'aria-hidden': 'true', html: ICON.sound }), h('div', { class: 'speaker-txt' }, h('b', { text: 'The warning plays once' })));
   const cards = h('div', { class: 'pic-grid', 'aria-hidden': 'true' }, [1, 2, 3, 4].map(n => h('div', { class: 'pic-opt blank' }, h('span', { class: 'num', text: String(n) }), h('span', { class: 'q', html: ICON.hand }))));
   ctx.el.append(h('div', { class: 'lay lay-intro' },
     h('section', { class: 'box col' }, demoSpeaker, h('ol', { class: 'steps' }, steps)),
-    h('section', { class: 'box' }, h('p', { class: 'act-hint', text: 'Four pictures. One shows what to do.' }), cards)));
-  ctx.setSub('0/8');
+    h('section', { class: 'box' }, cards)));
   const run = async () => {
     steps.forEach(s => s.classList.remove('on'));
     const p = ctx.say(screen.audio.intro);
@@ -48,8 +47,6 @@ export function listen(ctx) {
   const tried = new Set(resp.wrongIds || []);
 
   const sceneEl = h('div', { class: 'scene' }, h('div', { class: 'scene-host' }));
-  const chip = h('div', { class: 'scene-chip', hidden: true });   // used for "Safe action" only: the round number is in the instruction bar
-  sceneEl.append(chip);
   ctx.makeScene(sceneEl.firstChild, screen.visual, { title: screen.title });
   const speaker = speakerBtn('Play the warning', () => replay());
   const spTitle = h('b', {}), spHint = h('span', {});
@@ -65,28 +62,27 @@ export function listen(ctx) {
   ctx.el.append(h('div', { class: 'lay lay-listen' },
     h('div', { class: 'col' }, sceneEl, h('section', { class: 'box col' }, h('div', { class: 'speaker' }, speaker, h('div', { class: 'speaker-txt' }, spTitle, spHint)), transcript, wordsBtn)),
     h('section', { class: 'box' }, grid)));
-  ctx.setSub(`${screen.round}/${screen.of}`);
 
   const setCards = on => { for (const [id, b] of Object.entries(cards)) b.disabled = !on || tried.has(id); };
   const mark = (id, cls, icon) => { cards[id].classList.add(cls); cards[id].querySelector('.mark').innerHTML = icon; };
   function revealTranscript() {
-    transcript.innerHTML = `<div class="transcript"><small>The warning</small>“${markWords(warn.text, screen.keywords || [])}”</div>${resp.supported ? `<p class="note" style="margin-top:8px">${esc(ctx.ui.supportedNote)}</p>` : ''}`;
+    transcript.innerHTML = `<div class="transcript">“${markWords(warn.text, screen.keywords || [])}”</div>${resp.supported ? `<p class="note" style="margin-top:8px">${esc(ctx.ui.supportedNote)}</p>` : ''}`;
   }
   function markSupported() { if (!resp.supported) store.saveResponse(screen.id, { supported: true }); }
 
   function refresh() {
     const attempts = resp.attempts || 0, used = resp.replaysUsed || 0;
-    let can = false, title = 'Listen…', hint = 'The warning is playing.';
-    if (state === 'intro') { title = 'Get ready'; hint = 'The warning will play once.'; }
-    else if (state === 'resolved') { can = true; title = 'Listen again'; hint = 'Tap to hear the warning.'; }
+    let can = false, title = 'Listen…', hint = '';
+    if (state === 'intro') { title = 'Get ready'; }
+    else if (state === 'resolved') { can = true; title = 'Listen again'; }
     else if (state === 'awaiting' && attempts === 0) {
       can = audioFailed || support();
       title = audioFailed ? 'Play the warning' : 'Choose the action';
-      hint = audioFailed ? 'The sound did not play. Tap to try again.' : can ? 'Replay is on in transcript support mode.' : 'Tap the picture that shows what to do.';
+      hint = audioFailed ? 'The sound did not play. Tap to try again.' : can ? 'Replay is on in transcript support mode.' : '';
     } else if (state === 'awaiting') {
       can = used < 1 || support();
       title = can ? 'Listen again' : 'Replay used';
-      hint = can ? 'You can replay the warning once.' : 'Choose the action.';
+      hint = can ? 'You can replay the warning once.' : '';
     } else if (state === 'reviewing') { title = 'Listen…'; hint = ''; }
     speaker.disabled = !can || busy;
     speaker.setAttribute('aria-label', can ? 'Play the warning again' : 'Warning speaker');
@@ -128,7 +124,6 @@ export function listen(ctx) {
     const safeSpec = sceneSpec(screen.safeAnim);
     // the answer picture is 3:2 and the scene 16:9: it is shown whole, on a soft blurred copy of itself
     if (safeSpec.size) over.prepend(h('img', { class: 'safe-fill', src: Object.values(safeSpec.frames)[0], alt: '' }));
-    chip.textContent = 'Safe action'; chip.hidden = false;
     const p = sc2.get('p'), end = p && p.pose;
     const animate = !instant && !ctx.reduced && (p || safeSpec.frames);
     if (animate && p) sc2.set('p', { pose: 'stand' });

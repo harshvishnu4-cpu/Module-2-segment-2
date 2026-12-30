@@ -1,86 +1,48 @@
-// Narrator panel (bottom dock). Shows what the narrator says on the current screen, one line at a time:
-// the line is on screen as soon as the screen opens, and the panel follows the voice as each new line is spoken.
-// Back / Next step through the lines said so far, the speaker button plays the shown line again, and Hide folds
-// the panel away (the choice is remembered). The panel is part of the dock, so it never covers the stage.
-// At the segment opening the narrator has her own screen (components/story.js); the panel stays away meanwhile.
+// The narrator in the instruction bar. The bar under the header is the one place for words about the task:
+//   - it shows the screen's instruction
+//   - while the narrator speaks it shows her words instead, with the word she is saying highlighted and her small
+//     talking portrait beside them; then the instruction comes back
+//   - on screens whose task is in her line (`taskLine` in the content file: "Someone is about to touch a hot pan.
+//     Warn them."), her line is the instruction and stays
+// A line she says while the feedback bar is up is not shown here: its words are already in that bar.
 //
-// Audio hook: a step with a `line` ID is spoken from assets/audio/<dir>/<line ID>.mp3 through the audio manager
-// (device voice if the file is missing), exactly like every other line. A step with only `text` has no voice.
-// Only lines whose speaker is the narrator ever come here, so an assessed warning can never be shown.
-import { LINES, NARRATION, narratorSeed } from './content/segment2.js';
+// Audio hook: a line ID is spoken from assets/audio/<dir>/<line ID>.mp3 through the audio manager (device voice if the
+// file is missing). Only lines whose speaker is the narrator ever come here, so an assessed warning can never be shown.
+import { LINES } from './content/segment2.js';
 import { narratorPortrait } from './narrator-figure.js';
-import { ICON } from './art/icons.js';
+import { followWords } from './narrator-board.js';
 import { $ } from './engine/dom.js';
 
-export function createNarrator({ store, audio, say }) {
-  const ui = { root: $('#nar'), name: $('#narName'), text: $('#narText'), count: $('#narCount'), back: $('#narBack'), next: $('#narNext'), replay: $('#narReplay'), hide: $('#narHide'), show: $('#narShow') };
+export function createNarrator({ audio }) {
+  const bar = $('#instr'), text = $('#instrText'), pic = $('#narPic'), fb = $('#fb');
   // her face: the same person as on her own screen, talking along with each line
-  const portrait = narratorPortrait(ui.root.querySelectorAll('.nar-pic'), { audio, reduced: () => document.body.classList.contains('reduced') });
-  ui.name.textContent = NARRATION.name;
-  ui.back.innerHTML = ICON.back; ui.next.innerHTML = ICON.next; ui.replay.innerHTML = ICON.sound; ui.hide.innerHTML = ICON.down;
-  let steps = [], at = 0, speaking = null, busy = false, unread = false;
-  let onStage = false;         // she is on her own screen (the opening): the panel stays out of the way
-  const hidden = () => store.state.settings.narratorHidden === true;
+  const portrait = narratorPortrait(bar.querySelectorAll('.nar-pic'), { audio, reduced: () => document.body.classList.contains('reduced') });
+  let task = '', own = false, speaking = null, onStage = false;
+  const mine = ev => { const l = ev.id && LINES[ev.id]; return !!l && l.speaker === 'narrator' && !l.assess && !l.fromPassage && ev.log !== false; };
 
   function render() {
-    const min = hidden(), step = steps[at];
-    ui.root.hidden = !steps.length || onStage;
-    ui.root.classList.toggle('min', min);
-    ui.root.classList.toggle('speaking', !!speaking);
-    ui.text.textContent = step ? step.text : '';
-    ui.count.textContent = steps.length ? `${at + 1} / ${steps.length}` : '';
-    ui.count.setAttribute('aria-label', steps.length ? `Line ${at + 1} of ${steps.length}` : '');
-    ui.back.disabled = at <= 0;
-    ui.next.disabled = at >= steps.length - 1;
-    // "Hear this again" only for a line that has a voice, and never over another voice
-    ui.replay.disabled = !step || !step.line || busy;
-    for (const b of [ui.replay, ui.hide]) b.hidden = min;
-    for (const b of [ui.back, ui.count, ui.next]) b.hidden = min || steps.length < 2;   // nothing to step through with one line
-    ui.show.hidden = !min;
-    ui.show.classList.toggle('unread', min && unread);
-    ui.show.setAttribute('aria-label', unread ? 'Show the narrator (new line)' : 'Show the narrator');
-    ui.show.title = 'Show the narrator';
+    if (!speaking) text.textContent = task;
+    pic.hidden = !speaking && !own;
+    bar.classList.toggle('speaking', !!speaking);
   }
-  function push(step) {
-    const i = steps.findIndex(s => (step.line ? s.line === step.line : s.text === step.text));
-    if (i >= 0) at = i; else { steps.push(step); at = steps.length - 1; }
-  }
-
-  ui.back.addEventListener('click', () => { if (at > 0) { at--; render(); } });
-  ui.next.addEventListener('click', () => { if (at < steps.length - 1) { at++; render(); } });
-  ui.replay.addEventListener('click', () => {
-    const step = steps[at];
-    if (!step || !step.line || busy || document.querySelector('.rec[data-state="recording"], .rec[data-state="permission"]')) return;
-    audio.unlock(); say(step.line);
-  });
-  const setHidden = v => { store.setSetting('narratorHidden', v); unread = false; render(); (v ? ui.show : ui.hide).focus({ preventScroll: true }); };
-  ui.hide.addEventListener('click', () => setHidden(true));
-  ui.show.addEventListener('click', () => setHidden(false));
-
+  const words = followWords(text, audio, { whole: true });
   audio.on(ev => {
     if (ev.type !== 'voice') return;
-    busy = ev.state === 'playing' || ev.state === 'loading';
-    const line = ev.id && LINES[ev.id];
-    const mine = line && line.speaker === 'narrator' && !line.assess && !line.fromPassage && ev.log !== false;
-    if (mine && ev.state === 'playing') { push({ line: ev.id, text: line.text }); speaking = ev.id; portrait.speak(ev); if (hidden()) unread = true; }
-    else if (ev.state !== 'loading') { speaking = null; portrait.speak(null); }
-    render();
+    if (ev.state === 'playing' && mine(ev) && !onStage && fb.hidden) { speaking = ev.id; portrait.speak(ev); words.open(ev); render(); }
+    else if (ev.state !== 'loading' && speaking) { speaking = null; portrait.speak(null); words.close(); render(); }
   });
 
   return {
-    // A new screen: start again with that screen's first line (or its text-only reminder).
+    // a new screen: its instruction, or the narrator's line where that is the task
     open(screen) {
-      steps = []; at = 0; speaking = null; unread = false; onStage = false;
-      const seed = narratorSeed(screen);
-      if (seed) steps.push(seed.line ? { line: seed.line, text: LINES[seed.line].text } : { text: seed.text });
+      const line = screen.taskLine && screen.audio && LINES[screen.audio.intro];
+      own = !!line; task = line ? line.text : screen.instruction || ''; onStage = false;
+      if (speaking) { speaking = null; portrait.speak(null); words.close(); }
       render();
     },
-    close() { steps = []; at = 0; speaking = null; onStage = false; render(); },
-    // true while the panel is not showing her words (folded away, or she is on her own screen)
-    get hidden() { return hidden() || onStage; },
-    setOnStage(v) { onStage = !!v; render(); },
-    // back to the screen's first line: a new round begins, so the line about the last round should not stay on show
-    toStart() { if (steps.length && at !== 0) { at = 0; render(); } },
-    render
+    close() { speaking = null; portrait.speak(null); words.close(); render(); },
+    setTask(t) { if (!own) { task = t; render(); } },
+    setOnStage(v) { onStage = !!v; },            // she is on her own screen: the bar is away
+    get speaking() { return speaking; }
   };
 }

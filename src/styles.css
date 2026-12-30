@@ -52,6 +52,8 @@ h1, h2, h3, p { margin: 0; }
 .go-ico svg { width: 22px; height: 22px; }
 .link-btn { border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 500; font-size: var(--fs-16); padding: 10px 6px; min-height: 44px; }
 .link-btn:disabled { opacity: .5; cursor: default; }
+.link-btn.quiet { color: var(--body-2); font-size: var(--fs-14); }
+#listenBtn:disabled { display: none; }   /* a screen with nothing to hear again */
 
 /* ---------- home: roadmap + overview ---------- */
 .home-wrap { flex: 1; display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); padding: 24px clamp(14px, 8.4vw, 120px) 8px; position: relative; }
@@ -100,18 +102,20 @@ h1, h2, h3, p { margin: 0; }
 .stage-view { flex: 1; display: flex; flex-direction: column; padding: 14px var(--pad-x) 0; min-width: 0; }   /* the dock below is in the flow, so no space has to be kept free for floating buttons */
 .stage-head { display: flex; align-items: center; gap: 14px; min-height: 46px; margin-bottom: 10px; }
 .st-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; }
-.st-chip { flex: none; background: #E7EDFD; color: #304492; border-radius: 99px; padding: 6px 16px 7px; font-size: var(--fs-16); font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.st-title h1 { font-size: clamp(16px, 1.33vw, 22px); font-weight: 600; line-height: 1.2; color: #5D6476; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-title h1 { font-size: clamp(18px, 1.72vw, 28px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #16181D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-title h1:focus { outline: none; }
 .dots { display: flex; gap: 7px; margin: 0 6px 0 4px; align-items: center; }
 .dots i { width: 11px; height: 11px; border-radius: 50%; background: #D9DCE2; transition: width .2s; }
 .dots i.done { background: var(--path); }
 .dots i.cur { width: 27px; border-radius: 99px; background: var(--ink); }
 .audio-btns { display: flex; gap: 8px; margin-left: auto; }
-/* the task: the screen's heading, plain on the panel */
-.instr { padding: 0 0 4px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
-.instr p { font-size: clamp(22px, 2.36vw, 40px); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; color: var(--ink); text-wrap: balance; }
-.instr-sub { font-size: var(--fs-14); font-weight: 600; color: var(--ink); background: #fff; box-shadow: var(--shadow); border-radius: 99px; padding: 5px 14px; white-space: nowrap; }
+/* the instruction bar (as in Segments 6 and 8): white, a blue left edge, one line about the task; the narrator's words while she speaks */
+.instr { display: flex; align-items: center; gap: 6px 14px; min-height: 58px; box-sizing: border-box; padding: 9px 22px; margin-bottom: 14px; background: #fff; border-left: 6px solid var(--accent); border-radius: 18px; box-shadow: var(--shadow); transition: box-shadow .25s; }
+.instr.speaking { box-shadow: 0 0 0 3px rgba(53,87,197,.35), 0 14px 30px -18px rgba(14,26,64,.4); }
+.instr p { flex: 1 1 0; min-width: 0; font-size: clamp(18px, 1.5vw, 25px); font-weight: 650; line-height: 1.32; color: #0B1A4D; }
+.instr p span { border-radius: .3em; padding: .08em .14em; margin: 0 -.14em; transition: background .12s; }
+.instr p .now { background: #DCE3FD; }
+.instr-sub { flex: none; font-size: var(--fs-16); font-weight: 600; color: var(--muted); white-space: nowrap; }
 .instr-sub:empty { display: none; }
 .stage-body { flex: 1; display: flex; flex-direction: column; min-height: 320px; min-width: 0; }
 
@@ -156,7 +160,7 @@ h1, h2, h3, p { margin: 0; }
 .opts { display: grid; gap: 12px; }
 .opt { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 9px 20px; font-size: var(--fs-22); font-weight: 600; line-height: 1.3; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04), 1px 2px 8px rgba(0,0,0,.06); min-height: 84px; transition: transform .12s, border-color .15s, background .15s; color: var(--ink); }
 .opt:hover:not(:disabled):not(.locked) { transform: translateY(-2px); border-color: #c9cfdb; }
-.opt .badge { min-width: 1.1em; font-size: var(--fs-18); color: var(--muted); display: grid; place-items: center; font-weight: 700; flex: none; }   /* the answer's letter, as plain text */
+.opt .badge { width: 34px; height: 34px; border-radius: 50%; background: #EEF2FF; font-size: var(--fs-16); color: #2B3FB4; display: grid; place-items: center; font-weight: 700; flex: none; }
 .opt .badge svg { width: 22px; height: 22px; }
 .opt .mark { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; display: none; place-items: center; flex: none; color: #fff; }
 .opt .mark svg { width: 16px; height: 16px; }
@@ -198,6 +202,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes ring { from { opacity: .9; transform: scale(.94); } to { opacity: 0; transform: scale(1.18); } }
 .speaker-txt b { display: block; font-size: var(--fs-18); font-weight: 600; color: var(--ink); line-height: 1.25; }
 .speaker-txt span { display: block; font-size: var(--fs-14); color: var(--body-2); font-weight: 500; }
+.speaker-txt span:empty { display: none; }
 .transcript { background: var(--soft); border-radius: 14px; padding: 12px 16px; font-size: var(--fs-18); font-weight: 600; color: var(--ink); line-height: 1.35; }
 .transcript small { display: block; font-size: var(--fs-13); font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
 .transcript mark, .kw { background: #fff1a8; color: inherit; border-radius: 5px; padding: 0 4px; }
@@ -275,11 +280,11 @@ h1, h2, h3, p { margin: 0; }
 .row-extra:empty { display: none; }
 .row-note { flex: 1 1 15em; min-width: 0; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; color: var(--muted); font-size: var(--fs-16); font-weight: 500; line-height: 1.35; }
 .row-note:empty { display: none; }
+.row-note:has(> .link-btn) { flex: none; }
 .row-note p { margin: 0; }
 .row-note .transcript { flex: 1 1 240px; font-size: var(--fs-16); padding: 8px 14px; }
 .row-note .note.warn { flex: 1 1 100%; }
 .row-acts { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-.opt-note { font-size: var(--fs-16); font-weight: 500; color: var(--muted); letter-spacing: .01em; }
 .tone-row { display: inline-flex; gap: 8px; }
 .tone-row .opt { width: auto; min-height: 0; padding: 9px 22px; border-radius: 999px; justify-content: center; text-align: center; white-space: nowrap; font-size: var(--fs-18); }
 .tone-row .opt.bad { background: var(--fix-soft); border-color: #e7b876; color: var(--fix); }
@@ -305,8 +310,6 @@ h1, h2, h3, p { margin: 0; }
 .switch input:checked::after { transform: translateX(18px); }
 .walk-status { position: absolute; z-index: 6; left: 50%; top: 14px; transform: translateX(-50%); max-width: calc(100% - 28px); margin: 0; padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,.95); box-shadow: var(--shadow); font-weight: 600; font-size: var(--fs-18); line-height: 1.3; color: var(--ink); text-align: center; pointer-events: none; }
 .walk-status:empty { display: none; }
-.walk-keys { margin: 0; }
-.kbd { display: inline-block; border: 1px solid #cfd4dd; border-bottom-width: 3px; border-radius: 7px; padding: 0 8px; font-size: var(--fs-14); font-weight: 600; background: #fff; }
 
 /* ---------- vocabulary ---------- */
 .hub { position: relative; border-radius: 18px; overflow: hidden; padding: 18px; background: #fff; box-shadow: var(--shadow-box); }
@@ -326,7 +329,6 @@ h1, h2, h3, p { margin: 0; }
 .vcard.small { min-height: 0; padding: 10px 8px; }
 .vcard.small svg { width: clamp(40px, 4vw, 56px); }
 .vcard.small b { font-size: var(--fs-14); }
-.hub-foot { margin-top: 14px; text-align: center; font-weight: 600; color: var(--muted); }
 .flip { perspective: 1400px; --ar: 16 / 9; width: min(100%, calc((100vh - 300px) * var(--ar))); width: min(100%, calc((100dvh - 300px) * var(--ar))); margin: 0 auto; border: 0; background: none; padding: 0; cursor: pointer; display: block; }
 .flip.two { --ar: 8 / 9; }   /* two pictures, one above the other */
 .flip:disabled { cursor: default; }
@@ -403,9 +405,8 @@ body.fit .q2-frame.card .say-pic { width: clamp(84px, 36cqh, 170px); }
 .sum-card .cap2 small { display: block; font-weight: 500; color: var(--muted); font-size: var(--fs-14); margin-top: 2px; }
 .sum-card .tick { position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--good); color: #fff; display: grid; place-items: center; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .sum-card .tick svg { width: 16px; height: 16px; }
-.sum-card .ear { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.94); color: var(--ink); display: grid; place-items: center; z-index: 2; }
-.sum-card .ear svg { width: 17px; height: 17px; }
-.pill-note { display: inline-flex; align-items: center; gap: 8px; background: #fff; border-radius: 99px; padding: 8px 16px; font-weight: 600; color: var(--ink); box-shadow: var(--shadow); }
+.pill-note { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 0; border-radius: 99px; padding: 8px 16px; min-height: 44px; font-size: var(--fs-16); font-weight: 600; color: var(--ink); box-shadow: var(--shadow); }
+button.pill-note { cursor: pointer; }
 .pill-note svg { width: 20px; height: 20px; }
 
 /* ---------- urgency ---------- */
@@ -459,9 +460,9 @@ body.fit .q2-frame.card .say-pic { width: clamp(84px, 36cqh, 170px); }
 .ab .transcript { width: 100%; text-align: left; }
 
 /* ---------- bottom dock ----------
-   One row at the foot of the panel, in the normal page flow: menu · narrator panel (or the feedback sheet, in the
-   same place) · previous / next screen, with a captions line above it. Nothing here is position: fixed, so
-   nothing can sit on top of the stage. The middle column lines up with the stage's content column. */
+   One row at the foot of the panel, in the normal page flow: the menu button, the feedback bar when there is something
+   to say, and a captions line above it. Empty otherwise. Nothing here is position: fixed, so nothing can sit on top of
+   the stage. The middle column lines up with the stage's content column. */
 .dock { --dg: 12px; flex: none; display: grid; grid-template-columns: minmax(max-content, calc(var(--pad-x) - 2 * var(--dg))) minmax(0, 1fr) minmax(max-content, calc(var(--pad-x) - 2 * var(--dg))); grid-template-areas: "cap cap cap" "menu mid nav"; align-items: center; column-gap: var(--dg); padding: 6px var(--dg) 10px; min-width: 0; }
 .dock > #menuBtn { grid-area: menu; justify-self: start; }
 .dock-mid { grid-area: mid; min-width: 0; min-height: 62px; display: grid; align-items: center; }
@@ -472,40 +473,14 @@ body:not(.in-stage) .dock { padding-top: 0; }
 .dock-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 16px -4px rgba(16,24,40,.22); transition: transform .15s, box-shadow .15s, opacity .15s; }
 .dock-btn svg { width: 22px; height: 22px; }
 .dock-btn:not(:disabled):hover { transform: translateY(-2px); }
-.pn-btn:disabled { opacity: .4; cursor: default; }
-.pn-btn.ready { background: var(--ink); color: #fff; }
+.pn-btn { background: var(--ink); color: #fff; }
+.dock:has(#fbNext:not([hidden])) .part-nav { visibility: hidden; }   /* Continue is on show: one way on, not two */
 
-/* narrator panel: face, the line she is saying, step back / forward, hear again, hide */
-.nar { display: flex; align-items: center; gap: 10px; min-height: 62px; box-sizing: border-box; background: #fff; border-radius: 18px; padding: 5px 12px 5px 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 24px -16px rgba(14,26,64,.3); transition: box-shadow .25s; }
-.nar.speaking { box-shadow: 0 0 0 3px rgba(53,87,197,.35), 0 10px 24px -16px rgba(14,26,64,.3); }
-.nar-card { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
-.nar-pic { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; background: #EFE6D8; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #D9DCE2; margin: 4px 4px 4px 6px; transition: box-shadow .25s; }
+/* the narrator's face in the instruction bar, while the words there are hers */
+.nar-pic { display: block; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: none; background: #EFE6D8; }
 .nar-pic canvas { width: 100%; height: 100%; display: block; }
-.nar.speaking .nar-pic { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
-.nar-body { flex: 1; min-width: 0; }
-.nar-head { display: flex; align-items: center; gap: 8px; min-height: 13px; }
-.nar-name { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); line-height: 1.1; }
-.nar-bars { height: 11px; visibility: hidden; }
-.nar-bars i { width: 3px; }
-.nar.speaking .nar-bars { visibility: visible; }
-.nar-text { font-size: var(--fs-18); font-weight: 550; line-height: 1.28; color: #0B1A4D; margin-top: 2px; overflow-wrap: anywhere; }
-.nar-ctl { flex: none; display: flex; align-items: center; gap: 4px; }
-.nar-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0; background: var(--soft); color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; transition: background .15s; }
-.nar-btn svg { width: 18px; height: 18px; }
-.nar-btn:hover:not(:disabled) { background: #e3e6ec; }
-.nar-btn:disabled { opacity: .38; cursor: default; }
-.nar-count { min-width: 40px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-#narReplay { margin-left: 8px; }
-.nar-show { display: inline-flex; align-items: center; gap: 8px; border: 0; background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 16px 4px 4px; min-height: 44px; font-weight: 600; font-size: var(--fs-16); line-height: 1.2; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 16px -4px rgba(16,24,40,.22); transition: box-shadow .25s; }
-.nar-show .nar-pic { width: 36px; height: 36px; margin: 0; box-shadow: none; }
-.nar-dot { display: none; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
-.nar-show.unread .nar-dot { display: block; }
-.nar.min { background: none; box-shadow: none; padding: 0; min-height: 0; justify-self: start; }
-.nar.min .nar-card { display: none; }
-.nar.min.speaking .nar-show { box-shadow: 0 0 0 3px rgba(53,87,197,.35), 0 6px 16px -4px rgba(16,24,40,.22); }
-body.fb-on .nar { display: none !important; }      /* the feedback sheet has the narrator's place while it is up */
 
-/* feedback sheet, in the narrator's place */
+/* feedback bar */
 .fb { display: flex; align-items: center; gap: 12px; min-height: 62px; box-sizing: border-box; padding: 6px 10px 6px 16px; border-radius: 18px; background: #C9F0D6; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 10px 24px -16px rgba(14,26,64,.3); animation: fbIn .25s ease-out both; }
 @keyframes fbIn { from { opacity: 0; transform: translateY(8px); } }
 .fb.fix { background: #FFE3A8; }
@@ -526,20 +501,16 @@ body.fb-on .nar { display: none !important; }      /* the feedback sheet has the
 .fb:has(#fbNext:not([hidden])) .fb-x { display: none; }   /* once Continue is offered, that is the one action */
 .fb .btn { flex: none; padding: 11px 24px; font-size: var(--fs-18); }
 
-/* captions line: other voices (and the narrator while her panel is hidden). With captions switched on the line
+/* captions line: other voices (and the narrator while the feedback bar is up). With captions switched on the line
    keeps its place even when it is empty, so the stage does not move each time a caption comes and goes. */
 .cap { grid-area: cap; justify-self: center; box-sizing: border-box; max-width: min(820px, 100%); min-height: calc(1.35em + 12px); margin: 0 0 8px; background: rgba(14,26,64,.94); color: #fff; border-radius: 12px; padding: 6px 16px; font-size: var(--fs-16); font-weight: 500; line-height: 1.35; text-align: center; }
 .cap b { color: #ffd98a; font-weight: 600; margin-right: 6px; }
 body.cc-on.in-stage .cap[hidden] { display: block !important; visibility: hidden; }
 
-/* Phones, tablets and short windows (the page scrolls): the dock stays at the foot of the window as a solid bar,
-   the narrator's card takes the full width and her buttons share the row of the menu and the screen arrows. */
-body.in-stage:not(.fit) .dock { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "cap cap cap" "card card card" "menu ctl nav"; position: sticky; bottom: 0; z-index: 20; background: var(--bg); border-radius: 0 0 var(--r-xl) var(--r-xl); box-shadow: 0 -14px 18px -18px rgba(14,26,64,.45); padding: 8px var(--dg) 10px; margin-top: 12px; }
-body.in-stage:not(.fit) .dock-mid, body.in-stage:not(.fit) .nar { display: contents; }
-body.in-stage:not(.fit) .nar-card { grid-area: card; margin-bottom: 8px; background: #fff; border-radius: 16px; padding: 6px 12px 6px 6px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 24px -16px rgba(14,26,64,.3); }
-body.in-stage:not(.fit) .nar.speaking .nar-card { box-shadow: 0 0 0 3px rgba(53,87,197,.35), 0 10px 24px -16px rgba(14,26,64,.3); }
-body.in-stage:not(.fit) .nar-ctl { grid-area: ctl; justify-self: center; }
-body.in-stage:not(.fit) .fb { grid-area: card; margin-bottom: 8px; }
+/* Phones, tablets and short windows (the page scrolls): the dock stays at the foot of the window as a solid bar. */
+body.in-stage:not(.fit) .dock { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "cap cap cap" "mid mid mid" "menu . nav"; position: sticky; bottom: 0; z-index: 20; background: var(--bg); border-radius: 0 0 var(--r-xl) var(--r-xl); box-shadow: 0 -14px 18px -18px rgba(14,26,64,.45); padding: 8px var(--dg) 10px; margin-top: 12px; }
+body.in-stage:not(.fit) .dock-mid { min-height: 0; }
+body.in-stage:not(.fit) .fb { margin-bottom: 8px; }
 .sound-gate { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(14,26,64,.5); backdrop-filter: blur(3px); }
 
 /* ---------- modal ---------- */
@@ -586,7 +557,7 @@ body.fit .lay.fill > * { min-height: 0; }
 body.fit .passage-box { max-height: none; min-height: 0; height: 100%; }
 /* reading questions: the row of two cards knows the stage height, so the passage card can use all of it */
 body.fit .stage-body > .fill-cq { flex: 1 1 0; min-height: 0; container-type: size; }
-body.fit .fill-cq details.read-again .passage-box { height: auto; max-height: calc(100cqh - 62px); }
+body.fit .fill-cq details.read-again .passage-box { height: auto; max-height: 100cqh; }
 /* reading screen: the picture takes a share of the card and the text scrolls inside it, so the type is never zoomed down */
 body.fit .t-reading .lay.fill .passage-box { overflow: hidden; }
 body.fit .t-reading .lay.fill .passage { flex: 1 1 0; min-height: 0; overflow-y: auto; max-width: none; }
@@ -601,11 +572,11 @@ body.fit .t-reading .lay.fill .predict > .row:last-child { margin-top: 0; }
    then its value × the zoom: body text (--fs-18) is 15 px at 1366 × 768, 17 px at 1440 × 900 and 22 px at 1920 × 1080. */
 .stage-body { font-size: var(--fs-18); }
 body.fit .stage-view, body.fit .dock { --fs-13: 13px; --fs-14: 13.5px; --fs-16: 14px; --fs-18: 15px; --fs-22: 17px; --fs-26: 20px; --fs-32: 24px; --fs-46: 33px; --fs-64: 46px; }
-body.fit .st-title h1, body.fit .st-chip, body.fit .instr, body.fit .dots, body.fit .dock-mid, body.fit .cap { zoom: var(--uz); }
-body.fit .st-title h1 { font-size: 17px; }
-body.fit .instr p { font-size: 30px; }
+body.fit .st-title h1, body.fit .instr, body.fit .dots, body.fit .dock-mid, body.fit .cap { zoom: var(--uz); }
+body.fit .st-title h1 { font-size: 22px; }
+body.fit .instr p { font-size: 19px; }
 body.fit .stage-head { min-height: calc(46px * var(--uz)); margin-bottom: calc(10px * var(--uz)); }
-body.fit .stage-body .btn:not(.hold-btn), body.fit .stage-body details.read-again > summary { min-height: calc(41px / var(--fz, 1)); }
+body.fit .stage-body .btn:not(.hold-btn), body.fit .stage-body .link-btn, body.fit .stage-body .pill-note, body.fit .stage-body details.read-again > summary { min-height: calc(41px / var(--fz, 1)); }
 body.fit .icon-btn { width: clamp(44px, 3.05vw, 58px); height: clamp(44px, 3.05vw, 58px); }
 body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1.53vw, 29px); }
 
@@ -636,13 +607,12 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .st-title { display: contents; }
   .st-title h1 { order: 1; flex: 1 1 0; font-size: 17px; white-space: normal; }   /* a long stage name takes two lines instead of being cut */
   body.nar-stage .st-title h1 { flex-basis: 60%; }
-  .dots { order: 4; flex: 1 0 calc(100% - 110px); margin: 0; }
-  .st-chip { order: 5; font-size: 13px; padding: 4px 12px 5px; }   /* phones: the stage number ends the row of dots */
+  .dots { order: 4; flex: 1 0 100%; margin: 0; }
+  .scene .bubble:not(.drawn) { font-size: 14px; padding: 7px 12px; border-radius: 14px; }
   .dots i { width: 8px; height: 8px; } .dots i.cur { width: 20px; }
   .audio-btns { order: 2; gap: 6px; }
   .icon-btn { width: 44px; height: 44px; }
   .fs-btn { display: none; }
-  .instr { margin-bottom: 14px; }
   .ov-in { grid-template-columns: 1fr; }
   .ov-art { display: none; }
   .ov-go { margin-top: 24px; }
@@ -673,10 +643,6 @@ body.fit .icon-btn svg { width: clamp(22px, 1.53vw, 29px); height: clamp(22px, 1
   .fb-msg { flex: 1 1 60%; }
   .fb .btn { margin-left: auto; }
   .dock { --dg: 8px; }
-  .nar-text { font-size: 14px; }
-  .nar-pic { width: 40px; height: 40px; }
-  .nar-count { min-width: 34px; }
-  #narReplay { margin-left: 2px; }
   .pic-grid.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .q2-frame.card { padding: 16px 14px; min-height: 0; }
   /* phones: the picture is small, so the answer bar goes under it and nothing covers the labels drawn in it */
@@ -738,8 +704,9 @@ details.read-again { min-width: 0; }
 details.read-again > summary { list-style: none; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; background: #fff; color: var(--ink); font-weight: 600; border-radius: 99px; padding: 10px 20px; min-height: 46px; box-shadow: var(--shadow); margin-bottom: 12px; }
 details.read-again > summary::-webkit-details-marker { display: none; }
 details.read-again > summary svg { width: 20px; height: 20px; }
+@media (min-width: 901px) { details.read-again[open] > summary { display: none; } }   /* beside the question the passage is simply open */
 details.read-again[open] > summary { background: var(--soft); box-shadow: none; }
-details.read-again .passage-box { max-height: calc(100vh - 350px); max-height: calc(100dvh - 350px); }
+details.read-again .passage-box { max-height: calc(100vh - 290px); max-height: calc(100dvh - 290px); }
 .slot-empty { flex: 1; display: grid; place-items: center; color: #56628A; font-weight: 500; font-size: var(--fs-16); }
 .sort-box.over { border-color: var(--accent); background: #e8eeff; }
 .chip:disabled { cursor: default; }
@@ -807,7 +774,6 @@ body.nar-stage .stage-head, body.nar-stage .dock { position: relative; z-index: 
 body.nar-stage .nar-tool { display: grid; }
 body.nar-stage #listenBtn, body.nar-stage .dots, body.nar-stage .dock-mid, body.nar-stage .part-nav, body.nar-stage .dock .cap { display: none !important; }
 body.nar-stage .dock, body.in-stage.nar-stage:not(.fit) .dock { background: none; box-shadow: none; pointer-events: none; }
-@media (max-width: 640px) { body:not(.nar-stage) #nSoundBtn { display: none; } }   /* phones: sound is in the menu */
 body.nar-stage #menuBtn { pointer-events: auto; }
 .story.own-screen { visibility: hidden; }
 .nboard { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; container-type: size; }
@@ -821,8 +787,7 @@ body.nar-stage #menuBtn { pointer-events: auto; }
   .nboard-cap { bottom: 78px; max-width: calc(100cqw - 28px); font-size: clamp(19px, 2.6cqw, 24px); padding: 10px 20px; border-radius: 18px; }
   .nboard-go { bottom: 12px; right: 14px; font-size: 16px; }
 }
-@media (min-width: 641px) and (max-width: 900px) { .st-title { flex-direction: column; align-items: flex-start; gap: 4px; } }
-@media (max-width: 640px) { body.nar-stage .st-chip { order: 1; margin-right: auto; } body.nar-stage .audio-btns { gap: 4px; } body.nar-stage .stage-head { column-gap: 6px; } body.nar-stage .st-title h1 { flex-basis: calc(100% - 60px); } }
+@media (max-width: 640px) { body.nar-stage .audio-btns { gap: 4px; } body.nar-stage .stage-head { column-gap: 6px; } body.nar-stage .st-title h1 { flex-basis: calc(100% - 60px); } }
 .nar-words { display: grid; gap: 12px; font-size: var(--fs-18); }
 
 /* ---- space and phone fixes (28 December 2026) ---- */
@@ -830,8 +795,7 @@ body.nar-stage #menuBtn { pointer-events: auto; }
 .lay-match > .box:first-child { justify-content: center; }
 .lay-match > .box:first-child > .row:last-child { margin-top: 0; justify-content: center; }
 .lay-match > .box:first-child > .row:last-child:not(:has(> :not([hidden]))) { display: none; }
-/* 2.3.2 – 2.3.9: the label of the picture sits at its foot, away from faces; the listen card fills the column */
-.lay-listen .scene-chip { top: auto; bottom: 12px; }
+/* 2.3.2 – 2.3.9: the listen card fills the column */
 .lay-listen > .col > .box { flex: 1 1 auto; justify-content: center; }
 @media (min-width: 901px) {
   .lay-match > .box:first-child .speaker { flex-direction: column; gap: 18px; text-align: center; }
@@ -854,8 +818,9 @@ body.fit .story.has-icons .sum-ico span.art { width: 84px; height: 84px; border-
 body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; }
 @media (max-width: 640px) {
   /* the count stays on the instruction's line */
-  .instr { flex-wrap: nowrap; gap: 10px; padding: 0; }
-  .instr p { flex: 1 1 0; min-width: 0; font-size: 20px; }
+  .instr { gap: 10px; min-height: 52px; padding: 8px 14px; margin-bottom: 12px; border-left-width: 5px; border-radius: 14px; }
+  .instr p { font-size: 17px; }
+  .nar-pic { width: 34px; height: 34px; }
   /* listening rounds: situation and speaker side by side, so the four answers are in view without scrolling */
   .lay-listen { gap: 10px; }
   /* the listen card lies over the same two columns: the picture takes its empty first cell, the transcript its second row */
@@ -896,7 +861,7 @@ body.fit .story.has-icons .story-row { grid-area: row; justify-content: center; 
 .ask-box { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
 .ask-words { flex: 1 1 150px; min-width: 0; }
 .ask-words:empty { display: none; }
-.ask-box:has(.ask-words > *) .speaker-txt { display: none; }   /* the words take the place of the hint beside the speaker */
+.ask-box:has(.ask-words > *) .speaker-txt { display: none; }   /* the words take the place of the label beside the speaker */
 .ask-answers .act-hint { margin-bottom: 0; }
 body.fit .lay-ask { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-content: stretch; }
 body.fit .lay-ask > *, body.fit .lay-cmp > * { min-height: 0; }

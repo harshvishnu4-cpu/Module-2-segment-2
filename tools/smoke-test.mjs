@@ -8,7 +8,7 @@
 //   gate    autoplay blocked → Enable sound control
 //   layout  every screen at four viewport sizes: no horizontal overflow
 //   access  keyboard-only path, reduced motion, transcript-support mode, reset
-//   narrator the narrator panel: opening, following the voice, back / next, hear again, hide / show, feedback in its place
+//   narrator her own screen, her words and portrait in the instruction bar, listen again, the menu, the ways on and back
 //   audit   (only when asked for) plays all 49 screens at 1440×900, 1280×720, 768×1024 and 375×667 and, in every
 //           state on the way, looks for overlapping pieces, covered controls, clipped text and unwanted scrolling
 //           (tools/lib/layout-audit.mjs). --fast plays the voice files three times faster.
@@ -97,13 +97,13 @@ async function speakOnce(t, useMic) {
 async function passOpener(t, log) {
   if (!await t.page.evaluate(() => !!document.querySelector('#stBody > .opener'))) return false;
   await t.wait(() => document.querySelector('.opener')?.dataset.state === 'done', 90000);
-  if (log) (log.openers ||= []).push(await t.page.evaluate(() => ({ stage: document.querySelector('#stName').textContent, kicker: document.querySelector('#stChip').textContent, said: document.querySelector('.nboard').dataset.said, words: document.querySelector('.nboard-cap').textContent, go: document.querySelector('.nboard-go').textContent, panel: !!document.querySelector('.nar-card').offsetParent, instr: !document.querySelector('#instr').hidden })));
+  if (log) (log.openers ||= []).push(await t.page.evaluate(() => ({ stage: document.querySelector('#stName').textContent, kicker: document.querySelector('#stWhere').textContent.split(',')[0], said: document.querySelector('.nboard').dataset.said, words: document.querySelector('.nboard-cap').textContent, go: document.querySelector('.nboard-go').textContent, instr: !document.querySelector('#instr').hidden })));
   await t.mark('stage opening');
   await t.page.click('.opener .nboard-go'); await sleep(400);
   return true;
 }
 const screenInfo = t => t.page.evaluate(() => { const w = window.__watchOut; const s = w.SCREENS.find(x => x.id === w.store.state.currentScreenId); return { id: s.id, type: s.type, correctId: s.correctId, correctIds: s.correctIds, tone: s.tone ? s.tone.correctId : null, final: !!s.final }; });
-const preAnswerLeak = t => t.page.evaluate(() => ({ panel: Object.values(window.__watchOut.audio.lines).some(l => l.assess && document.querySelector('#narText').textContent.includes(l.text)), transcript: !!document.querySelector('#stBody .transcript'), caption: !document.querySelector('#cap').hidden && /warning|stop|careful|fire|mind|help|look|watch/i.test(document.querySelector('#cap').innerText) && !/Narrator/.test(document.querySelector('#cap').innerText) }));
+const preAnswerLeak = t => t.page.evaluate(() => ({ panel: Object.values(window.__watchOut.audio.lines).some(l => l.assess && document.querySelector('#instrText').textContent.includes(l.text)), transcript: !!document.querySelector('#stBody .transcript'), caption: !document.querySelector('#cap').hidden && /warning|stop|careful|fire|mind|help|look|watch/i.test(document.querySelector('#cap').innerText) && !/Narrator/.test(document.querySelector('#cap').innerText) }));
 
 // Audit only: give a wrong answer first, look at the "try again" state, then wait until the answers are open again.
 async function wrongFirst(t, sel, correctId) {
@@ -280,7 +280,7 @@ async function linear() {
     }
     const s = await t.st();
     const ops = log.openers || [];
-    check(G, 'the narrator’s own screen opens each of Stages 2.2 – 2.6 (stage number, her line said to the end, Continue, no panel or instruction bar meanwhile)', ops.length === 5 && ops.every((o, i) => o.kicker === `Stage ${i + 2} of 6` && o.said === '1' && o.words.length > 10 && o.go === 'Continue' && !o.panel && !o.instr), ops.map(o => `${o.kicker}: ${o.stage}`).join(' | '));
+    check(G, 'the narrator’s own screen opens each of Stages 2.2 – 2.6 (stage number, her line said to the end, Continue, no instruction bar meanwhile)', ops.length === 5 && ops.every((o, i) => o.kicker === `Stage ${i + 2} of 6` && o.said === '1' && o.words.length > 10 && o.go === 'Continue' && !o.instr), ops.map(o => `${o.kicker}: ${o.stage}`).join(' | '));
     const unique = [...new Set(log.visited)];
     check(G, 'all 49 unique screen IDs were visited', unique.length === 49 && expected.every(id => unique.includes(id)), `${unique.length} visited`);
     const cards = log.visited.filter(id => /^2\.2\.[2-7]$/.test(id));
@@ -601,19 +601,19 @@ async function access() {
     await t.page.evaluate(() => window.__watchOut.store.setSetting('transcriptSupport', false));
     // captions: narrator lines captioned, assessment warnings never
     await t.page.evaluate(() => { window.__watchOut.store.setSetting('captions', true); window.__watchOut.openScreen('2.3.1'); });
-    // the narrator's words are in her panel; with the panel hidden they go to the captions line; the assessed warning goes nowhere
-    await t.wait(() => document.querySelector('#nar.speaking'), 10000);
-    const narr = await t.page.$eval('#narText', e => e.innerText);
+    // the narrator's words are in the instruction bar, the other voices in the captions line; the assessed warning goes nowhere
+    await t.wait(() => document.querySelector('#instr.speaking'), 10000);
+    const narr = await t.page.$eval('#instrText', e => e.innerText);
     const capFree = await t.page.evaluate(() => document.querySelector('#cap').hidden);
-    await t.page.evaluate(() => { window.__watchOut.store.setSetting('narratorHidden', true); window.__watchOut.openScreen('2.3.1'); });
-    await t.wait(() => !document.querySelector('#cap').hidden, 10000);
-    const capNarr = await t.page.$eval('#cap', e => e.innerText);
-    await t.page.evaluate(() => { window.__watchOut.store.setSetting('narratorHidden', false); window.__watchOut.openScreen('2.3.4'); });
-    await t.wait(() => document.querySelector('.speaker-btn.playing'), 20000);
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.1.4'));
+    await t.wait(() => !document.querySelector('#cap').hidden, 20000);
+    const capOther = await t.page.$eval('#cap', e => e.innerText);
+    await t.page.evaluate(() => window.__watchOut.openScreen('2.3.4'));
+    await t.wait(() => { const b = document.querySelector('.nboard-go'); if (b) b.click(); return document.querySelector('.speaker-btn.playing'); }, 20000);
     await sleep(500);
-    const during = await t.page.evaluate(() => (document.querySelector('#cap').hidden ? '' : document.querySelector('#cap').innerText) + '|' + (/careful|pan is hot/i.test(document.querySelector('#narText').innerText) ? document.querySelector('#narText').innerText : ''));
+    const during = await t.page.evaluate(() => (document.querySelector('#cap').hidden ? '' : document.querySelector('#cap').innerText) + '|' + (/careful|pan is hot/i.test(document.querySelector('#instrText').innerText) ? document.querySelector('#instrText').innerText : ''));
     await t.wait(() => [...document.querySelectorAll('.pic-opt')].some(b => !b.disabled), 40000);
-    check(G, 'captions: narrator lines show in her panel (in the captions line while the panel is hidden), never the assessed warning', /You will hear eight warnings/.test(narr) && capFree && /Narrator/.test(capNarr) && /You will hear eight warnings/.test(capNarr) && during === '|', `during warning: "${during}"`);
+    check(G, 'captions: narrator lines show in the instruction bar, other voices in the captions line, the assessed warning nowhere', /You will hear eight warnings/.test(narr) && capFree && /:.*Are you all right/.test(capOther.replace(/\n/g, ' ')) && during === '|', `other voice: "${capOther}", during warning: "${during}"`);
     // reset keeps settings, clears progress
     await t.page.click('#menuBtn'); await sleep(250);
     await t.page.evaluate(() => [...document.querySelectorAll('#modal button')].find(b => /Start again/.test(b.textContent)).click()); await sleep(250);
@@ -646,8 +646,8 @@ async function access() {
 }
 
 // ---- G. layout audit: every screen and state, at four window sizes ---------------------------------------
-// Plays the segment from the first screen as a learner. At every state on the way (screen opened, narrator
-// hidden, narrator stepped back, ready to answer, recording, wrong answer, answered ...) the page is checked by
+// Plays the segment from the first screen as a learner. At every state on the way (screen opened,
+// narrator speaking, ready to answer, recording, wrong answer, answered ...) the page is checked by
 // tools/lib/layout-audit.mjs. Nothing is seeded and debug mode is off.
 const speedUp = () => {
   const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'playbackRate'), play = HTMLMediaElement.prototype.play;
@@ -671,11 +671,6 @@ async function audit() {
       if (shotsDir) await t.shot(`${name}_${screenId}_${state}`);
       return res;
     };
-    const press = id => t.page.evaluate(id => { const e = document.querySelector(id); if (!e || e.disabled || e.hidden || !e.offsetParent) return false; e.click(); return true; }, id);
-    // Put the narrator panel back after the audit hid it. Not by pressing Show: if the screen finished meanwhile, the feedback
-    // sheet is in the panel's place and there is no Show button to press (the button itself is tested in the narrator suite).
-    const showNarrator = () => t.page.evaluate(() => { const w = window.__watchOut; if (w.store.state.settings.narratorHidden) { w.store.setSetting('narratorHidden', false); w.narrator.render(); } });
-    const folded = new Set();   // screens already measured with the narrator folded away
     t.auditing = true;
     // On a page that scrolls, a learner scrolls to what they want to press; do the same before every click
     // (the dock stays at the foot of the window, so a control low on the page can be behind it until scrolled).
@@ -685,9 +680,6 @@ async function audit() {
     t.mark = async state => {
       await sleep(150);
       await look(state);
-      if (!folded.has(screenId) && await press('#narHide')) { folded.add(screenId); await sleep(150); await look(`${state}, narrator hidden`); await showNarrator(); await sleep(120); }
-      if ((state === 'ready' || state === 'answered') && await press('#narBack')) { await sleep(150); await look(`${state}, narrator one step back`); await press('#narNext'); await sleep(120); }
-      await t.page.evaluate(() => { const a = document.activeElement; if (a && a.closest && a.closest('#nar')) a.blur(); });   // the audit's own presses must not leave the keyboard on a narrator button
     };
     try {
       await t.fresh();
@@ -724,29 +716,28 @@ async function audit() {
     report[name] = { screens: screens.size, states: states.length, stateList: states, issues: found, kinds, scrolling: [...new Set(states.filter(s => !s.fit && s.pageScroll > 0).map(s => s.screen))], smaller: [...new Set(states.filter(s => s.fit && s.zoom < (states.find(x => x.fit)?.zoom ?? 1)).map(s => `${s.screen}@${s.zoom}`))] };
     for (const i of found) console.log(`  ${name} ${i.screen} [${i.state}] ${i.kind}: ${i.a}${i.b ? '  ×  ' + i.b : ''}${i.detail ? '  (' + i.detail + ')' : ''}`);
     check(G, `${name}: ${states.length} states on ${screens.size} screens without overlap, covered controls, clipped text or unwanted scrolling`, found.length === 0 && screens.size === 49, found.length ? JSON.stringify(kinds) : '');
-    const withNar = v => new Set(states.filter(s => s.narrator === v && s.screen !== 'home').map(s => s.screen)).size;
-    const leftHidden = states.filter(s => s.state === 'start' && s.narrator === 'hidden').map(s => s.screen);
-    // a screen that only presents the line the narrator has just said on her stage opening (2.3.1, 2.4.1) is complete as soon
-    // as it appears, so its feedback is up from the start and her panel is never shown there
-    const early = [...new Set(states.filter(s => s.state === 'start' && s.narrator === 'feedback in its place').map(s => s.screen))];
-    const openings = new Set(states.filter(s => s.state === 'stage opening').map(s => s.screen)).size;
-    check(G, `${name}: narrator on her own screen at ${openings} stage openings and the segment opening; her panel open on ${withNar('shown')} screens, folded away on ${withNar('hidden')}, replaced by feedback on ${withNar('feedback in its place')}; ${early.length} screens complete as soon as their opening ends (${early.join(', ')})`, leftHidden.length === 0 && openings === 5 && withNar('on her own screen') === 6 && early.length <= 2 && withNar('shown') === 49 - early.length && withNar('hidden') === 49 - early.length, leftHidden.join(' '));
+    const on = f => [...new Set(states.filter(s => s.screen !== 'home' && f(s)).map(s => s.screen))];
+    const own = on(s => s.narrator === 'on her own screen'), said = on(s => s.narrator === 'in the bar');
+    const noBar = on(s => s.state !== 'end' && s.narrator !== 'on her own screen' && !s.bar), twice = on(s => s.twoWaysOn);
+    const openings = on(s => s.state === 'stage opening').length;
+    check(G, `${name}: narrator on her own screen at ${openings} stage openings and the segment opening, measured speaking in the instruction bar on ${said.length} screens; the bar has words in every other state; never two ways on at once`, openings === 5 && own.length === 6 && said.length >= 8 && !noBar.length && !twice.length, `${noBar.length ? 'no words: ' + noBar.join(' ') : ''}${twice.length ? ' arrow and Continue: ' + twice.join(' ') : ''}`);
   }
   if (arg('report')) writeFileSync(arg('report'), JSON.stringify(report, null, 1));
 }
 
-// ---- H. narrator panel -----------------------------------------------------------------------------------
+// ---- H. narrator -----------------------------------------------------------------------------------
 async function narratorSuite() {
   const G = 'narrator';
   const t = await open({ viewport: [1280, 720] });
-  const nar = () => t.page.evaluate(() => { const n = document.querySelector('#nar'), q = s => document.querySelector(s); return { text: q('#narText').textContent, count: q('#narCount').textContent, min: n.classList.contains('min'), speaking: n.classList.contains('speaking'), shown: !!q('.nar-card').offsetParent, steps: !q('#narBack').hidden, back: q('#narBack').disabled, next: q('#narNext').disabled, replay: q('#narReplay').disabled }; });
+  // the instruction bar and what stands around it
+  const bar = () => t.page.evaluate(() => { const q = s => document.querySelector(s), on = s => !!q(s) && q(s).checkVisibility({ visibilityProperty: true }), w = window.__watchOut; return { text: q('#instrText').textContent, task: w.SCREENS.find(x => x.id === w.store.state.currentScreenId).instruction, shown: on('#instr'), speaking: q('#instr').classList.contains('speaking'), face: on('#narPic'), lit: document.querySelectorAll('#instrText .now').length, arrow: on('#nextPart'), go: on('#fbNext'), fb: on('#fb'), listen: on('#listenBtn') }; });
   try {
     await t.fresh();
     await t.page.click('.ov-go');
     // opening: the narrator has her own screen (she stands in the middle, her words in a caption, Skip / Continue), then the story picture
     await sleep(900);
-    const own = await t.page.evaluate(() => { const b = document.querySelector('.nboard'), f = b && b.querySelector('.nfig > canvas'), r = f ? f.getBoundingClientRect() : { width: 0, height: 0, left: 0 }, p = document.querySelector('#panel').getBoundingClientRect(); return { figure: r.width > 100 && r.height > 150, middle: Math.abs(r.left + r.width / 2 - p.left - p.width / 2) < 3, go: b ? b.querySelector('.nboard-go').textContent : '', goOn: b ? !b.querySelector('.nboard-go').disabled : false, instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, chip: document.querySelector('#stChip').textContent, tools: [...document.querySelectorAll('.nar-tool')].filter(e => e.offsetParent).length }; });
-    check(G, 'first screen opens on the narrator’s own screen: she stands in the middle, Skip is offered, stage number and her controls in the header; instruction bar and dock panel step aside', own.figure && own.middle && own.go === 'Skip' && own.goOn && !own.instr && !own.panel && own.chip === 'Stage 1 of 6' && own.tools === 3, JSON.stringify(own));
+    const own = await t.page.evaluate(() => { const b = document.querySelector('.nboard'), f = b && b.querySelector('.nfig > canvas'), r = f ? f.getBoundingClientRect() : { width: 0, height: 0, left: 0 }, p = document.querySelector('#panel').getBoundingClientRect(); return { figure: r.width > 100 && r.height > 150, middle: Math.abs(r.left + r.width / 2 - p.left - p.width / 2) < 3, go: b ? b.querySelector('.nboard-go').textContent : '', goOn: b ? !b.querySelector('.nboard-go').disabled : false, instr: !document.querySelector('#instr').hidden, where: document.querySelector('#stWhere').textContent, name: document.querySelector('#stName').textContent, tools: [...document.querySelectorAll('.nar-tool')].filter(e => e.offsetParent).length }; });
+    check(G, 'first screen opens on the narrator’s own screen: she stands in the middle, Skip is offered, stage name and her controls in the header; the instruction bar steps aside', own.figure && own.middle && own.go === 'Skip' && own.goOn && !own.instr && own.name === 'Experience and respond' && /^Stage 1 of 6,/.test(own.where) && own.tools === 3, JSON.stringify(own));
     await t.wait(() => window.__watchOut.audio.voiceActive === true, 15000);
     const clip = await t.page.evaluate(() => new Promise(res => { const v = document.querySelector('.nfig > video'); if (!v) return res({ kind: 'no video' }); const t0 = v.currentTime; setTimeout(() => res({ kind: 'video', moved: v.currentTime !== t0, paused: v.paused, w: v.videoWidth, h: v.videoHeight }), 700); }));
     check(G, 'her clip (1122 × 1402) runs while her voice is heard', clip.kind === 'video' && clip.moved && clip.w === 1122 && clip.h === 1402, JSON.stringify(clip));
@@ -782,8 +773,8 @@ async function narratorSuite() {
     check(G, 'her mouth is shut when she has finished', done.mouth === 'x', done.mouth);
     check(G, 'she says the welcome and the four goals; Skip then becomes Continue and takes the keyboard', done.said === '5' && done.go === 'Continue' && /nboard-go/.test(done.focus) && !done.speaking && done.lit === 0, JSON.stringify(done));
     await t.page.click('.nboard-go');
-    const talking = t.page.evaluate(async () => {        // measured while the next check looks at the panel
-      const { mouthAt } = await import('/src/narrator-figure.js'), a = window.__watchOut.audio, pic = document.querySelector('.nar-card .nar-pic');
+    const talking = t.page.evaluate(async () => {        // measured while the next check looks at the bar
+      const { mouthAt } = await import('/src/narrator-figure.js'), a = window.__watchOut.audio, pic = document.querySelector('#narPic');
       let id = null, n = 0, wrong = 0; const shapes = new Set(), off = a.on(e => { if (e.type === 'voice') id = e.state === 'playing' && e.speaker === 'narrator' ? e.id : null; });
       const until = performance.now() + 12000;
       while (performance.now() < until && (id || !n)) {
@@ -795,57 +786,63 @@ async function narratorSuite() {
       off(); await new Promise(r => setTimeout(r, 120));
       return { frames: n, wrong, shapes: [...shapes].join(''), after: pic.dataset.mouth };
     });
-    await t.wait(() => /2 \/ 2/.test(document.querySelector('#narCount').textContent), 30000);
-    const second = await nar();
-    check(G, 'Continue brings the story picture, the instruction bar and her panel back; the panel follows her next line (2 / 2)', /Monday morning/.test(second.text) && second.speaking && second.steps && second.shown && await t.page.evaluate(() => !document.querySelector('.nboard') && !document.body.classList.contains('nar-stage') && !document.querySelector('#instr').hidden && getComputedStyle(document.querySelector('#stBody .scene')).visibility === 'visible'));
+    await t.wait(() => document.querySelector('#instr.speaking') && /Monday morning/.test(document.querySelector('#instrText').textContent), 30000);
+    const second = await bar();
+    check(G, 'Continue brings the story picture and the instruction bar back; the bar shows her next line with one word highlighted and her portrait beside it', second.shown && second.face && second.lit === 1 && await t.page.evaluate(() => !document.querySelector('.nboard') && !document.body.classList.contains('nar-stage') && getComputedStyle(document.querySelector('#stBody .scene')).visibility === 'visible'), JSON.stringify(second));
     const face = await talking;
-    check(G, 'the portrait in the dock talks too: its mouth follows her line on the story picture and is shut afterwards', face.frames > 60 && face.wrong <= face.frames * .02 && face.shapes.length >= 5 && face.after === 'x', JSON.stringify(face));
+    check(G, 'the portrait in the bar talks too: its mouth follows her line on the story picture and is shut afterwards', face.frames > 60 && face.wrong <= face.frames * .02 && face.shapes.length >= 5 && face.after === 'x', JSON.stringify(face));
     await t.nextVisible();
-    const place = await t.page.evaluate(() => ({ nar: !!document.querySelector('.nar-card').offsetParent, fb: !document.querySelector('#fb').hidden, same: document.querySelector('#fb').parentElement === document.querySelector('#nar').parentElement }));
-    check(G, 'when the screen is done the feedback sheet takes the narrator’s place (same slot, nothing added over the stage)', !place.nar && place.fb && place.same);
+    const place = await bar();
+    check(G, 'when she has finished, the bar goes back to the instruction; the finished screen has one way on (Continue, no arrow)', place.text === place.task && !place.speaking && !place.face && place.fb && place.go && !place.arrow, JSON.stringify(place));
     // dock is in the page flow: nothing fixed, stage ends where the dock starts, Continue inside the window
     const flow = await t.page.evaluate(() => { const fixed = [...document.querySelectorAll('#dock, #dock *')].filter(e => ['fixed', 'absolute'].includes(getComputedStyle(e).position)).length; const d = document.querySelector('#dock').getBoundingClientRect(), b = document.querySelector('#stBody').getBoundingClientRect(); return { fixed, gap: d.top - b.bottom, bottom: d.bottom, vh: innerHeight }; });
     check(G, 'dock is laid out in the page flow (no fixed or absolute parts) and starts where the stage ends', flow.fixed === 0 && flow.gap >= 0 && flow.bottom <= flow.vh, JSON.stringify(flow));
-    // step back and forward, hear again, hide and show (remembered). From here the screens are opened directly
+    // From here the screens are opened directly
     // (debug address), because a learner cannot jump to a screen that is still locked.
     await t.page.goto(`${BASE}?debug=1&screen=2.1.3`, { waitUntil: 'networkidle0' });
-    await t.wait(() => document.querySelector('#nar.speaking'), 20000);
-    await t.wait(() => !document.querySelector('#nar.speaking') && !window.__watchOut.audio.voiceActive, 30000);
-    const idle = await nar();
-    await t.page.click('#narReplay');
-    await t.wait(() => document.querySelector('#nar.speaking'), 8000);
-    check(G, 'Hear again plays the shown line once the voice is free', !idle.replay && /Think about the warning you heard/.test(idle.text));
+    await t.wait(() => document.querySelector('#instr.speaking'), 20000);
+    const says = await bar();
+    await t.wait(() => !document.querySelector('#instr.speaking') && !window.__watchOut.audio.voiceActive, 30000);
+    const idle = await bar();
+    await t.page.click('#listenBtn');
+    await t.wait(() => document.querySelector('#instr.speaking'), 8000);
+    const again = await bar();
+    check(G, 'Listen again says the narrator’s line of the screen again, and her words are back in the bar while she speaks', /Think about the warning you heard/.test(says.text) && idle.text === idle.task && !idle.arrow && idle.listen && again.text === says.text && again.face, JSON.stringify({ says, idle, again }));
     await t.wait(() => !window.__watchOut.audio.voiceActive, 30000);
     await speakOnce(t, false);
     await t.nextVisible();
+    // a finished screen seen again: no feedback bar, so the arrow is the way on
+    await t.page.evaluate(() => { window.__watchOut.openScreen('2.1.2'); window.__watchOut.openScreen('2.1.3'); }); await sleep(300);
+    const seen = await bar();
+    await t.page.click('#nextPart'); await sleep(300);
+    check(G, 'a finished screen seen again has the arrow as its one way on', seen.arrow && !seen.go && await t.cur() === '2.1.4', JSON.stringify(seen));
     await t.page.evaluate(() => window.__watchOut.openScreen('2.6.2'));
-    await t.wait(() => document.querySelectorAll('.opt[data-choice]:not(:disabled)').length === 3, 40000);
+    await t.wait(() => { const b = document.querySelector('.nboard-go'); if (b) b.click(); return document.querySelectorAll('.opt[data-choice]:not(:disabled)').length === 3; }, 40000);
     await t.page.click('.opt[data-choice="B"]');
-    await t.wait(() => !document.querySelector('#fb').hidden, 10000);
-    const wrong = await t.page.evaluate(() => ({ fb: document.querySelector('#fbMsg').textContent, nar: !!document.querySelector('.nar-card').offsetParent }));
+    await t.wait(() => !document.querySelector('#fb').hidden && window.__watchOut.audio.voiceActive, 10000); await sleep(300);
+    const wrong = { ...await bar(), hint: await t.page.$eval('#fbMsg', e => e.textContent) };
+    check(G, 'a wrong answer puts the hint in the feedback bar only; the question stays in the instruction bar while the hint is read', /Think about how little time/.test(wrong.hint) && /Why is a short warning useful/.test(wrong.text) && !wrong.speaking && !wrong.go, JSON.stringify(wrong));
     await t.wait(() => document.querySelectorAll('.opt[data-choice]:not(:disabled)').length >= 2 && !window.__watchOut.audio.voiceActive, 40000);
     await t.page.click('#fbClose'); await sleep(150);
-    const closed = await t.page.evaluate(() => ({ fb: document.querySelector('#fb').hidden, nar: !!document.querySelector('.nar-card').offsetParent }));
-    check(G, 'closing the hint gives the narrator panel its place back and moves the keyboard to it', closed.fb && closed.nar && await t.page.evaluate(() => document.activeElement.id === 'narHide'));
-    await t.page.click('#narBack'); const back = await nar();
-    await t.page.click('#narNext'); const fwd = await nar();
-    check(G, 'a wrong answer puts the hint in the feedback sheet; Back / Next step through the narrator’s lines of the screen', /Think about how little time/.test(wrong.fb) && !wrong.nar, wrong.fb);
-    check(G, 'Back and Next move between the task line and the hint, with the step count', /Why is a short warning useful/.test(back.text) && back.count === '1 / 2' && back.back && !back.next && /Think about how little time/.test(fwd.text) && fwd.count === '2 / 2' && fwd.next, `${back.count} → ${fwd.count}`);
+    const closed = await bar();
+    check(G, 'closing the hint removes the feedback bar and moves the keyboard to the menu button', !closed.fb && !closed.arrow && await t.page.evaluate(() => document.activeElement.id === 'menuBtn'));
+    // a screen whose task is in her line keeps that line and her face
     await t.page.evaluate(() => window.__watchOut.openScreen('2.5.2'));
-    await sleep(500);
-    await t.page.click('#narHide'); await sleep(150);
-    const hid = await nar();
-    const focus1 = await t.page.evaluate(() => document.activeElement.id);
-    await t.page.reload({ waitUntil: 'networkidle0' }); await sleep(600);
-    const kept = await nar();
-    await t.page.click('#narShow'); await sleep(150);
-    const back2 = await nar();
-    check(G, 'Hide folds the panel to a small button, the choice survives a reload, Show brings it back', hid.min && !hid.shown && focus1 === 'narShow' && kept.min && !back2.min && back2.shown && (await t.st()).settings.narratorHidden === false);
-    // screens without a narrator line: a text reminder, no voice; last screen of a stage names the next stage
+    await t.wait(() => { const b = document.querySelector('.nboard-go'); if (b) b.click(); return document.querySelector('#instr.speaking'); }, 20000);
+    await t.wait(() => !document.querySelector('#instr.speaking') && !window.__watchOut.audio.voiceActive, 30000);
+    const kept = await bar();
+    check(G, 'where her line is the task (2.5.2), it stays in the bar with her portrait and nothing highlighted', /Someone is about to touch a hot pan\. Warn them\./.test(kept.text) && kept.face && kept.lit === 0, JSON.stringify(kept));
+    // a screen without a narrator line; the menu has the way back and the sound
     await t.page.evaluate(() => window.__watchOut.openScreen('2.3.2'));
-    await sleep(600);
-    const remind = await nar();
-    check(G, 'a screen without a narrator line shows a text reminder with no voice button', /Listen for the important word\. Choose the picture/.test(remind.text) && remind.replay && !remind.speaking);
+    await t.wait(() => { const b = document.querySelector('.nboard-go'); if (b) b.click(); return !document.querySelector('.nboard'); }, 10000); await sleep(600);
+    const plain = await bar();
+    check(G, 'a screen without a narrator line shows its instruction, without her portrait', plain.shown && plain.text === plain.task && !plain.face && !plain.speaking, JSON.stringify(plain));
+    await t.page.click('#menuBtn'); await sleep(200);
+    await t.page.click('#modal input[aria-label="Sound"]'); const off = (await t.st()).settings.muted;
+    await t.page.click('#modal input[aria-label="Sound"]'); const onAgain = (await t.st()).settings.muted;
+    await t.page.evaluate(() => [...document.querySelectorAll('.menu-item')].find(b => /Previous screen/.test(b.textContent)).click()); await sleep(300);
+    check(G, 'the menu switches the sound off and on, and its Previous screen goes back one screen', off === true && onAgain === false && await t.cur() === '2.3.1' && await t.page.evaluate(() => document.querySelector('#modal').hidden), `${off} ${onAgain} ${await t.cur()}`);
+    // the last screen of a stage names the next stage
     await t.page.evaluate(() => window.__watchOut.openScreen('2.1.5'));
     await t.nextVisible();
     const link = await t.page.$eval('#fbMsg', e => e.innerText.replace(/\n/g, ' '));
@@ -854,8 +851,8 @@ async function narratorSuite() {
     await t.page.click('#fbNext');
     await t.wait(() => document.querySelector('#stBody > .opener'), 5000);
     await sleep(700);
-    const so = await t.page.evaluate(() => ({ chip: document.querySelector('#stChip').textContent, head: document.querySelector('#stName').textContent, cap: document.querySelector('.nboard-cap').textContent, go: document.querySelector('.nboard-go').textContent, hub: !!document.querySelector('.hub'), instr: !document.querySelector('#instr').hidden, panel: !!document.querySelector('.nar-card').offsetParent, fig: !!document.querySelector('.nfig > canvas') }));
-    check(G, 'a stage opens on the narrator’s own screen: stage number and name, her words in the caption, Skip, the activity not yet shown', so.chip === 'Stage 2 of 6' && so.head === 'Warning Word Game' && so.cap === 'Tap each card.' && so.go === 'Skip' && !so.hub && !so.instr && !so.panel && so.fig, JSON.stringify(so));
+    const so = await t.page.evaluate(() => ({ where: document.querySelector('#stWhere').textContent, head: document.querySelector('#stName').textContent, cap: document.querySelector('.nboard-cap').textContent, go: document.querySelector('.nboard-go').textContent, hub: !!document.querySelector('.hub'), instr: !document.querySelector('#instr').hidden, fig: !!document.querySelector('.nfig > canvas') }));
+    check(G, 'a stage opens on the narrator’s own screen: stage number and name, her words in the caption, Skip, the activity not yet shown', /^Stage 2 of 6,/.test(so.where) && so.head === 'Warning Word Game' && so.cap === 'Tap each card.' && so.go === 'Skip' && !so.hub && !so.instr && so.fig, JSON.stringify(so));
     const pos = () => t.page.evaluate(() => window.__watchOut.audio.el.currentTime);
     await t.page.click('#nPauseBtn'); await sleep(150);
     const p1 = await pos(); await sleep(700); const p2 = await pos();
@@ -876,8 +873,8 @@ async function narratorSuite() {
     await t.wait(() => document.querySelector('.nboard').dataset.state === 'done', 30000);
     const said = await t.page.evaluate(() => document.querySelector('.nboard').dataset.said);
     await t.page.click('.opener .nboard-go'); await sleep(900);
-    const after = await t.page.evaluate(() => ({ hub: !!document.querySelector('.hub'), opener: !!document.querySelector('.opener'), voice: window.__watchOut.audio.voiceActive, heard: window.__watchOut.store.response('2.2.1').introHeard === true, panel: document.querySelector('#narText').textContent, instr: !document.querySelector('#instr').hidden }));
-    check(G, 'Continue brings the activity; the line she has just said is not said again, and her panel keeps it', said === '1' && after.hub && !after.opener && !after.voice && after.heard && /^Tap each card\./.test(after.panel) && after.instr, JSON.stringify(after));
+    const after = await t.page.evaluate(() => ({ hub: !!document.querySelector('.hub'), opener: !!document.querySelector('.opener'), voice: window.__watchOut.audio.voiceActive, heard: window.__watchOut.store.response('2.2.1').introHeard === true, text: document.querySelector('#instrText').textContent, task: window.__watchOut.SCREENS.find(s => s.id === '2.2.1').instruction, instr: !document.querySelector('#instr').hidden }));
+    check(G, 'Continue brings the activity; the line she has just said is not said again, and the bar shows the instruction', said === '1' && after.hub && !after.opener && !after.voice && after.heard && after.text === after.task && after.instr, JSON.stringify(after));
     await t.page.evaluate(() => window.__watchOut.openScreen('2.2.2')); await sleep(300);
     await t.page.evaluate(() => window.__watchOut.openScreen('2.2.1')); await sleep(400);
     check(G, 'coming back to the first screen from inside the stage (a word card) does not show the opening again', await t.page.evaluate(() => !document.querySelector('.opener') && !!document.querySelector('.hub')));

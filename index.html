@@ -27,55 +27,35 @@
     <header class="stage-head">
       <button class="icon-btn light" id="backBtn" type="button" title="Back to the stages" aria-label="Back to the stages"></button>
       <div class="dots" id="stDots" aria-hidden="true"></div>
-      <div class="st-title"><h1 id="stName"></h1><span class="st-chip" id="stChip"></span><span class="sr-only" id="stWhere"></span></div>
+      <div class="st-title"><h1 id="stName"></h1><span class="sr-only" id="stWhere"></span></div>
       <div class="audio-btns">
         <!-- on the narrator's own screen only -->
         <button class="icon-btn light nar-tool" id="nWordsBtn" type="button" title="Read her words" aria-label="Read her words"></button>
-        <button class="icon-btn light nar-tool" id="nAgainBtn" type="button" title="Start again" aria-label="Start again"></button>
         <button class="icon-btn light nar-tool" id="nPauseBtn" type="button" title="Pause" aria-label="Pause"></button>
+        <button class="icon-btn light nar-tool" id="nAgainBtn" type="button" title="Start again" aria-label="Start again"></button>
         <button class="icon-btn light" id="listenBtn" type="button" title="Listen again" aria-label="Listen again"></button>
-        <button class="icon-btn light" id="ccBtn" type="button" title="Captions" aria-label="Captions" aria-pressed="false"></button>
-        <button class="icon-btn light" id="nSoundBtn" type="button" title="Turn the sound off" aria-label="Turn the sound off"></button>
         <button class="icon-btn light fs-btn" type="button" data-act="fullscreen" title="Full screen" aria-label="Full screen"></button>
       </div>
     </header>
-    <div class="instr" id="instr"><p id="instrText"></p><span class="instr-sub" id="instrSub"></span></div>
+    <!-- The one place for words about the task: the instruction, and the narrator's words while she speaks (src/narrator.js) -->
+    <div class="instr" id="instr"><span class="nar-pic" id="narPic" aria-hidden="true" hidden></span><p id="instrText"></p><span class="instr-sub" id="instrSub"></span></div>
     <div class="stage-body" id="stBody"></div>
   </section>
   <!-- Bottom dock, in the normal page flow (nothing floats over the stage):
-       captions strip · menu · narrator panel or feedback sheet (same place) · previous / next screen -->
+       captions strip · menu · feedback bar · next screen (only when a finished screen has no Continue on show) -->
   <footer class="dock" id="dock">
     <div class="cap" id="cap" hidden></div>
     <button class="dock-btn" id="menuBtn" type="button" title="My Words, My Notes and settings" aria-label="My Words, My Notes and settings" aria-haspopup="dialog"></button>
     <div class="dock-mid" id="dockMid">
-      <section class="nar" id="nar" aria-label="Narrator" hidden>
-        <div class="nar-card">
-          <span class="nar-pic" id="narPic" aria-hidden="true"></span>
-          <div class="nar-body">
-            <div class="nar-head"><b class="nar-name" id="narName">Narrator</b><span class="bars nar-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-            <p class="nar-text" id="narText"></p>
-          </div>
-        </div>
-        <div class="nar-ctl" role="group" aria-label="Narrator controls">
-          <button class="nar-btn" id="narBack" type="button" title="Back: what the narrator said before" aria-label="Back: what the narrator said before"></button>
-          <span class="nar-count" id="narCount" aria-live="off"></span>
-          <button class="nar-btn" id="narNext" type="button" title="Next: what the narrator said after this" aria-label="Next: what the narrator said after this"></button>
-          <button class="nar-btn" id="narReplay" type="button" title="Hear this again" aria-label="Hear this again"></button>
-          <button class="nar-btn" id="narHide" type="button" title="Hide the narrator" aria-label="Hide the narrator" aria-expanded="true" aria-controls="narText"></button>
-          <button class="nar-show" id="narShow" type="button" aria-expanded="false" aria-controls="narText" hidden><span class="nar-pic" aria-hidden="true"></span><span>Narrator</span><i class="nar-dot" aria-hidden="true"></i></button>
-        </div>
-      </section>
-      <!-- Feedback sheet: takes the narrator's place while it is up -->
       <div class="fb" id="fb" hidden>
         <div class="fb-ico" id="fbIco"></div>
         <p class="fb-msg" id="fbMsg" role="status"></p>
-        <button class="fb-x" id="fbClose" type="button" aria-label="Close this message and show the narrator"></button>
+        <button class="fb-x" id="fbClose" type="button" aria-label="Close this message"></button>
         <button class="btn primary" id="fbNext" type="button" hidden>Continue</button>
       </div>
     </div>
-    <div class="part-nav" role="group" aria-label="Move between screens">
-      <button class="dock-btn pn-btn" id="prevPart" type="button" title="Back" aria-label="Previous screen"></button>
-      <button class="dock-btn pn-btn" id="nextPart" type="button" title="Continue" aria-label="Continue to the next screen"></button>
+    <div class="part-nav">
+      <button class="dock-btn pn-btn" id="nextPart" type="button" hidden title="Continue" aria-label="Continue to the next screen"></button>
     </div>
   </footer>
 </div>

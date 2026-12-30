@@ -58,7 +58,7 @@ try {
   // ---- home page
   await page.goto(BASE + '?devmenu=1', { waitUntil: 'networkidle0' }); await sleep(700);
   let s = await state();
-  check('the button is in the top-left corner and the menu starts closed', s && s.x === 0 && s.y === 0 && !s.open && s.expanded === 'false', s && `${s.w.toFixed(0)} × ${s.h.toFixed(0)} px at ${s.x}, ${s.y}`);
+  check('the button is at the top edge and the menu starts closed', s && s.x > 0 && s.x + s.w < 1280 && s.y === 0 && !s.open && s.expanded === 'false', s && `${s.w.toFixed(0)} × ${s.h.toFixed(0)} px at ${s.x}, ${s.y}`);
   check('on the home page the button reads “Home”', s.label === 'Home');
   await openMenu(); s = await state();
   check('the menu opens with Home and all 49 pages', s.open && s.expanded === 'true' && s.items === 50, `${s.items} entries`);
@@ -97,7 +97,7 @@ try {
   check('Home goes back to the stages page and closes the menu', !s.inStage && !s.open && s.label === 'Home' && !/screen=/.test(s.search));
 
   // ---- nothing on the page under the button, at five window sizes, on home and on a screen.
-  // Desktop windows: a tab on the dark frame. Narrower or short windows: a strip of its own above the page (the page scrolls under it).
+  // Desktop windows: a tab at the top edge, in the free part of the header. Narrower or short windows: a strip of its own above the page (the page scrolls under it).
   for (const [w, h] of [[1440, 900], [1280, 720], [920, 600], [768, 1024], [375, 667]]) {
     await page.setViewport({ width: w, height: h, isMobile: w < 500, hasTouch: w < 900 });
     const bad = [];

@@ -50,7 +50,7 @@ export function walk(ctx) {
   ctx.el.dataset.walkRenderer = '2d';
   // opacity changes cross-fade unless reduced motion is on
   const fade = (el, o, ms = 350) => { el.style.transition = ctx.reduced || !ms ? 'none' : `opacity ${ms}ms ease`; el.style.opacity = o; el.setAttribute('opacity', o); };
-  const holdBtn = h('button', { class: 'btn primary hold-btn', type: 'button', text: 'Hold to Walk' });
+  const holdBtn = h('button', { class: 'btn primary hold-btn', type: 'button', title: 'Or hold the Space key', text: 'Hold to Walk' });
   const tapToggle = h('input', { type: 'checkbox', 'aria-label': 'Tap to walk, tap to stop' });
   tapToggle.checked = !!ctx.settings.tapToWalk;
   const status = h('p', { class: 'walk-status', role: 'status' });
@@ -58,8 +58,7 @@ export function walk(ctx) {
   // The status line sits on the picture (top centre, clear of the hands); one row of controls goes under it.
   svgHost.append(status);
   ctx.el.append(h('div', { class: 'story' }, h('div', { class: 'scene-fit' }, svgHost),
-    h('div', { class: 'walk-ctl' }, holdBtn, h('label', { class: 'switch' }, tapToggle, h('span', { text: 'Tap to walk / tap to stop' })), againBtn,
-      h('p', { class: 'note walk-keys', html: 'Keyboard: hold <span class="kbd">Space</span> to walk, release to stop.' }))));
+    h('div', { class: 'walk-ctl' }, holdBtn, h('label', { class: 'switch' }, tapToggle, h('span', { text: 'Tap to walk / tap to stop' })), againBtn)));
 
   let sim, raf = 0, last = 0, keyDown = false, attemptNo = 0;
   const tapMode = () => tapToggle.checked;
@@ -71,8 +70,8 @@ export function walk(ctx) {
     holdBtn.classList.toggle('walking', moving);
     holdBtn.textContent = tapMode() ? (moving ? 'Tap to Stop' : 'Tap to Walk') : (moving ? 'Walking…' : 'Hold to Walk');
     holdBtn.setAttribute('aria-pressed', String(moving));
-    if (sim.state === 'READY') status.textContent = tapMode() ? 'Tap the button to start walking.' : 'Hold the button to walk.';
-    else if (sim.state === 'WALKING') status.textContent = moving ? 'Walking…' : 'You stopped. Walk again when you are ready.';
+    if (sim.state === 'READY') status.textContent = '';   // the bar at the top and the button say what to do
+    else if (sim.state === 'WALKING') status.textContent = moving ? '' : 'You stopped. Walk again when you are ready.';
     ctx.el.dataset.walkState = sim.state; ctx.el.dataset.walkMoving = String(moving);
   }
   function setMoving(v) {

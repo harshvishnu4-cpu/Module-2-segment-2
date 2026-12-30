@@ -1,8 +1,30 @@
 # QA record — Module 2 / Segment 2: Watch Out!
 
-This file lists the tests that were actually run, their results, and what was not tested. Dated 28 December 2026.
+This file lists the tests that were actually run, their results, and what was not tested. Dated 28 December 2026, with the latest results of 30 December 2026 first.
 
-## Summary
+## Decluttered layout, 30 December 2026 (latest; replaces the counts below)
+
+The screens were simplified to match Segments 6 and 8: one instruction bar, no narrator panel, no stage label, no previous arrow, sound and captions in the menu. Sections 1, 2 and 4 below describe the earlier layout; where they mention the narrator panel, Back / Next, Hide / Show or text reminders, those parts no longer exist and this section applies.
+
+| Command | Result on the final code |
+|---|---|
+| `node tools/validate.mjs` | 2,166 checks passed |
+| `--only=linear` (all 49 screens played in order) | 33 passed, 0 failed |
+| `--only=walk,mic,gate` | 33 passed, 0 failed |
+| `--only=access,layout` | 19 passed, 0 failed |
+| `--only=narrator` | 27 passed, 0 failed |
+| `--only=audit --fast` at 1440 × 900, 1280 × 720, 768 × 1024 and 375 × 667 | 185 states on 49 screens at each size, 0 faults |
+| `node dev-menu/check.mjs` | 22 passed, 0 failed |
+
+Each browser run includes one check for console and network errors.
+
+- **New narrator checks:** her words and portrait appear in the instruction bar while she speaks and the instruction comes back afterwards; Listen again; the task line that stays on 2.5.2; the hint only in the feedback bar; one way on at a time; Previous screen and Sound in the menu.
+- **Looked at by me:** all 49 screens at 1366 × 768 as finished screens; a selection at 375 × 667 and 768 × 1024; 24 in-between states (recording, wrong answer, tone choice and so on) at 1920 × 1080.
+- **Found and fixed:** the stage name was squeezed on the phone walking screen (2.1.2); the speech bubble covered the supervisor's face (2.5.6); the example sentence was shown twice after a spoken answer; the testing menu's button covered the back button.
+- **Failed runs:** several runs broke off because too many browsers ran at once and the computer ran out of memory. They were repeated two or three at a time and passed.
+- **Not checked:** the same things as under [Not tested](#not-tested), including sound by ear, Safari, a real phone and a screen reader.
+
+## Summary (earlier layout, 28 December 2026)
 
 - **This record is for the build with the supplied illustration set, the three.js walking game with its 3D endings, the six supplied word icons, the microphone bar from the Figma component, the layout matched to the course's Module 1 / Segment 1 build, and the narrator: her own screen at the segment opening and at every stage opening, her panel in the bottom dock, the overlap fixes, the tidied say round (2.2.8), and the second change of 28 December 2026: 24 generated action cards, larger and darker small text, fuller 2.2.9 / 2.4.8 / 2.6.5, and shorter phone layouts.** Every result in sections 1 and 2 comes from runs made on 28 December 2026 with the generated cards in place, unless a line says otherwise. The seven suites and the four audit sizes were run as separate processes side by side (`--only=… --port=…`), the audit with `--fast`. The walk, mic and gate suites ran just before the last cards were added. After the desktop runs there were two small edits: the phone-only layout of the listening rounds (layout suite and 375 × 667 audit run again after it) and a hairline at the edge of the generated cards (checked by screenshot on 2.3.2 only). Measured values quoted in the tables below (seconds, metres, colours) are from the earlier run the same day.
 - **Data validation:** 2,063 checks passed, 0 failed (142 of them check the narrator's lip sync).

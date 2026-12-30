@@ -4,7 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage, NARRATION, narratorSeed } from '../src/content/segment2.js';
+import { SCREENS, SCREEN_BY_ID, STAGES, LINES, WORDS, CLUES, URGENCY_LEVELS, READING, screensOfStage, NARRATION } from '../src/content/segment2.js';
 import { SCENES, cardFile } from '../src/content/scenes.js';
 import { WALK_ART, WORD_ART } from '../src/content/art-layers.js';
 import { NARRATOR_ART } from '../src/narrator-figure.js';
@@ -66,9 +66,9 @@ for (const s of SCREENS) {
 }
 for (const w of WORDS) { w.audio.forEach(a => useLine(a, `word ${w.id}`)); useLine(w.okLine, `word ${w.id}`); useLine(w.matchAudio, `word ${w.id}`); }
 for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
-// ---- 4b. narrator panel ---------------------------------------------------------------------
-// opening lines exist and are the narrator's; every screen opens with a narrator line or a text reminder;
-// a reminder repeats words the learner has already met (its source); nothing assessed can reach the panel
+// ---- 4b. narrator ---------------------------------------------------------------------
+// opening lines exist and are the narrator's; every screen has something in the instruction bar when it opens (its
+// instruction, or the narrator's line where that is the task); nothing assessed can reach the bar
 {
   const o = NARRATION.opening;
   for (const id of [o.hi, ...o.goals, o.scene]) { useLine(id, 'narrator opening'); ok(LINES[id]?.speaker === 'narrator' && !LINES[id]?.assess, `narrator opening: "${id}" must be a narrator line`); }
@@ -93,23 +93,16 @@ for (const c of CLUES) useLine(c.example, `clue ${c.id}`);
     ok(first.opening === true || (typeof line === 'string' && LINES[line]?.speaker === 'narrator' && !LINES[line]?.assess), `stage ${st.id}: its first screen (${first.id}) needs a narrator line for the stage opening`);
     if (!first.opening && typeof line === 'string') ok((LINES[line].text.match(/[^.!?]+[.!?]+/g) || []).length >= 2, `stage ${st.id}: the opening line should give the board at least two points`);
   }
-  ok(typeof NARRATION.stageKicker === 'function' && NARRATION.stageKicker(2, 6) === 'Stage 2 of 6', 'narrator: stage kicker text');
   { const src = readFileSync(join(root, 'src/app.js'), 'utf8'); ok(/stageOpener\(ctx/.test(src), 'app.js: stage openings must use the narrator\'s own screen'); }
   { const story = readFileSync(join(root, 'src/components/story.js'), 'utf8'), board = readFileSync(join(root, 'src/narrator-board.js'), 'utf8'); ok(/narratorScreen\(/.test(story) && /narratorFigure\(/.test(board) && /nboard-go/.test(board), 'the opening must draw the narrator figure and a Continue button on her screen (story.js, narrator-board.js)'); }
   ok(!/https?:\/\//.test(readFileSync(join(root, 'src/narrator-figure.js'), 'utf8')), 'narrator-figure.js: remote reference found');
   for (const s of SCREENS) {
-    const seed = narratorSeed(s);
-    ok(!!seed && (!!seed.text || !!LINES[seed.line]), `${s.id}: the narrator panel has nothing to show when the screen opens`);
-    if (seed && seed.line) ok(LINES[seed.line].speaker === 'narrator' && !LINES[seed.line].assess, `${s.id}: narrator panel would open on "${seed.line}", which is not a narrator line`);
+    ok(typeof s.instruction === 'string' && s.instruction.trim().length > 0, `${s.id}: the instruction bar has nothing to show when the screen opens`);
+    if (!s.taskLine) continue;
+    const l = LINES[s.audio && s.audio.intro];
+    ok(!!l && l.speaker === 'narrator' && !l.assess, `${s.id}: taskLine needs a narrator line that is not assessed as the screen's opening line`);
   }
-  for (const [type, r] of Object.entries(NARRATION.remind)) {
-    ok(SCREENS.some(s => s.type === type), `narrator reminder "${type}": no screen of that type`);
-    const src = r.from.line ? LINES[r.from.line]?.text : SCREEN_BY_ID[r.from.screen]?.instruction;
-    ok(!!src && src.includes(r.text), `narrator reminder "${type}": the text must be taken unchanged from ${JSON.stringify(r.from)}`);
-    const first = SCREENS.find(s => s.type === type), origin = r.from.line ? SCREENS.find(s => JSON.stringify(s.audio || {}).includes(`"${r.from.line}"`)) : SCREEN_BY_ID[r.from.screen];
-    ok(!!origin && origin.index < first.index, `narrator reminder "${type}": its source must come before the first screen that shows it`);
-  }
-  for (const [id, l] of Object.entries(LINES)) if (l.assess) ok(l.speaker !== 'narrator', `line "${id}": an assessed line must not be spoken by the narrator (it would show in the narrator panel)`);
+  for (const [id, l] of Object.entries(LINES)) if (l.assess) ok(l.speaker !== 'narrator', `line "${id}": an assessed line must not be spoken by the narrator (it would show in the instruction bar)`);
 }
 for (const id of Object.keys(LINES)) { if (!used.has(id)) warn(`line "${id}" is defined but never referenced`); ok(LINES[id].text.trim().length > 0, `line "${id}" has no text`); }
 // listening assessments must never be captioned before the answer

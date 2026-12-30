@@ -118,12 +118,13 @@ export function speak(ctx) {
         store.saveResponse(screen.id, { attempts: res.attempts, lastMode: res.mode });
         await ctx.say(screen.audio.model);
       }
-      rec.setCompare({ label: 'Example', lines: [screen.audio.model], html: esc(`“${modelText}”`) + relayCheck(), onReplay: n => store.saveResponse(screen.id, { modelReplays: n }) });
+      // the feedback bar already shows the example's words, except on the tone screens, where it has the listener's reply
+      rec.setCompare({ label: 'Example', lines: [screen.audio.model], bare: !screen.tone, html: (screen.tone ? esc(`“${modelText}”`) : '') + relayCheck(), onReplay: n => store.saveResponse(screen.id, { modelReplays: n }) });
       queueMicrotask(wireRelay);
     }
   });
   rec.frame.prepend(sceneEl);
-  if (toneRow) rec.extra.append(h('span', { class: 'opt-note', text: 'First choose your tone' }), toneRow);
+  if (toneRow) rec.extra.append(toneRow);
   ctx.el.append(rec.el);
 
   // 2.5.6: reflective self-check for the two parts of a relayed warning (no speech recognition).
@@ -135,7 +136,7 @@ export function speak(ctx) {
     rec.lock(true);
     for (const item of screen.audio.pre || []) {
       const text = ctx.line(item.line).text;
-      const b = bubble(sceneEl, text, '', 'left:6%;top:8%');
+      const b = bubble(sceneEl, text, '', item.at || 'left:6%;top:8%');   // at: where the words clear the speaker's face
       await sayAs(ctx, sc, item);
       b.remove();
     }

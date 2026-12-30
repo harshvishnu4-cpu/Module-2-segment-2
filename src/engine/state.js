@@ -14,7 +14,7 @@ export const defaultState = () => ({
   vocabulary: {},
   notes: {},
   trolleyOutcome: null,   // "safe" | "nearMiss"
-  settings: { reducedMotion: false, captions: false, volume: 1, muted: false, transcriptSupport: false, tapToWalk: false, narratorHidden: false },
+  settings: { reducedMotion: false, captions: false, volume: 1, muted: false, transcriptSupport: false, tapToWalk: false },
   segmentCompleted: false,
   completedAt: null
 });

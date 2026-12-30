@@ -144,7 +144,7 @@ export function layoutAudit() {
     const sb = document.querySelector('#stBody');
     if (b.contains('fit-scroll') || (sb && sb.scrollHeight > sb.clientHeight + 2)) say('vscroll', 'stage', '', `${sb.scrollHeight} > ${sb.clientHeight}`);
   }
-  for (const e of root.querySelectorAll('#stBody > *, #stBody .box, #stBody .lay > *, .nar-card, #fb')) { if (!shown(e) || !e.textContent.trim()) continue; const r = e.getBoundingClientRect(); if (r.height < 10 || r.width < 40) say('collapsed', label(e), '', `${Math.round(r.width)}×${Math.round(r.height)}`); }
+  for (const e of root.querySelectorAll('#stBody > *, #stBody .box, #stBody .lay > *, #instr, #fb')) { if (!shown(e) || !e.textContent.trim()) continue; const r = e.getBoundingClientRect(); if (r.height < 10 || r.width < 40) say('collapsed', label(e), '', `${Math.round(r.width)}×${Math.round(r.height)}`); }
 
   // every picture is shown whole: compare the full image with the frame (svg, card, box) that cuts it. A picture that is
   // only scrolled out of view does not count, nor the walking game's moving layers and the blurred tints.
@@ -176,14 +176,15 @@ export function layoutAudit() {
   }
   if (!fit && root === document.body) scrollTo(0, sy);
 
-  const nar = document.querySelector('#nar'), fb = document.querySelector('#fb'), sb = document.querySelector('#stBody');
+  const bar = document.querySelector('#instr'), fb = document.querySelector('#fb'), sb = document.querySelector('#stBody');
   return {
     issues: issues.map(({ kind, a, b: other, detail }) => ({ kind, a, b: other, detail })),
     info: {
       fit, zoom: sb && sb.firstElementChild ? +(sb.firstElementChild.style.zoom || 1) : 1,
       pageScroll: Math.max(0, document.documentElement.scrollHeight - vh),
-      narrator: document.querySelector('.nboard') ? 'on her own screen' : !nar ? 'none' : nar.hidden ? 'empty' : fb && !fb.hidden ? 'feedback in its place' : nar.classList.contains('min') ? 'hidden' : 'shown',
-      narStep: nar ? (document.querySelector('#narCount')?.textContent || '') : '',
+      narrator: document.querySelector('.nboard') ? 'on her own screen' : bar && shown(bar) && bar.classList.contains('speaking') ? 'in the bar' : 'silent',
+      bar: bar && shown(bar) ? document.querySelector('#instrText').textContent.trim() : '',
+      twoWaysOn: ['#nextPart', '#fbNext'].every(q => { const e = document.querySelector(q); return e && shown(e); }),
       feedback: fb && !fb.hidden, items: items.length
     }
   };

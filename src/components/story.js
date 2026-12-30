@@ -1,6 +1,6 @@
 // Component 1: story animation (layered scene + audio, optional captions).
 // Used by 2.1.1, 2.1.5 and 2.6.5. Completes when the animation/audio finishes;
-// "Skip animation" jumps safely to the end state.
+// "Skip" jumps safely to the end state.
 import { h } from '../engine/dom.js';
 import { ICON } from '../art/icons.js';
 import { cardFile } from '../content/scenes.js';
@@ -59,7 +59,7 @@ export function story(ctx) {
     icons = [...row.children];
     wrap.append(row); wrap.classList.add('has-icons');
   }
-  const skipBtn = h('button', { class: 'btn ghost', type: 'button', text: 'Skip animation' });
+  const skipBtn = h('button', { class: 'btn ghost', type: 'button', text: 'Skip' });
   const again = h('button', { class: 'btn ghost', type: 'button', html: `${ICON.redo}<span>Watch again</span>`, hidden: true });
   wrap.append(h('div', { class: 'story-row' }, skipBtn, again));
   ctx.el.append(wrap);

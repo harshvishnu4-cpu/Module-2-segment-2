@@ -256,12 +256,12 @@ const RAW = [
 
   // ---------------- Stage 2.5 ----------------
   { id: '2.5.1', stage: '2.5', title: 'Round 1: Guided example', type: 'example', lo: ['V-P1'], instruction: 'Example: Careful! Glass!', visual: 'sp_shop', audio: { intro: 's251_nar', model: 's251_model' }, bubble: 'Careful! Glass!', script: 'shopGlass', assets: ['bg_shop', 'prop_glass', 'char_shopper'] },
-  speak('2.5.2', 'Round 1: Give a warning', ['V-P1'], 'sp_kitchen', 'Give a short warning.', { intro: 's252_nar', model: 's252_model' }, { script: 'hotPan' }),
-  speak('2.5.3', 'Round 1: Independent practice', ['V-P1'], 'sp_drain', 'What would you say?', { intro: 's253_nar', model: 's253_model' }, { script: 'openDrain' }),
-  speak('2.5.4', 'Round 2: Choose the right tone', ['V-P1', 'L-P2'], 'sp_pantry', 'Choose your tone.', { intro: 's254_nar', model: 's254_model_calm' }, { script: 'wetFloor', instructionAfterTone: 'Record your warning.', tone: { correctId: 'calm', feedback: { calm: { line: 's254_calm_fb', actor: 'colleague' }, urgent: { line: 's254_urgent_fb' } } } }),
-  speak('2.5.5', 'Round 2: Urgent warning', ['V-P1', 'L-P2'], 'sp_shelf', 'Choose your tone.', { intro: 's255_nar', model: 's255_model_urgent' }, { script: 'fallingBox', instructionAfterTone: 'Record your warning.', tone: { correctId: 'urgent', feedback: { calm: { line: 's255_fb' }, urgent: { line: 's255_fb' } } } }),
-  speak('2.5.6', 'Round 3: Pass the warning on', ['V-P1', 'S-P4 (optional prep)'], 'sp_relay', 'Tell them what the danger is and where it is.', { pre: [{ line: 's256_col', actor: 'colleague' }], intro: 's256_nar', model: 's256_model' }, { script: 'relay', relay: { danger: ['wet', 'slippery', 'water'], location: ['store room', 'storeroom', 'store'] } }),
-  speak('2.5.7', 'Round 4: Apply in a new place', ['V-P1', 'L-P2'], 'sp_scooter', 'Warn your friend.', { intro: 's257_nar', model: 's257_model' }, { script: 'scooter' }),
+  speak('2.5.2', 'Round 1: Give a warning', ['V-P1'], 'sp_kitchen', 'Give a short warning.', { intro: 's252_nar', model: 's252_model' }, { taskLine: true, script: 'hotPan' }),
+  speak('2.5.3', 'Round 1: Independent practice', ['V-P1'], 'sp_drain', 'What would you say?', { intro: 's253_nar', model: 's253_model' }, { taskLine: true, script: 'openDrain' }),
+  speak('2.5.4', 'Round 2: Choose the right tone', ['V-P1', 'L-P2'], 'sp_pantry', 'Choose your tone.', { intro: 's254_nar', model: 's254_model_calm' }, { taskLine: true, script: 'wetFloor', instructionAfterTone: 'Record your warning.', tone: { correctId: 'calm', feedback: { calm: { line: 's254_calm_fb', actor: 'colleague' }, urgent: { line: 's254_urgent_fb' } } } }),
+  speak('2.5.5', 'Round 2: Urgent warning', ['V-P1', 'L-P2'], 'sp_shelf', 'Choose your tone.', { intro: 's255_nar', model: 's255_model_urgent' }, { taskLine: true, script: 'fallingBox', instructionAfterTone: 'Record your warning.', tone: { correctId: 'urgent', feedback: { calm: { line: 's255_fb' }, urgent: { line: 's255_fb' } } } }),
+  speak('2.5.6', 'Round 3: Pass the warning on', ['V-P1', 'S-P4 (optional prep)'], 'sp_relay', 'Tell them what the danger is and where it is.', { pre: [{ line: 's256_col', actor: 'colleague', at: 'left:36%;top:4%' }], intro: 's256_nar', model: 's256_model' }, { script: 'relay', relay: { danger: ['wet', 'slippery', 'water'], location: ['store room', 'storeroom', 'store'] } }),
+  speak('2.5.7', 'Round 4: Apply in a new place', ['V-P1', 'L-P2'], 'sp_scooter', 'Warn your friend.', { intro: 's257_nar', model: 's257_model' }, { taskLine: true, script: 'scooter' }),
   speak('2.5.8', 'Explain after the warning', ['Module 1 courtesy recall'], 'sp_after', 'Explain why you shouted.', { pre: [{ line: 's258_friend', actor: 'friend' }], intro: 's258_nar', model: 's258_model' }, { script: 'explain' }),
   { id: '2.5.9', stage: '2.5', title: 'Activity completion', type: 'summary', lo: ['V-P1', 'L-T1'], instruction: 'Small risk – Calm warning. Immediate danger – Urgent warning.', visual: 'tone_done', audio: { lines: ['s259_nar'] }, summary: 'tones', assets: [] },
 
@@ -285,37 +285,15 @@ export const SCREEN_BY_ID = Object.fromEntries(SCREENS.map(s => [s.id, s]));
 export const screensOfStage = stageId => SCREENS.filter(s => s.stage === stageId);
 
 // ---------------------------------------------------------------------------
-// The narrator panel (bottom dock). It shows what the narrator says, line by line, and lets the learner step
-// back and forward through it, hear a line again, or hide the panel. The pattern is the narrator of Module 1 /
-// Segment 1: an opening (welcome, goals, scene), a task line on every screen, feedback, then a link to what is next.
-// The words are this segment's own: every line the narrator speaks is in LINES above.
+// The narrator: her opening (2.1.1) and the link from one stage to the next. Her words on every other screen are the
+// screens' own narrator lines, shown in the instruction bar while she says them (src/narrator.js).
 // ---------------------------------------------------------------------------
 export const NARRATION = {
-  name: 'Narrator',
-  // 2.1.1 only: welcome, the goals (shown as a list while they are read), then the scene. New lines (see LINES).
+  // 2.1.1 only: welcome, the goals, then the scene. New lines (see LINES).
   opening: { hi: 'n_open_hi', listTitle: 'In this segment, you will learn to:', goals: ['n_open_g1', 'n_open_g2', 'n_open_g3', 'n_open_g4'], scene: 'n_open_story' },
-  // Screens on which the script gives the narrator no line. The panel shows a reminder in text only (no voice):
-  // words taken unchanged from the line or instruction named in `from`, which the learner has already met.
-  remind: {
-    walk: { text: 'Take the box to your desk.', from: { screen: '2.1.1' } },
-    vocabCard: { text: 'Listen to the warning and find out what it means.', from: { line: 's221_nar' } },
-    listen: { text: 'Listen for the important word. Choose the picture that shows what to do.', from: { line: 's231_nar' } },
-    urgency: { text: 'Listen carefully and decide how quickly you should act.', from: { line: 's241_nar' } }
-  },
-  // Last screen of a stage: the feedback sheet names the stage that comes next (interface microcopy).
-  stageKicker: (n, total) => `Stage ${n} of ${total}`, stageDone: 'Stage complete', nextStage: 'Next:'
+  // Last screen of a stage: the feedback bar names the stage that comes next (interface microcopy).
+  stageDone: 'Stage complete', nextStage: 'Next:'
 };
-// What the narrator panel shows when a screen opens: the screen's own narrator line if it has one
-// (it is spoken by the screen as before), otherwise the text-only reminder for that kind of screen.
-export function narratorSeed(screen) {
-  if (screen.opening) return { line: NARRATION.opening.hi };
-  const a = screen.audio || {};
-  if (typeof a.intro === 'string') return { line: a.intro };
-  const first = (a.lines || []).find(id => LINES[id] && LINES[id].speaker === 'narrator');
-  if (first) return { line: first };
-  const r = NARRATION.remind[screen.type];
-  return r ? { text: r.text } : null;
-}
 
 // Learner-facing interface microcopy that is not part of the supplied curriculum
 // script (flagged in README for editorial review).

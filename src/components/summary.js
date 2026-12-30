@@ -14,8 +14,7 @@ const VIEWS = {
   words(ctx) {
     const { store, lms } = ctx;
     const grid = h('div', { class: 'hub-grid' }, WORDS.map(w => h('div', { class: 'vcard seen', role: 'img', 'aria-label': `${w.say}: ${w.meaning.split(' – ')[1]}` }, tick(), h('span', { html: PICTO[w.pictogram] }), h('b', { text: w.word }))));
-    const pill = h('p', { class: 'pill-note art' }, h('img', { src: cardFile('c2210_mywords'), alt: '', width: 640, height: 640, decoding: 'async' }), h('span', { text: 'Saved to My Words' }));
-    const open = h('button', { class: 'btn ghost', type: 'button', text: 'Open My Words', onclick: () => document.getElementById('menuBtn').click() });
+    const pill = h('button', { class: 'pill-note art', type: 'button', onclick: ctx.openWords }, h('img', { src: cardFile('c2210_mywords'), alt: '', width: 640, height: 640, decoding: 'async' }), h('span', { text: 'Saved to My Words' }));
     // Save all six entries (idempotent: the callback fires only when something new is stored).
     const fresh = WORDS.filter(w => !store.state.vocabulary[w.id]);
     if (fresh.length) {
@@ -24,16 +23,16 @@ const VIEWS = {
       store.save();
       lms.onVocabularySave(Object.values(store.state.vocabulary));
     }
-    return { body: h('div', { class: 'col', style: 'align-items:center' }, h('div', { class: 'hub', style: 'width:100%' }, grid), h('div', { class: 'row center' }, pill, open)), result: { saved: WORDS.map(w => w.id) } };
+    return { body: h('div', { class: 'col', style: 'align-items:center' }, h('div', { class: 'hub', style: 'width:100%' }, grid), h('div', { class: 'row center' }, pill)), result: { saved: WORDS.map(w => w.id) } };
   },
   // ---- 2.3.10 ------------------------------------------------------------------
   listening(ctx) {
     const rounds = SCREENS.filter(s => s.type === 'listen');
     const grid = h('div', { class: 'sum-grid eight' }, rounds.map(r => h('div', { class: 'sum-card' },
-      h('span', { class: 'ear', html: ICON.ear }), tick(), thumb(r.visual),
+      tick(), thumb(r.visual),
       h('div', { class: 'cap2' }, r.title, h('small', { text: `“${ctx.line(r.audio.warning).text}”` })))));
     const first = rounds.filter(r => ctx.store.response(r.id).firstAttemptCorrect).length;
-    return { body: h('div', { class: 'col' }, grid, h('p', { class: 'note', style: 'text-align:center', text: `Eight warnings heard. ${first} chosen correctly the first time.` })), result: { firstAttemptCorrect: first } };
+    return { body: h('div', { class: 'col' }, grid), result: { firstAttemptCorrect: first } };
   },
   // ---- 2.5.9 -------------------------------------------------------------------
   tones() {
